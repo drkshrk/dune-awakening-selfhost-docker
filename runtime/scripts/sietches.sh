@@ -13,6 +13,8 @@ source runtime/scripts/host-file-ownership.sh
 
 # shellcheck source=runtime/scripts/lib/postgres.sh
 source runtime/scripts/lib/postgres.sh
+# shellcheck source=runtime/scripts/lib/polar-worlds.sh
+source runtime/scripts/lib/polar-worlds.sh
 
 PARTITION_CATALOG="runtime/generated/partition-catalog.json"
 SERVER_CATALOG="runtime/generated/server-catalog.json"
@@ -1609,7 +1611,18 @@ select
   null
 from template;
 
-select dune.update_partition_labels(true);
+-- The insert trigger assigns the native label. Keep the native fallback for
+-- a single partition whose map has no label, without relabeling other worlds.
+update dune.world_partition wp
+set label = wp.map || '_' || wp.dimension_index
+where lower(wp.map) = lower('$safe_map')
+  and wp.dimension_index = $next_dim
+  and wp.label is null
+  and not exists (
+    select 1 from dune.world_partition sibling
+    where sibling.map = wp.map and sibling.dimension_index = wp.dimension_index
+      and sibling.partition_id <> wp.partition_id
+  );
 " >/dev/null
     if [ "$map" = "DeepDesert_1" ]; then
       normalize_deepdesert_labels
@@ -1664,6 +1677,40 @@ PY
     return 1
   fi
   ensure_map_partitions "$map" "$wanted"
+}
+
+set_polar_maximum_worlds() {
+  local count="$1" previous running
+  [ "$count" -le 64 ] || { echo "Polar Sink supports up to 64 configured worlds." >&2; return 1; }
+  docker_postgres_running || { echo "Start PostgreSQL before changing Polar Sink world limits." >&2; return 1; }
+  mkdir -p runtime/generated
+  exec 8>runtime/generated/dynamic-instance-pool-polarcap-1.lock
+  flock 8
+
+  previous="$(polar_world_count max_dimensions)"
+  ensure_map_partitions PolarCap_1 "$count" || return 1
+  if [ "$count" -gt "$previous" ] || [ "$ENSURE_MAP_PARTITIONS_CHANGED" -eq 1 ]; then
+    running="$(docker ps --format '{{.Names}}')" || return 1
+    if grep -qxE 'dune-director|dune-server-survival-1|dune-server-overmap' <<<"$running"; then
+      echo "Refreshing the server so it can route players to the new Polar Sink worlds..."
+      # The primary Sietch may fail to republish after a Director-only restart.
+      # Use the normal coordinated restart. Keep the saved maximum unchanged
+      # until it succeeds so retrying the same settings retries registration.
+      runtime/scripts/restart-director.sh || return 1
+      docker inspect -f '{{.State.Running}}' dune-director | grep -qx true || {
+        echo "Polar Sink worlds could not be registered. Retry saving the settings." >&2
+        return 1
+      }
+      if grep -qx dune-server-survival-1 <<<"$running"; then
+        docker inspect -f '{{.State.Running}}' dune-server-survival-1 | grep -qx true || {
+          echo "Hagga Basin could not restart after registering the new worlds. Retry saving the settings." >&2
+          return 1
+        }
+      fi
+    fi
+  fi
+  set_map_value PolarCap_1 max_dimensions "$count" || return 1
+  echo "Maximum Worlds for Polar Sink set to $count."
 }
 
 reconcile_map_dimensions() {
@@ -1847,8 +1894,6 @@ using ranked
 where wp.partition_id = ranked.partition_id
   and ranked.ord > $target
   and ranked.server_id = '';
-
-select dune.update_partition_labels(true);
 " >/dev/null
       if [ "$map" = "DeepDesert_1" ]; then
         normalize_deepdesert_labels
@@ -2003,10 +2048,16 @@ where partition_id = ${partition_id};
 
   dune_psql -v ON_ERROR_STOP=1 -c "
 set search_path = dune, public;
-update dune.world_partition
-set label = null
-where partition_id = ${partition_id};
-select dune.update_partition_labels(true);
+update dune.world_partition wp
+set label = coalesce(
+  dune.determine_partition_label(wp.map, wp.dimension_index, null, true, wp.partition_id),
+  case when not exists (
+    select 1 from dune.world_partition sibling
+    where sibling.map = wp.map and sibling.dimension_index = wp.dimension_index
+      and sibling.partition_id <> wp.partition_id
+  ) then wp.map || '_' || wp.dimension_index end
+)
+where wp.partition_id = ${partition_id};
 " >/dev/null
 }
 
@@ -2227,10 +2278,19 @@ case "$cmd" in
     count="$(sanitize_positive_integer_arg "$3")"
     validate_positive_integer "$count" || { echo "Max dimensions must be a positive integer."; exit 1; }
     if [ "${2,,}" = "polarcap_1" ]; then
-      docker_postgres_running || { echo "Start PostgreSQL before changing Polar Sink world limits."; exit 1; }
-      mkdir -p runtime/generated
-      exec 8>runtime/generated/dynamic-instance-pool-polarcap-1.lock
-      flock 8
+      if [ "${DUNE_BATTLEGROUP_LIFECYCLE_LOCK_HELD:-0}" != "1" ]; then
+        lock_file="${DUNE_BATTLEGROUP_LIFECYCLE_LOCK_FILE:-runtime/generated/battlegroup-lifecycle.lock}"
+        mkdir -p runtime/generated
+        if flock -n -E 75 -o "$lock_file" env DUNE_BATTLEGROUP_LIFECYCLE_LOCK_HELD=1 "$0" "$@"; then
+          exit 0
+        else
+          rc=$?
+          [ "$rc" -ne 75 ] || echo "Another battlegroup operation is running. Retry saving when it finishes." >&2
+          exit "$rc"
+        fi
+      fi
+      set_polar_maximum_worlds "$count"
+      exit 0
     fi
     set_map_value "$2" max_dimensions "$count"
     if docker_postgres_running; then
@@ -2240,9 +2300,6 @@ case "$cmd" in
       echo "dune-postgres is not running; saved max dimensions and will create missing rows on next start/reconcile."
     fi
     echo "Max dimensions for $2 set to $count."
-    if [ "${2,,}" = "polarcap_1" ] && [ "${ENSURE_MAP_PARTITIONS_CHANGED:-0}" -eq 1 ]; then
-      echo "Restart the Director to register new Polar Sink worlds for player travel."
-    fi
     ;;
   ensure-pool)
     [ "$#" -eq 3 ] || { usage; exit 2; }
