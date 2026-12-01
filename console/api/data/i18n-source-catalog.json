@@ -1420,6 +1420,7 @@
     "HTTPS Access",
     "Hagga will restart after the countdown. See Restart Queue in Admin Tools.",
     "Halloween 2026 cosmetics unlock directly while the player is offline. Other cosmetics use tokens; token delivery does not grant or verify DLC or account entitlements. Available means no matching token is currently pending.",
+    "Halloween Event",
     "Health",
     "Healthy",
     "Hebrew",
@@ -3412,6 +3413,7 @@
     "Unit Price",
     "Units",
     "Unknown",
+    "Unknown Character",
     "Unknown Date",
     "Unknown Map",
     "Unknown Owner",
@@ -4592,7 +4594,7 @@
     "{count0} dungeon and difficulty pairs · {count1} runs": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 246,
+        "line": 248,
         "nearby": [
           "Dungeon runs couldn't be loaded.",
           "Loading dungeon runs…",
@@ -4654,7 +4656,7 @@
     "{count0} of {count1} runs · Newest First": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 263,
+        "line": 265,
         "nearby": [
           "No dungeon runs recorded.",
           "Loading dungeon runs…",
@@ -4688,7 +4690,7 @@
     "{count0} runs · Newest First": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 264,
+        "line": 266,
         "nearby": [
           "Loading dungeon runs…",
           "{count0} of {count1} runs · Newest First",
@@ -4730,7 +4732,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 534,
+        "line": 541,
         "nearby": [
           "Currently Active",
           "Unavailable",
@@ -4774,7 +4776,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 535,
+        "line": 542,
         "nearby": [
           "Unavailable",
           "{count0}h {count1}m",
@@ -4931,7 +4933,7 @@
     "1 Month": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 419,
+        "line": 426,
         "nearby": [
           "2 Weeks",
           "3 Weeks",
@@ -4965,7 +4967,7 @@
     "1 Week": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 416,
+        "line": 423,
         "nearby": [
           "Never",
           "Weeks",
@@ -4998,7 +5000,7 @@
     "2 Months": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 420,
+        "line": 427,
         "nearby": [
           "3 Weeks",
           "1 Month",
@@ -5010,7 +5012,7 @@
     "2 Weeks": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 417,
+        "line": 424,
         "nearby": [
           "Weeks",
           "1 Week",
@@ -5034,7 +5036,7 @@
     "3 Weeks": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 418,
+        "line": 425,
         "nearby": [
           "1 Week",
           "2 Weeks",
@@ -5638,7 +5640,7 @@
     "Action completed after creating a database backup.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1446,
+        "line": 1459,
         "nearby": [
           "Unset",
           "Action completed.",
@@ -5649,7 +5651,7 @@
     "Action completed.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1438,
+        "line": 1451,
         "nearby": [
           "Loading Settings",
           "Unset",
@@ -5658,7 +5660,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1447,
+        "line": 1460,
         "nearby": [
           "Action completed after creating a database backup.",
           "Not Installed"
@@ -5950,7 +5952,7 @@
     "Active Players": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 39,
+        "line": 40,
         "nearby": [
           "Deleted Characters",
           "PvP"
@@ -6709,7 +6711,7 @@
     "Admin Password": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 818,
+        "line": 830,
         "nearby": [
           "Dune Docker Console logo",
           "Beyond the Dunes, Every Choice Shapes the Future",
@@ -7081,7 +7083,7 @@
     "All Difficulties": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 221,
+        "line": 223,
         "nearby": [
           "All Dungeons",
           "Difficulty",
@@ -7093,7 +7095,7 @@
     "All Dungeons": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 217,
+        "line": 219,
         "nearby": [
           "Dungeon Runs View",
           "Dungeon",
@@ -7160,7 +7162,7 @@
     "All Players": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 401,
+        "line": 408,
         "nearby": [
           "Filter",
           "Status filtering isn't available on this database version",
@@ -9465,7 +9467,7 @@
     "Banned": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 404,
+        "line": 411,
         "nearby": [
           "Online",
           "Offline",
@@ -9765,7 +9767,7 @@
     "Base Builder": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 457,
+        "line": 489,
         "nearby": [
           "Community Contributors",
           "Public Server Directory",
@@ -10146,7 +10148,7 @@
     "Battlegroup Restarted Successfully": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 756,
+        "line": 768,
         "nearby": [
           "Documentation",
           "Battlegroup Stopped",
@@ -10192,7 +10194,7 @@
     "Battlegroup Started Successfully": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 762,
+        "line": 774,
         "nearby": [
           "Battlegroup Stopped",
           "Battlegroup Restarted Successfully",
@@ -10238,7 +10240,7 @@
     "Battlegroup Stopped": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 750,
+        "line": 762,
         "nearby": [
           "Base Builder",
           "Documentation",
@@ -10346,7 +10348,7 @@
     "Beyond the Dunes, Every Choice Shapes the Future": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 817,
+        "line": 829,
         "nearby": [
           "Dune Docker Console",
           "Dune Docker Console logo",
@@ -13160,7 +13162,7 @@
     "Claimed Listing": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1226,
+        "line": 1239,
         "nearby": [
           "Community links",
           "Open Public Server Listing",
@@ -13815,7 +13817,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayerSummary.tsx",
-        "line": 391,
+        "line": 396,
         "nearby": [
           "Show All {count0} Items",
           "Identity",
@@ -13838,7 +13840,7 @@
     "Close navigation": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1157,
+        "line": 1170,
         "nearby": [
           "Loading Updates",
           "Open Home",
@@ -14550,7 +14552,7 @@
     "Community Contributors": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 451,
+        "line": 483,
         "nearby": [
           "Addon Update Available",
           "Created with love by RedBlink ·",
@@ -14562,7 +14564,7 @@
     "Community links": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1219,
+        "line": 1232,
         "nearby": [
           "Report Issues",
           "Get Help",
@@ -15029,7 +15031,7 @@
     "Console Language": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1230,
+        "line": 1243,
         "nearby": [
           "Claimed Listing",
           "Unclaimed Listing",
@@ -15038,7 +15040,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1231,
+        "line": 1244,
         "nearby": [
           "Unclaimed Listing",
           "Join Discord"
@@ -16220,7 +16222,7 @@
     "Created with love by RedBlink ·": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 450,
+        "line": 482,
         "nearby": [
           "Addon Update Available",
           "Community Contributors",
@@ -16516,7 +16518,7 @@
     "Currently Active": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 524,
+        "line": 531,
         "nearby": [
           "Next",
           "Last",
@@ -16917,7 +16919,7 @@
     "Database Identity": [
       {
         "file": "console/web/src/features/players/PlayerSummary.tsx",
-        "line": 400,
+        "line": 405,
         "nearby": [
           "Close dialog",
           "Platform Identity"
@@ -18128,7 +18130,7 @@
     "Deleted Characters": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 40,
+        "line": 41,
         "nearby": [
           "Active Players",
           "PvP",
@@ -18688,7 +18690,7 @@
     "Difficulty": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 220,
+        "line": 222,
         "nearby": [
           "Dungeon",
           "All Dungeons",
@@ -19546,7 +19548,7 @@
     "Documentation": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 459,
+        "line": 491,
         "nearby": [
           "Public Server Directory",
           "Base Builder",
@@ -20032,7 +20034,7 @@
     "Dune Docker Console": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 815,
+        "line": 827,
         "nearby": [
           "Battlegroup Restarted Successfully",
           "Battlegroup Started Successfully",
@@ -20042,7 +20044,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 832,
+        "line": 844,
         "nearby": [
           "Your browser login session expired.",
           "Sign in again to continue.",
@@ -20052,7 +20054,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 880,
+        "line": 892,
         "nearby": [
           "Update setup values and redeploy your Dune server.",
           "Run and manage your self-hosted Dune server from the browser.",
@@ -20086,7 +20088,7 @@
     "Dune Docker Console logo": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 816,
+        "line": 828,
         "nearby": [
           "Battlegroup Started Successfully",
           "Dune Docker Console",
@@ -20119,7 +20121,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 216,
+        "line": 218,
         "nearby": [
           "Refresh",
           "Dungeon Runs View",
@@ -20131,7 +20133,7 @@
     "Dungeon Runs": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 42,
+        "line": 43,
         "nearby": [
           "Deleted Characters",
           "PvP",
@@ -20163,10 +20165,10 @@
     "Dungeon runs aren't available on this database version.": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 207,
+        "line": 209,
         "nearby": [
-          "No player matches that name.",
           "More than one player matches. Enter the full character name or actor ID.",
+          "Unknown Character",
           "Dungeon runs couldn't be loaded.",
           "Refresh"
         ]
@@ -20175,9 +20177,9 @@
     "Dungeon runs couldn't be loaded.": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 209,
+        "line": 211,
         "nearby": [
-          "More than one player matches. Enter the full character name or actor ID.",
+          "Unknown Character",
           "Dungeon runs aren't available on this database version.",
           "Refresh",
           "Dungeon Runs View"
@@ -20185,7 +20187,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 244,
+        "line": 246,
         "nearby": [
           "Clear",
           "Showing runs for",
@@ -20197,7 +20199,7 @@
     "Dungeon Runs View": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 215,
+        "line": 217,
         "nearby": [
           "Dungeon runs couldn't be loaded.",
           "Refresh",
@@ -22657,7 +22659,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 399,
+        "line": 406,
         "nearby": [
           "Players",
           "Players view",
@@ -22693,7 +22695,7 @@
     "Filter by Character Name or Actor ID": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 234,
+        "line": 236,
         "nearby": [
           "All Difficulties",
           "Refresh",
@@ -22702,7 +22704,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 235,
+        "line": 237,
         "nearby": [
           "Refresh",
           "Search",
@@ -23153,7 +23155,7 @@
     "Finish the first-time setup to unlock the console.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 851,
+        "line": 863,
         "nearby": [
           "Loading Console",
           "Setup",
@@ -23259,7 +23261,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 480,
+        "line": 487,
         "nearby": [
           "of",
           "Rows",
@@ -23289,7 +23291,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 283,
+        "line": 285,
         "nearby": [
           "of",
           "Rows",
@@ -24513,7 +24515,7 @@
     "Get Help": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1200,
+        "line": 1213,
         "nearby": [
           "Requests",
           "Report Issues",
@@ -25549,6 +25551,15 @@
         ]
       }
     ],
+    "Halloween Event": [
+      {
+        "file": "console/web/src/features/players/dungeonNames.ts",
+        "line": 18,
+        "nearby": [
+          "Unknown"
+        ]
+      }
+    ],
     "has": [
       {
         "file": "console/web/src/features/bases/BasesPanel.tsx",
@@ -25655,7 +25666,7 @@
     "Hide Inactive Players After": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 408,
+        "line": 415,
         "nearby": [
           "Offline",
           "Banned",
@@ -26065,7 +26076,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayerSummary.tsx",
-        "line": 390,
+        "line": 395,
         "nearby": [
           "Show Fewer Items",
           "Show All {count0} Items",
@@ -27796,7 +27807,7 @@
     "Join Discord": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1241,
+        "line": 1254,
         "nearby": [
           "Console Language",
           "Support Project"
@@ -28446,7 +28457,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 484,
+        "line": 491,
         "nearby": [
           "of",
           "Next",
@@ -28476,7 +28487,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 287,
+        "line": 289,
         "nearby": [
           "of",
           "Next"
@@ -28792,7 +28803,7 @@
     "Less than 1m": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 536,
+        "line": 543,
         "nearby": [
           "{count0}h {count1}m",
           "{count0}m"
@@ -29212,7 +29223,7 @@
     "Loading Addons": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1112,
+        "line": 1125,
         "nearby": [
           "Loading Maps",
           "Loading Care Package",
@@ -29222,7 +29233,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1281,
+        "line": 1294,
         "nearby": [
           "Loading Maps",
           "Loading Care Package",
@@ -29234,7 +29245,7 @@
     "Loading Admin Tools": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 995,
+        "line": 1007,
         "nearby": [
           "Dune Docker Console",
           "Loading Settings",
@@ -29244,7 +29255,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1277,
+        "line": 1290,
         "nearby": [
           "Loading Market Board",
           "Loading Landsraad",
@@ -29268,7 +29279,7 @@
     "Loading Backups": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1004,
+        "line": 1016,
         "nearby": [
           "Loading Settings",
           "Loading Admin Tools",
@@ -29278,7 +29289,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1285,
+        "line": 1298,
         "nearby": [
           "Loading Database",
           "Loading Storage",
@@ -29338,7 +29349,7 @@
     "Loading Bases": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1072,
+        "line": 1085,
         "nearby": [
           "Loading Player Details",
           "Loading Guilds",
@@ -29348,7 +29359,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1273,
+        "line": 1286,
         "nearby": [
           "Loading Player Details",
           "Loading Guilds",
@@ -29414,7 +29425,7 @@
     "Loading Care Package": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1109,
+        "line": 1122,
         "nearby": [
           "Loading Live Map",
           "Loading Maps",
@@ -29424,7 +29435,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1280,
+        "line": 1293,
         "nearby": [
           "Loading Live Map",
           "Loading Maps",
@@ -29436,7 +29447,7 @@
     "Loading Chat": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1118,
+        "line": 1131,
         "nearby": [
           "Loading Addons",
           "Loading Logs",
@@ -29446,7 +29457,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1305,
+        "line": 1318,
         "nearby": [
           "Loading Backups",
           "Loading Logs",
@@ -29516,7 +29527,7 @@
     "Loading Console": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 833,
+        "line": 845,
         "nearby": [
           "Sign in again to continue.",
           "Dune Docker Console",
@@ -29552,7 +29563,7 @@
     "Loading Database": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1035,
+        "line": 1047,
         "nearby": [
           "Loading Admin Tools",
           "Loading Backups",
@@ -29562,7 +29573,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1283,
+        "line": 1296,
         "nearby": [
           "Loading Addons",
           "Loading Language",
@@ -29596,7 +29607,7 @@
     "Loading dungeon runs…": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 245,
+        "line": 247,
         "nearby": [
           "Showing runs for",
           "Dungeon runs couldn't be loaded.",
@@ -29605,7 +29616,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 256,
+        "line": 258,
         "nearby": [
           "{count0} dungeon and difficulty pairs · {count1} runs",
           "No runs match these filters.",
@@ -29614,7 +29625,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 261,
+        "line": 263,
         "nearby": [
           "No runs match these filters.",
           "No dungeon runs recorded.",
@@ -29624,7 +29635,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 271,
+        "line": 273,
         "nearby": [
           "{count0} of {count1} runs · Newest First",
           "{count0} runs · Newest First",
@@ -29660,7 +29671,7 @@
     "Loading Guilds": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1069,
+        "line": 1082,
         "nearby": [
           "Loading Players",
           "Loading Player Details",
@@ -29670,7 +29681,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1272,
+        "line": 1285,
         "nearby": [
           "Loading Players",
           "Loading Player Details",
@@ -29716,7 +29727,7 @@
     "Loading Landsraad": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1081,
+        "line": 1094,
         "nearby": [
           "Loading Vehicles",
           "Loading Market Board",
@@ -29726,7 +29737,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1276,
+        "line": 1289,
         "nearby": [
           "Loading Vehicles",
           "Loading Market Board",
@@ -29750,7 +29761,7 @@
     "Loading Language": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1282,
+        "line": 1295,
         "nearby": [
           "Loading Care Package",
           "Loading Addons",
@@ -29784,7 +29795,7 @@
     "Loading Live Map": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1085,
+        "line": 1098,
         "nearby": [
           "Loading Market Board",
           "Loading Landsraad",
@@ -29794,7 +29805,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1278,
+        "line": 1291,
         "nearby": [
           "Loading Landsraad",
           "Loading Admin Tools",
@@ -29806,7 +29817,7 @@
     "Loading Logs": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1115,
+        "line": 1128,
         "nearby": [
           "Loading Care Package",
           "Loading Addons",
@@ -29816,7 +29827,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1304,
+        "line": 1317,
         "nearby": [
           "Loading Storage",
           "Loading Backups",
@@ -29852,7 +29863,7 @@
     "Loading Maps": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1106,
+        "line": 1119,
         "nearby": [
           "Loading Landsraad",
           "Loading Live Map",
@@ -29862,7 +29873,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1279,
+        "line": 1292,
         "nearby": [
           "Loading Admin Tools",
           "Loading Live Map",
@@ -29884,7 +29895,7 @@
     "Loading Market Board": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1078,
+        "line": 1091,
         "nearby": [
           "Loading Bases",
           "Loading Vehicles",
@@ -29894,7 +29905,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1275,
+        "line": 1288,
         "nearby": [
           "Loading Bases",
           "Loading Vehicles",
@@ -29961,7 +29972,7 @@
     "Loading Player Details": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1053,
+        "line": 1066,
         "nearby": [
           "Loading Database",
           "Loading Players",
@@ -29971,7 +29982,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1271,
+        "line": 1284,
         "nearby": [
           "Loading Services",
           "Loading Players",
@@ -29983,7 +29994,7 @@
     "Loading Players": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1043,
+        "line": 1055,
         "nearby": [
           "Loading Backups",
           "Loading Database",
@@ -29993,7 +30004,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1271,
+        "line": 1284,
         "nearby": [
           "Support Project",
           "Loading Services",
@@ -30041,7 +30052,7 @@
     "Loading Services": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1270,
+        "line": 1283,
         "nearby": [
           "Support Project",
           "Loading Players",
@@ -30064,7 +30075,7 @@
     "Loading Settings": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 981,
+        "line": 993,
         "nearby": [
           "Run and manage your self-hosted Dune server from the browser.",
           "Dune Docker Console",
@@ -30074,7 +30085,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1320,
+        "line": 1333,
         "nearby": [
           "Loading Chat",
           "Loading Updates",
@@ -30121,7 +30132,7 @@
     "Loading Storage": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1284,
+        "line": 1297,
         "nearby": [
           "Loading Language",
           "Loading Database",
@@ -30178,7 +30189,7 @@
     "Loading Updates": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1122,
+        "line": 1135,
         "nearby": [
           "Loading Logs",
           "Loading Chat",
@@ -30188,7 +30199,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1306,
+        "line": 1319,
         "nearby": [
           "Loading Logs",
           "Loading Chat",
@@ -30200,7 +30211,7 @@
     "Loading Vehicles": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1075,
+        "line": 1088,
         "nearby": [
           "Loading Guilds",
           "Loading Bases",
@@ -30210,7 +30221,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1274,
+        "line": 1287,
         "nearby": [
           "Loading Guilds",
           "Loading Bases",
@@ -32223,8 +32234,8 @@
         "nearby": [
           "All Runs",
           "No player matches that name.",
-          "Dungeon runs aren't available on this database version.",
-          "Dungeon runs couldn't be loaded."
+          "Unknown Character",
+          "Dungeon runs aren't available on this database version."
         ]
       }
     ],
@@ -32681,7 +32692,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 414,
+        "line": 421,
         "nearby": [
           "Banned",
           "Hide Inactive Players After",
@@ -32966,7 +32977,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 483,
+        "line": 490,
         "nearby": [
           "Page",
           "of",
@@ -33005,7 +33016,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 286,
+        "line": 288,
         "nearby": [
           "Page",
           "of",
@@ -33150,7 +33161,7 @@
     "No banned players were found.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 320,
+        "line": 327,
         "nearby": [
           "No players are currently online.",
           "No offline players were found.",
@@ -33493,7 +33504,7 @@
     "No dungeon runs recorded.": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 256,
+        "line": 258,
         "nearby": [
           "Loading dungeon runs…",
           "No runs match these filters.",
@@ -33502,7 +33513,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 271,
+        "line": 273,
         "nearby": [
           "Loading dungeon runs…",
           "No runs match these filters.",
@@ -33890,7 +33901,7 @@
     "No offline players were found.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 318,
+        "line": 325,
         "nearby": [
           "Dungeon Runs",
           "No players are currently online.",
@@ -33999,7 +34010,7 @@
           "Leaderboard",
           "All Runs",
           "More than one player matches. Enter the full character name or actor ID.",
-          "Dungeon runs aren't available on this database version."
+          "Unknown Character"
         ]
       }
     ],
@@ -34018,7 +34029,7 @@
     "No players are currently online.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 316,
+        "line": 323,
         "nearby": [
           "PvP",
           "Dungeon Runs",
@@ -34054,7 +34065,7 @@
     "No players have been found yet.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 321,
+        "line": 328,
         "nearby": [
           "No offline players were found.",
           "No banned players were found.",
@@ -34254,7 +34265,7 @@
     "No runs match these filters.": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 256,
+        "line": 258,
         "nearby": [
           "{count0} dungeon and difficulty pairs · {count1} runs",
           "Loading dungeon runs…",
@@ -34263,7 +34274,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 271,
+        "line": 273,
         "nearby": [
           "{count0} runs · Newest First",
           "Loading dungeon runs…",
@@ -34736,7 +34747,7 @@
     "Not Installed": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1453,
+        "line": 1466,
         "nearby": [
           "Action completed after creating a database backup.",
           "Action completed."
@@ -35379,7 +35390,7 @@
     "Offline": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 403,
+        "line": 410,
         "nearby": [
           "All Players",
           "Online",
@@ -35674,7 +35685,7 @@
     "Online": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 402,
+        "line": 409,
         "nearby": [
           "Status filtering isn't available on this database version",
           "All Players",
@@ -35806,7 +35817,7 @@
     "Open Home": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1148,
+        "line": 1161,
         "nearby": [
           "Loading Chat",
           "Loading Updates",
@@ -35854,7 +35865,7 @@
     "Open navigation": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1157,
+        "line": 1170,
         "nearby": [
           "Open Home",
           "Close navigation",
@@ -35866,7 +35877,7 @@
     "Open Public Server Listing": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1225,
+        "line": 1238,
         "nearby": [
           "Get Help",
           "Community links",
@@ -36750,7 +36761,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 482,
+        "line": 489,
         "nearby": [
           "First",
           "Previous",
@@ -36780,7 +36791,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 285,
+        "line": 287,
         "nearby": [
           "First",
           "Previous",
@@ -37794,7 +37805,7 @@
     "Platform Identity": [
       {
         "file": "console/web/src/features/players/PlayerSummary.tsx",
-        "line": 394,
+        "line": 399,
         "nearby": [
           "Identity",
           "Close dialog",
@@ -38252,7 +38263,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 366,
+        "line": 373,
         "nearby": [
           "No banned players were found.",
           "No players have been found yet.",
@@ -38261,7 +38272,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 388,
+        "line": 395,
         "nearby": [
           "Players view",
           "Filter"
@@ -38340,7 +38351,7 @@
     "Players view": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 369,
+        "line": 376,
         "nearby": [
           "No players have been found yet.",
           "Players"
@@ -38348,7 +38359,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 391,
+        "line": 398,
         "nearby": [
           "Players",
           "Filter",
@@ -39032,7 +39043,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 481,
+        "line": 488,
         "nearby": [
           "Rows",
           "First",
@@ -39062,7 +39073,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 284,
+        "line": 286,
         "nearby": [
           "Rows",
           "First",
@@ -39461,7 +39472,7 @@
     "Public Server Directory": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 455,
+        "line": 487,
         "nearby": [
           "Created with love by RedBlink ·",
           "Community Contributors",
@@ -39524,7 +39535,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 41,
+        "line": 42,
         "nearby": [
           "Active Players",
           "Deleted Characters",
@@ -40503,7 +40514,7 @@
         "nearby": [
           "Best Time by Difficulty",
           "Show Fewer Items",
-          "Show All {count0} Items"
+          "Unknown Character"
         ]
       }
     ],
@@ -40773,7 +40784,7 @@
     "Redeploy": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 874,
+        "line": 886,
         "nearby": [
           "Setup",
           "Finish the first-time setup to unlock the console.",
@@ -41236,7 +41247,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 423,
+        "line": 430,
         "nearby": [
           "1 Month",
           "2 Months",
@@ -42641,7 +42652,7 @@
     "Report Issues": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1199,
+        "line": 1212,
         "nearby": [
           "Open navigation",
           "Requests",
@@ -42671,7 +42682,7 @@
     "Requests": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1198,
+        "line": 1211,
         "nearby": [
           "Close navigation",
           "Open navigation",
@@ -45165,7 +45176,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 475,
+        "line": 482,
         "nearby": [
           "Showing",
           "of",
@@ -45195,7 +45206,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 278,
+        "line": 280,
         "nearby": [
           "Showing",
           "of",
@@ -45287,7 +45298,7 @@
     "Run and manage your self-hosted Dune server from the browser.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 879,
+        "line": 891,
         "nearby": [
           "Redeploy",
           "Update setup values and redeploy your Dune server.",
@@ -47468,7 +47479,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 439,
+        "line": 446,
         "nearby": [
           "Refresh",
           "Search Character, FLS ID, Account ID, or Actor ID",
@@ -47556,7 +47567,7 @@
     "Search Character, FLS ID, Account ID, or Actor ID": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 437,
+        "line": 444,
         "nearby": [
           "2 Months",
           "Refresh",
@@ -49501,7 +49512,7 @@
     "Setup": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 850,
+        "line": 862,
         "nearby": [
           "Dune Docker Console",
           "Loading Console",
@@ -49634,9 +49645,9 @@
     "Show All {count0} Items": [
       {
         "file": "console/web/src/features/players/PlayerSummary.tsx",
-        "line": 375,
+        "line": 380,
         "nearby": [
-          "Recent Runs",
+          "Unknown Character",
           "Show Fewer Items",
           "Identity",
           "Close dialog"
@@ -49706,14 +49717,16 @@
         "nearby": [
           "Showing the latest {count0} runs.",
           "Best Time by Difficulty",
-          "Recent Runs"
+          "Recent Runs",
+          "Unknown Character"
         ]
       },
       {
         "file": "console/web/src/features/players/PlayerSummary.tsx",
-        "line": 375,
+        "line": 380,
         "nearby": [
           "Recent Runs",
+          "Unknown Character",
           "Show All {count0} Items",
           "Identity"
         ]
@@ -49791,7 +49804,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 472,
+        "line": 479,
         "nearby": [
           "Search",
           "Clear",
@@ -49811,7 +49824,7 @@
       },
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 275,
+        "line": 277,
         "nearby": [
           "No runs match these filters.",
           "No dungeon runs recorded.",
@@ -49891,7 +49904,7 @@
     "Showing runs for": [
       {
         "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
-        "line": 241,
+        "line": 243,
         "nearby": [
           "Search",
           "Clear",
@@ -50183,7 +50196,7 @@
     "Sign In": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 819,
+        "line": 831,
         "nearby": [
           "Beyond the Dunes, Every Choice Shapes the Future",
           "Admin Password",
@@ -50195,7 +50208,7 @@
     "Sign in again to continue.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 821,
+        "line": 833,
         "nearby": [
           "Sign In",
           "Your browser login session expired.",
@@ -51396,7 +51409,7 @@
     "Status filtering isn't available on this database version": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 400,
+        "line": 407,
         "nearby": [
           "Players view",
           "Filter",
@@ -51973,7 +51986,7 @@
     "Support Project": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1242,
+        "line": 1255,
         "nearby": [
           "Join Discord",
           "Loading Services"
@@ -56075,7 +56088,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 526,
+        "line": 533,
         "nearby": [
           "Last",
           "Currently Active",
@@ -56168,7 +56181,7 @@
     "Unclaimed Listing": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1226,
+        "line": 1239,
         "nearby": [
           "Open Public Server Listing",
           "Claimed Listing",
@@ -56409,6 +56422,27 @@
         "nearby": [
           "Attention Needed",
           "Ready"
+        ]
+      }
+    ],
+    "Unknown Character": [
+      {
+        "file": "console/web/src/features/players/DungeonRunsPanel.tsx",
+        "line": 194,
+        "nearby": [
+          "No player matches that name.",
+          "More than one player matches. Enter the full character name or actor ID.",
+          "Dungeon runs aren't available on this database version.",
+          "Dungeon runs couldn't be loaded."
+        ]
+      },
+      {
+        "file": "console/web/src/features/players/PlayerSummary.tsx",
+        "line": 371,
+        "nearby": [
+          "Show Fewer Items",
+          "Recent Runs",
+          "Show All {count0} Items"
         ]
       }
     ],
@@ -56736,7 +56770,7 @@
     "Unset": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1402,
+        "line": 1415,
         "nearby": [
           "Loading Updates",
           "Loading Settings",
@@ -57065,7 +57099,7 @@
     "Update setup values and redeploy your Dune server.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 876,
+        "line": 888,
         "nearby": [
           "Finish the first-time setup to unlock the console.",
           "Redeploy",
@@ -58896,7 +58930,7 @@
     "Weeks": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 415,
+        "line": 422,
         "nearby": [
           "Hide Inactive Players After",
           "Never",
@@ -59344,7 +59378,7 @@
     "Your browser login session expired.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 821,
+        "line": 833,
         "nearby": [
           "Admin Password",
           "Sign In",
