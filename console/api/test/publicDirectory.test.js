@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { liveMapConfigPayload } from "../src/duneDb.js";
 import {
   buildHeartbeatPayload,
   collectPlayerPortalContext,
@@ -116,6 +117,36 @@ test("player portal map snapshots contain world layers but no private actors", a
   assert.equal(result.subtypeLabels.ore.TitaniumOre, "Titanium");
 });
 
+test("player portal map snapshots keep the Hagga Basin picture and rect the portal was built against", async () => {
+  const result = await playerPortalMapSnapshot({}, {}, {
+    fetchPoi: async () => ({ capabilities: {}, rows: [] }),
+    fetchSpice: async () => ({ capabilities: {}, rows: [] }),
+    fetchPartitions: async () => ({ rows: [] })
+  });
+
+  assert.deepEqual(result.maps.HaggaBasin, {
+    key: "HaggaBasin",
+    label: "Hagga Basin",
+    actorMap: "HaggaBasin",
+    image: "/images/maps/hagga-basin.png",
+    width: 4096,
+    height: 4096,
+    minX: -456752.21,
+    maxX: 354547.46,
+    minY: -450630.14,
+    maxY: 353821.95,
+    flipY: false,
+    defaultPartitionId: 1
+  });
+  // The Console's own config is the new one, and is not altered by the above.
+  const config = liveMapConfigPayload("HaggaBasin").map;
+  assert.equal(config.image, "/images/maps/hagga-basin.webp");
+  assert.deepEqual([config.minX, config.maxX, config.minY, config.maxY], [-469392, 367792, -469392, 367792]);
+  // The region outlines too: the portal's old picture has them painted in.
+  assert.equal(config.regions.length, 12);
+  assert.deepEqual(result.maps.DeepDesert, liveMapConfigPayload("DeepDesert").map);
+});
+
 test("player portal map snapshots exclude owner-disabled world layers before upload", async () => {
   const result = await playerPortalMapSnapshot({}, {}, {
     allowedTypes: ["poi"],
@@ -151,6 +182,37 @@ test("player portal leaves out a map that needs a partition until one exists", a
   const present = await snapshot([{ map: "PolarCap_1", partition_id: 70, name: "Polar Sink" }]);
   assert.ok(present.maps.PolarCap);
   assert.ok(present.rows.some((row) => row.map === "PolarCap_1"));
+});
+
+test("player portal reports configured combat modes and keeps worlds with an unknown mode", async () => {
+  const calls = new Map();
+  const result = await playerPortalMapSnapshot({}, {}, {
+    fetchPoi: async () => ({ rows: [] }),
+    fetchSpice: async () => ({ rows: [] }),
+    fetchPartitions: async () => ({ rows: [
+      { map: "HaggaBasin", partition_id: 1, name: "Abbir" },
+      { map: "PolarCap_1", partition_id: 70, name: "Polar Sink World 1" },
+      { map: "PolarCap_1", partition_id: 71, name: "Polar Sink World 2" },
+      { map: "PolarCap_1", partition_id: 72, name: "Polar Sink World 3" }
+    ] }),
+    resolveCombatStates: async (map, ids) => {
+      calls.set(map, ids);
+      if (map === "Survival_1") throw new Error("Settings unavailable");
+      return new Map([
+        ["70", { configuredState: "PVE", source: "private" }],
+        ["71", { configuredState: "PVP" }],
+        ["72", { configuredState: "CONFLICT" }]
+      ]);
+    }
+  });
+  assert.deepEqual(calls.get("Survival_1"), [1]);
+  assert.deepEqual(calls.get("PolarCap_1"), [70, 71, 72]);
+  assert.deepEqual(result.partitions, [
+    { map: "HaggaBasin", partitionId: 1, name: "Abbir" },
+    { map: "PolarCap_1", partitionId: 70, name: "Polar Sink World 1", combatMode: "PVE" },
+    { map: "PolarCap_1", partitionId: 71, name: "Polar Sink World 2", combatMode: "PVP" },
+    { map: "PolarCap_1", partitionId: 72, name: "Polar Sink World 3" }
+  ]);
 });
 
 test("player portal map partitions use configured Sietch display names", async () => {

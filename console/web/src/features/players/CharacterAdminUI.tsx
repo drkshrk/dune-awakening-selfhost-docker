@@ -11,7 +11,11 @@ import { AugmentDropdown } from "../../components/common/AugmentDropdown";
 import { ItemCatalogSelector, ItemGradeSelect, PackageItemPreview, catalogItemId, catalogItemMinimumGrade, catalogItemName, grantItemDurability, itemGrade, normalizeItemGrade, type CatalogItem } from "../../components/common/ItemCatalog";
 import { firstDefined, formatCell } from "../../lib/display";
 import { augmentLimitForItem, filterAugmentsForItem, formatAugmentOptions } from "../../lib/augmentEligibility";
-import { PlayerCategoryIconRail } from "./PlayerCategoryIconRail";
+import { PlayerCategoryIconRail, RESEARCH_TAB_ICON_KEY, type PlayerCategoryRailOption } from "./PlayerCategoryIconRail";
+import { RowNameWithPicture } from "./RowNameWithPicture";
+import { itemPictureUrl, researchRowPicture } from "./researchRowPictures";
+import { ResearchCardResult, ResearchTabCardsView, type ResearchCardFocusRequest, type ResearchCardResultState } from "./ResearchTabCardsView";
+import { buildResearchCards, groupFailedMessage, groupConfirmMessage, groupResultLines, isResearchTabValue, researchTabValue, type ResearchCard, type ResearchGroupResult, type ResearchTabEntry, type ResearchTabInfo } from "./researchTabCards";
 import { PlayerDetailTab } from "./PlayerDetailTab";
 import { CombatPanel } from "./CombatPanel";
 import { PlayerFactionAssignment } from "./PlayerFactionAssignment";
@@ -25,13 +29,15 @@ import { BaseBackupsView } from "../bases/BaseBackupsView";
 import { BuildingUnlocksTab } from "./BuildingUnlocksTab";
 import { CustomizationsTab } from "./CustomizationsTab";
 import { PlayerTeleportControls } from "./PlayerTeleportControls";
+import { SkillPicture } from "./SkillPicture";
+import { schoolPicturePath, skillPicturePath } from "./skillPictures";
 import { VoiceBlockDialog } from "./VoiceBlockDialog";
 import type { RestartGate } from "../server/restartQueueGuard";
 
 const PlayerBasesPanel = lazy(() => import("../bases/BasesPanel").then((module) => ({ default: module.BasesPanel })));
 
-type CraftingRecipeRow = { recipeId: string; displayName: string; category: string; source: string; qualityLevel: number; unlocked: boolean };
-type ResearchItemRow = { itemKey: string; displayName: string; category: string; productGroup: string; type: string; unlockedState: string; unlocked: boolean; isNew: boolean; recipeId: string; recipeUnlocked: boolean; unlockKind: string; unlockId: string; unlockMaterialized: boolean; researchPurchased: boolean; actionable: boolean; needsUnlockRepair: boolean };
+type CraftingRecipeRow = { recipeId: string; itemId: string; displayName: string; category: string; source: string; qualityLevel: number; unlocked: boolean };
+type ResearchItemRow = { itemKey: string; displayName: string; category: string; productGroup: string; tab?: string; stackOf?: string; type: string; unlockedState: string; unlocked: boolean; isNew: boolean; recipeId: string; recipeUnlocked: boolean; unlockKind: string; unlockId: string; unlockMaterialized: boolean; researchPurchased: boolean; locked?: boolean; actionable: boolean; needsUnlockRepair: boolean };
 type SkillModuleCatalogRow = { skillModule: string; category: string; id: string; maxLevel: number };
 type LearnedSkillModuleRow = { module_id?: unknown; moduleId?: unknown; id?: unknown; level?: unknown; rank?: unknown; skill_points_spent?: unknown; skillPointsSpent?: unknown };
 type SkillCard = { name: string; type: string; rank: string };
@@ -138,6 +144,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
   const [playerAdmin_currencyType, playerAdmin_setCurrencyType] = useState("0");
   const [playerAdmin_currencyAmount, playerAdmin_setCurrencyAmount] = useState("100");
   const [playerAdmin_intelAmount, playerAdmin_setIntelAmount] = useState("100");
+  const [playerAdmin_iceAmount, playerAdmin_setIceAmount] = useState("100");
   const [playerAdmin_factionAmount, playerAdmin_setFactionAmount] = useState("100");
   const [playerAdmin_summaryRefreshKey, playerAdmin_setSummaryRefreshKey] = useState(0);
   const [playerAdmin_selectedItem, playerAdmin_setSelectedItem] = useState<CatalogItem | null>(null);
@@ -154,6 +161,8 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
   const [playerAdmin_filteredAugments, playerAdmin_setFilteredAugments] = useState<{ id: string; name: string }[]>([]);
   const [playerAdmin_actionResult, playerAdmin_setActionResult] = useState<{ key: string; tone: "success" | "danger" | "neutral"; text: string; pending?: boolean } | null>(null);
   const [playerAdmin_busyActionKey, playerAdmin_setBusyActionKey] = useState("");
+  const [playerAdmin_researchCardResult, playerAdmin_setResearchCardResult] = useState<ResearchCardResultState | null>(null);
+  const [playerAdmin_researchFocus, playerAdmin_setResearchFocus] = useState<ResearchCardFocusRequest | null>(null);
   const [playerAdmin_characterLog, playerAdmin_setCharacterLog] = useState<Record<string, string>[]>([]);
   const [playerAdmin_adminLog, playerAdmin_setAdminLog] = useState<Record<string, string>[]>([]);
   useEffect(() => {
@@ -168,6 +177,9 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
   const [playerAdmin_craftingLoading, playerAdmin_setCraftingLoading] = useState(false);
   const [playerAdmin_craftingError, playerAdmin_setCraftingError] = useState("");
   const [playerAdmin_researchRows, playerAdmin_setResearchRows] = useState<ResearchItemRow[]>([]);
+  const [playerAdmin_researchTabEntries, playerAdmin_setResearchTabEntries] = useState<ResearchTabEntry[]>([]);
+  // The tab's name and the order of its sections, from the research listing (null until it has arrived, or when it names no tab).
+  const [playerAdmin_researchTabInfo, playerAdmin_setResearchTabInfo] = useState<ResearchTabInfo | null>(null);
   const [playerAdmin_researchLoading, playerAdmin_setResearchLoading] = useState(false);
   const [playerAdmin_researchError, playerAdmin_setResearchError] = useState("");
   const [playerAdmin_skillPointsAmount, playerAdmin_setSkillPointsAmount] = useState("10");
@@ -183,6 +195,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
   const [playerAdmin_journeyError, playerAdmin_setJourneyError] = useState("");
   const [unverifiedJourneyBuild, setUnverifiedJourneyBuild] = useState<string>();
   const [playerAdmin_journeyFilter, playerAdmin_setJourneyFilter] = useState("");
+  const [playerAdmin_journeyCategory, playerAdmin_setJourneyCategory] = useState("");
   const [playerAdmin_expandedJourney, playerAdmin_setExpandedJourney] = useState<Record<string, boolean>>({});
   const [playerAdmin_vehicleId, playerAdmin_setVehicleId] = useState("");
   const [playerAdmin_vehicleTemplate, playerAdmin_setVehicleTemplate] = useState("");
@@ -194,6 +207,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
   const [playerAdmin_characterRecoveryError, playerAdmin_setCharacterRecoveryError] = useState("");
   const [playerAdmin_recoveryCandidateId, playerAdmin_setRecoveryCandidateId] = useState("");
   const playerAdmin_resultTimer = useRef<number | null>(null);
+  const playerAdmin_cardResultTimer = useRef<number | null>(null);
   const playerAdmin_skillBaselineRequest = useRef(0);
   useEffect(() => {
     playerAdmin_setFilteredAugments(filterAugmentsForItem({
@@ -245,6 +259,14 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
     if (playerAdmin_resultTimer.current) window.clearTimeout(playerAdmin_resultTimer.current);
     playerAdmin_resultTimer.current = null;
     if (!pending) playerAdmin_resultTimer.current = window.setTimeout(() => playerAdmin_setActionResult(null), 8000);
+  }
+  // The outcome of a card of the Water Discipline tab, as lines (each a phrase of its own), and a request to put keyboard focus back
+  // on that card: its button is disabled while the write runs, and a card that is done stops being a button.
+  function playerAdmin_showCardResult(key: string, lines: string[], tone: "success" | "danger") {
+    playerAdmin_setResearchCardResult({ key, lines, tone });
+    playerAdmin_setResearchFocus((current) => ({ key, nonce: (current?.nonce || 0) + 1 }));
+    if (playerAdmin_cardResultTimer.current) window.clearTimeout(playerAdmin_cardResultTimer.current);
+    playerAdmin_cardResultTimer.current = window.setTimeout(() => playerAdmin_setResearchCardResult(null), 8000);
   }
   function playerAdmin_addLog(actionType: string, target: string, amount: string, notes: string) {
     const row = { "Date / Time": new Date().toLocaleString(), Admin: "Console", "Action Type": actionType, Target: target, Amount: amount, Notes: notes };
@@ -451,6 +473,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
       const response = await playersApi.craftingRecipes(dbPlayerId);
       playerAdmin_setCraftingRows((response.rows || []).map((row) => ({
         recipeId: String(row.recipeId || ""),
+        itemId: String(row.itemId || ""),
         displayName: String(row.displayName || row.recipeId || ""),
         category: String(row.category || "Essentials"),
         source: String(row.source || "Unknown"),
@@ -485,17 +508,30 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
   async function playerAdmin_loadResearchItems() {
     if (!dbPlayerId) {
       playerAdmin_setResearchRows([]);
+      playerAdmin_setResearchTabEntries([]);
+      playerAdmin_setResearchTabInfo(null);
       return;
     }
     playerAdmin_setResearchLoading(true);
     playerAdmin_setResearchError("");
     try {
       const response = await playersApi.researchItems(dbPlayerId);
-      playerAdmin_setResearchRows((response.rows || []).map((row) => ({
+      const tabName = String(response.tabInfo?.name || "");
+      playerAdmin_setResearchTabInfo(tabName ? { name: tabName, sections: (response.tabInfo?.sections || []).map(String) } : null);
+      playerAdmin_setResearchTabEntries((response.tabEntries || []).map((entry) => ({
+        itemKey: String(entry.itemKey || ""),
+        displayName: String(entry.displayName || entry.itemKey || ""),
+        category: String(entry.category || ""),
+        type: String(entry.type || "Research"),
+        stackOf: String(entry.stackOf || "")
+      })).filter((entry) => entry.itemKey));
+      const playerAdmin_nextResearchRows: ResearchItemRow[] = (response.rows || []).map((row) => ({
         itemKey: String(row.itemKey || ""),
         displayName: String(row.displayName || row.itemKey || ""),
         category: String(row.category || "Essentials"),
         productGroup: String(row.productGroup || "Salvage Products"),
+        tab: String(row.tab || ""),
+        stackOf: String(row.stackOf || ""),
         type: String(row.type || "Research"),
         unlockedState: String(row.unlockedState || "Unknown"),
         unlocked: Boolean(row.unlocked),
@@ -506,11 +542,17 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
         unlockId: String(row.unlockId || row.recipeId || ""),
         unlockMaterialized: Boolean(row.unlockMaterialized ?? row.recipeUnlocked),
         researchPurchased: Boolean(row.researchPurchased),
+        locked: Boolean(row.locked),
         actionable: Boolean(row.actionable),
         needsUnlockRepair: Boolean(row.needsUnlockRepair ?? row.needsRecipeRepair)
-      })).filter((row) => row.itemKey));
+      })).filter((row) => row.itemKey);
+      playerAdmin_setResearchRows(playerAdmin_nextResearchRows);
+      // A character with no entry on the Water Discipline tab has no such view to stay on.
+      if (!tabName || !playerAdmin_nextResearchRows.some((row) => row.tab === tabName)) playerAdmin_setResearchCategory((current) => isResearchTabValue(current) ? "" : current);
     } catch (error) {
       playerAdmin_setResearchRows([]);
+      playerAdmin_setResearchTabEntries([]);
+      playerAdmin_setResearchTabInfo(null);
       playerAdmin_setResearchError(friendlyInlineError(error));
     } finally {
       playerAdmin_setResearchLoading(false);
@@ -538,6 +580,52 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
       const message = friendlyInlineError(error);
       playerAdmin_showResult(key, message, "danger");
       playerAdmin_addLog("Unlock Research", row.itemKey, "1", `Failed: ${message}`);
+    } finally {
+      playerAdmin_setBusyActionKey("");
+    }
+  }
+  // A click on a card of the Water Discipline tab. A plain card is one entry and takes the same single unlock as a table row. A
+  // group card is one request to the group unlock: the server unlocks every piece that can be unlocked in one transaction (all or
+  // nothing), leaves out pieces the game keeps locked or the character does not have yet, and marks the group entry when every
+  // piece is done. More than one piece asks for confirmation first, because it writes to the character's save.
+  async function playerAdmin_unlockResearchCard(card: ResearchCard) {
+    if (!card.unlockKeys.length || playerAdmin_busyActionKey) return;
+    if (!card.isGroup) {
+      const row = playerAdmin_researchRows.find((candidate) => candidate.itemKey === card.key);
+      if (row) {
+        await playerAdmin_unlockResearchItem(row);
+        playerAdmin_setResearchFocus((current) => ({ key: card.key, nonce: (current?.nonce || 0) + 1 }));
+      }
+      return;
+    }
+    if (card.unlockKeys.length > 1) {
+      const confirmed = await confirmAction(groupConfirmMessage(card.unlockKeys.length), {
+        title: "Research the pieces of this card",
+        confirmLabel: "Research",
+        danger: false,
+        details: [
+          { label: "Card", value: card.name, tone: "accent" },
+          { label: "Pieces to write", value: String(card.unlockKeys.length), tone: "success" },
+          ...(card.leftOut ? [{ label: "Pieces left out", value: String(card.leftOut), tone: "danger" as const }] : [])
+        ]
+      });
+      if (!confirmed) return;
+    }
+    const key = `research:${card.key}`;
+    onError("");
+    playerAdmin_setBusyActionKey(key);
+    try {
+      const response = await playersApi.unlockResearchGroup(dbPlayerId, { groupKey: card.key, confirmation: "UNLOCK RESEARCH GROUP" });
+      const result = (response.result || {}) as ResearchGroupResult;
+      const written = (result.unlocked?.length || 0) + (result.repaired?.length || 0);
+      playerAdmin_addLog("Unlock Research", card.key, String(written), result.changed ? "Succeeded" : "Nothing to unlock");
+      await playerAdmin_loadResearchItems();
+      await playerAdmin_loadCraftingRecipes();
+      playerAdmin_showCardResult(card.key, groupResultLines(result), "success");
+    } catch (error) {
+      const message = friendlyInlineError(error);
+      playerAdmin_showCardResult(card.key, [message, groupFailedMessage], "danger");
+      playerAdmin_addLog("Unlock Research", card.key, String(card.unlockKeys.length), `Failed: ${message}`);
     } finally {
       playerAdmin_setBusyActionKey("");
     }
@@ -714,7 +802,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
   }
   async function confirmJourneyBuild(row: JourneyRow) {
     if (row.category === "Tutorial" || !unverifiedJourneyBuild) return true;
-    return confirmAction(`The journey catalog was verified on server build 27044536. Your server is running build ${unverifiedJourneyBuild}, which may have different progression rules. Continue with this edit?`, {
+    return confirmAction(`The journey catalog has not been verified for server build ${unverifiedJourneyBuild}. This build may have different progression rules. Continue with this edit?`, {
       title: "Unverified Game Build", confirmLabel: "Continue", danger: true
     });
   }
@@ -846,7 +934,10 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
   useEffect(() => {
     if (!playerAdmin_canRunLiveAction) playerAdmin_setSkillChanges({});
   }, [playerAdmin_canRunLiveAction]);
-  useEffect(() => () => { if (playerAdmin_resultTimer.current) window.clearTimeout(playerAdmin_resultTimer.current); }, []);
+  useEffect(() => () => {
+    if (playerAdmin_resultTimer.current) window.clearTimeout(playerAdmin_resultTimer.current);
+    if (playerAdmin_cardResultTimer.current) window.clearTimeout(playerAdmin_cardResultTimer.current);
+  }, []);
   const playerAdmin_table = (playerAdmin_columns: string[], playerAdmin_rows: Record<string, string>[]) => (
     <div className="playerAdmin_tableWrap">
       <table className="playerAdmin_table">
@@ -855,6 +946,14 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
       </table>
     </div>
   );
+  // The game's own Journey category pictures, one button per box. The rail names the Contract picture "Contract" (its file) and
+  // speaks and shows "Contracts"; nothing is chosen by default, so all four boxes show as before.
+  const playerAdmin_journeyRailOptions: PlayerCategoryRailOption[] = [
+    { value: "story", label: "Story" },
+    { value: "contract", label: "Contract", caption: "Contracts", title: "Contracts" },
+    { value: "codex", label: "Codex" },
+    { value: "tutorial", label: "Tutorial" }
+  ];
   const playerAdmin_toggleBox = (playerAdmin_key: string, playerAdmin_title: string, playerAdmin_children: React.ReactNode) => (
     <div className={`playerAdmin_toggle ${playerAdmin_openToggles[playerAdmin_key] ? "open" : ""}`}>
       <button className="playerAdmin_toggleHeader" onClick={() => playerAdmin_toggle(playerAdmin_key)}>{playerAdmin_openToggles[playerAdmin_key] ? <ChevronUp size={18} /> : <ChevronDown size={18} />}<span>{playerAdmin_title}</span></button>
@@ -869,7 +968,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
       const value = playerAdmin_skillValue(playerAdmin_school, playerAdmin_item);
       const dirty = key in playerAdmin_skillChanges;
       return <article className={`playerAdmin_card playerAdmin_skillCard ${dirty ? "dirty" : ""}`} key={`${playerAdmin_school}-${playerAdmin_item.name}-${playerAdmin_item.type}`}>
-        <div className="playerAdmin_skillCardHeader"><strong>{playerAdmin_item.name}</strong><span>{value}/{maxRank}</span></div>
+        <div className="playerAdmin_skillCardHeader"><div className="playerAdmin_skillCardTitle"><SkillPicture src={skillPicturePath(playerAdmin_school, playerAdmin_item.name, module?.id)} alt="" /><strong>{playerAdmin_item.name}</strong></div><span>{value}/{maxRank}</span></div>
         <span>Type: {playerAdmin_item.type}</span>
         <div className="playerAdmin_rankBars" aria-label={`${playerAdmin_item.name} rank`}>
           {Array.from({ length: maxRank }, (_, index) => {
@@ -901,8 +1000,17 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
     ? playerAdmin_craftingCategoryFilteredRows.filter((row) =>
         playerAdmin_craftingFilterTerms.every((term) => [row.displayName, row.recipeId, row.source, row.category].join(" ").toLowerCase().includes(term)))
     : playerAdmin_craftingCategoryFilteredRows;
+  // The Water Discipline tab of the game's Research screen is one button, named like the game's tab: its entries keep their own
+  // category (the sections of its card view) and are not counted under the main buttons. The main category button of the same
+  // name stays; the tab button's value is researchTabValue(name) (never a category name) and the tab's rows say tab === name.
+  // The name comes from the listing; with no name there is no tab.
+  const playerAdmin_researchTabName = playerAdmin_researchTabInfo?.name || "";
+  const playerAdmin_researchTabButtonValue = playerAdmin_researchTabName ? researchTabValue(playerAdmin_researchTabName) : "";
+  const playerAdmin_researchInCategory = (row: ResearchItemRow, category: string) => playerAdmin_researchTabButtonValue && category === playerAdmin_researchTabButtonValue ? row.tab === playerAdmin_researchTabName : row.category === category && !row.tab;
+  const playerAdmin_researchTabView = Boolean(playerAdmin_researchTabButtonValue) && playerAdmin_researchCategory === playerAdmin_researchTabButtonValue;
+  const playerAdmin_researchHasTab = Boolean(playerAdmin_researchTabName) && playerAdmin_researchRows.some((row) => row.tab === playerAdmin_researchTabName);
   const playerAdmin_researchCategoryFilteredRows = playerAdmin_researchRows.filter((row) =>
-    (!playerAdmin_researchCategory || row.category === playerAdmin_researchCategory) &&
+    (!playerAdmin_researchCategory || playerAdmin_researchInCategory(row, playerAdmin_researchCategory)) &&
     (!playerAdmin_productGroup || row.productGroup === playerAdmin_productGroup)
   );
   const playerAdmin_researchFilterTerms = playerAdmin_researchFilter.toLowerCase().split(/\s+/).map((term) => term.trim()).filter(Boolean);
@@ -910,10 +1018,14 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
     ? playerAdmin_researchCategoryFilteredRows.filter((row) =>
         playerAdmin_researchFilterTerms.every((term) => [row.displayName, row.itemKey, row.type, row.productGroup].join(" ").toLowerCase().includes(term)))
     : playerAdmin_researchCategoryFilteredRows;
+  const playerAdmin_researchCards = playerAdmin_researchTabView ? buildResearchCards(playerAdmin_researchRows, playerAdmin_researchTabEntries, playerAdmin_researchTabName) : [];
+  const playerAdmin_researchCardsShown = playerAdmin_researchCards.filter((card) => playerAdmin_researchFilterTerms.every((term) => card.searchText.toLowerCase().includes(term)));
   const playerAdmin_craftingCategoryCount = (category: string) => playerAdmin_craftingRows.filter((row) => !category || row.category === category).length;
-  const playerAdmin_researchCategoryCount = (category: string) => playerAdmin_researchRows.filter((row) => !category || row.category === category).length;
+  const playerAdmin_researchCategoryCount = (category: string) => playerAdmin_researchRows.filter((row) => !category || playerAdmin_researchInCategory(row, category)).length;
   const playerAdmin_journeyEntryCount = playerAdmin_journeyRows.story.length + playerAdmin_journeyRows.contract.length + playerAdmin_journeyRows.codex.length + playerAdmin_journeyRows.tutorial.length;
-  const playerAdmin_journeyFilterTerms = playerAdmin_journeyFilter.toLowerCase().split(/\s+/).map((term) => term.trim()).filter(Boolean);
+  // Game titles use curly apostrophes; a typed straight one still matches.
+  const playerAdmin_foldApostrophes = (text: string) => text.replace(/[\u2018\u2019]/g, "'");
+  const playerAdmin_journeyFilterTerms = playerAdmin_foldApostrophes(playerAdmin_journeyFilter).toLowerCase().split(/\s+/).map((term) => term.trim()).filter(Boolean);
   const playerAdmin_filterJourneyRows = (rows: JourneyRow[]) => {
     if (!playerAdmin_journeyFilterTerms.length) return rows;
     const byKey = new Map<string, JourneyRow>();
@@ -946,7 +1058,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
       }
     };
     for (const row of rows) {
-      const haystack = [row.name, row.rawName, row.id, row.category, row.status, row.dependency || "", row.pendingReward ? "pending reward" : ""].join(" ").toLowerCase();
+      const haystack = playerAdmin_foldApostrophes([row.name, row.rawName, row.id, row.category, row.status, row.dependency || "", row.pendingReward ? "pending reward" : ""].join(" ")).toLowerCase();
       if (!playerAdmin_journeyFilterTerms.every((term) => haystack.includes(term))) continue;
       addRow(row);
       addDescendants(row);
@@ -1060,6 +1172,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
       rowKey={(row) => String(row.recipeId)}
       renderCell={(row, col) =>
         col === "recipeId" ? <code>{String(row.recipeId)}</code> :
+        col === "recipeName" ? <RowNameWithPicture src={itemPictureUrl(String(row.itemId || ""))} name={formatCell(row[col])} /> :
         col === "source" ? friendlyCraftingSource(String(row.source)) :
         formatCell(row[col])
       }
@@ -1083,12 +1196,15 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
       resizableColumns
       tableClassName="playerAdmin_schematicTable playerAdmin_researchTable"
       rowKey={(row) => String(row.itemKey)}
-      renderCell={(row, col) => col === "itemKey" ? <code>{String(row.itemKey)}</code> : formatCell(row[col])}
+      renderCell={(row, col) =>
+        col === "itemKey" ? <code>{String(row.itemKey)}</code> :
+        col === "researchName" ? <RowNameWithPicture src={researchRowPicture(String(row.itemKey))} name={formatCell(row[col])} /> :
+        formatCell(row[col])}
       secondaryAction={(row) => <InlineActionResult result={playerAdmin_actionResult} resultKey={`research:${row.itemKey}`} />}
       secondaryActionLabel="Result"
       secondaryActionClassName="playerAdmin_schematicResultCell"
       actionClassName="playerAdmin_schematicActionCell"
-      action={(row) => <button className="playerAdmin_stateActionButton" title={!row.actionable && !row.unlocked ? "Group markers cannot be safely unlocked as one entry. Unlock the individual Recipe or Building entries." : undefined} disabled={!dbPlayerId || !Boolean(row.actionable) || Boolean(row.unlocked) || Boolean(playerAdmin_busyActionKey)} onClick={() => playerAdmin_unlockResearchItem(row as unknown as ResearchItemRow)}>{playerAdmin_busyActionKey === `research:${row.itemKey}` ? (row.needsUnlockRepair ? "Repairing..." : "Researching...") : row.unlocked ? "Researched" : !row.actionable ? "Group Entry" : row.needsUnlockRepair ? "Repair Unlock" : "Research"}</button>}
+      action={(row) => <button className="playerAdmin_stateActionButton" title={!row.actionable && !row.unlocked ? (row.locked ? "The game keeps this entry locked, so it cannot be unlocked here." : "Group markers cannot be safely unlocked as one entry. Unlock the individual Recipe or Building entries.") : undefined} disabled={!dbPlayerId || !Boolean(row.actionable) || Boolean(row.unlocked) || Boolean(playerAdmin_busyActionKey)} onClick={() => playerAdmin_unlockResearchItem(row as unknown as ResearchItemRow)}>{playerAdmin_busyActionKey === `research:${row.itemKey}` ? (row.needsUnlockRepair ? "Repairing..." : "Researching...") : row.unlocked ? "Researched" : !row.actionable ? (row.locked ? "Locked" : "Group Entry") : row.needsUnlockRepair ? "Repair Unlock" : "Research"}</button>}
     />
   );
   const playerAdmin_journeySortStory = useSortState();
@@ -1178,6 +1294,29 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
     Augmentations: ["Garment Augmentations", "Melee Weapon Augmentations", "Ranged Weapon Augmentations", "Generic Augmentations"],
     Uniques: ["Copper Products", "Iron Products", "Steel Products", "Aluminum Products", "Duraluminum Products", "Plastanium Products"]
   };
+  // The rail follows the game's own strip: the Water Discipline tab button sits between Vehicles and Augmentations (the game
+  // puts its tab between Vehicles and Augments). The console's main category of the same name
+  // stays a button of its own, with a title that says which is which; once the tab holds the entries of the tab and the
+  // category has nothing left in it, the category button is left out (and put back when it is chosen or not empty).
+  const playerAdmin_researchRailOptions: Array<string | PlayerCategoryRailOption> = [];
+  for (const category of Object.keys(playerAdmin_researchGroups)) {
+    if (category === "Augmentations" && playerAdmin_researchHasTab) {
+      playerAdmin_researchRailOptions.push({
+        value: playerAdmin_researchTabButtonValue,
+        label: playerAdmin_researchTabName,
+        caption: "Water Discipline Tab",
+        title: "The Water Discipline tab of the game's Research screen: its entries in sections, one card each",
+        iconKey: RESEARCH_TAB_ICON_KEY
+      });
+    }
+    if (category === playerAdmin_researchTabName && playerAdmin_researchHasTab) {
+      const empty = !playerAdmin_researchRows.some((row) => playerAdmin_researchInCategory(row, category));
+      if (empty && playerAdmin_researchCategory !== category) continue;
+      playerAdmin_researchRailOptions.push({ value: category, label: category, caption: "Water Discipline Category", title: "The Water Discipline research category, not the game's Water Discipline tab (the button between Vehicles and Augmentations)" });
+      continue;
+    }
+    playerAdmin_researchRailOptions.push(category);
+  }
   const playerAdmin_skillTrees = PLAYER_ADMIN_SKILL_TREES;
 
   function playerAdmin_openSkillTreeToggles(school: string) {
@@ -1257,6 +1396,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
           </div>
           {playerAdmin_actionRow("xp", "Give XP", <input type="number" min="1" value={playerAdmin_xpAmount} onChange={(event) => playerAdmin_setXpAmount(event.target.value)} />, "Give", () => playerAdmin_runAction("xp", `Giving ${Number(playerAdmin_xpAmount) || 0} XP to ${playerName}`, () => playerAdmin_runTask(() => playersApi.addXp(actionPlayerId, Number(playerAdmin_xpAmount) || 0)), `${playerName} received ${Number(playerAdmin_xpAmount) || 0} XP.`, { actionType: "Give XP", target: playerName, amount: String(Number(playerAdmin_xpAmount) || 0) }), !playerAdmin_canRunLiveAction, "The player must be online.")}
           {playerAdmin_actionRow("currency", "Give Currency", <><select value={playerAdmin_currencyType} onChange={(event) => playerAdmin_setCurrencyType(event.target.value)}>{playerAdmin_currencyOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select><input type="number" min="1" value={playerAdmin_currencyAmount} onChange={(event) => playerAdmin_setCurrencyAmount(event.target.value)} /></>, "Give", () => playerAdmin_runAction("currency", `Giving ${Number(playerAdmin_currencyAmount) || 0} ${playerAdmin_selectedCurrency.label} to ${playerName}`, () => playerAdmin_withSummaryRefresh(() => playersApi.addCurrency(dbPlayerId, { currencyId: playerAdmin_selectedCurrency.id, amount: Number(playerAdmin_currencyAmount) || 0, confirmation: "ADD CURRENCY" })), `${playerName}'s ${playerAdmin_selectedCurrency.label} was updated. Relog required.`, { actionType: `Give ${playerAdmin_selectedCurrency.label}`, target: playerName, amount: String(Number(playerAdmin_currencyAmount) || 0) }), !dbPlayerId, "A relog is required to see the change.")}
+          {playerAdmin_actionRow("ice", <span className="playerAdmin_labelWithInfo"><span>Give Ice</span><InfoTooltip id="give-ice-help" label="About Give Ice">Ice is not a wallet currency like Solari. In the game it is the Processed Ice item (stacks up to 5000), so this gives that item to the player&apos;s inventory, the same as choosing Processed Ice under Give Items.</InfoTooltip></span>, <input type="number" min="1" max="5000" value={playerAdmin_iceAmount} onChange={(event) => playerAdmin_setIceAmount(event.target.value)} />, "Give", () => playerAdmin_runAction("ice", `Giving ${Number(playerAdmin_iceAmount) || 0} Processed Ice to ${playerName}`, () => playerAdmin_runTask(() => playersApi.giveItemId(actionPlayerId, { itemId: "ProcessedIce", quantity: Number(playerAdmin_iceAmount) || 0 })), `${playerName} received ${Number(playerAdmin_iceAmount) || 0} Processed Ice.`, { actionType: "Give Ice", target: playerName, amount: String(Number(playerAdmin_iceAmount) || 0) }), !playerAdmin_canRunLiveAction || !(Number(playerAdmin_iceAmount) >= 1), "The player must be online.")}
           {playerAdmin_actionRow("intel", <span className="playerAdmin_labelWithInfo"><span>Give Intel</span><InfoTooltip id="give-intel-help" label="About Give Intel">Adds available Intel while the player is offline and never exceeds the game&apos;s spendable cap. It does not purchase or unlock Research entries. The player should join after the grant before spending it.</InfoTooltip></span>, <input type="number" min="1" value={playerAdmin_intelAmount} onChange={(event) => playerAdmin_setIntelAmount(event.target.value)} />, "Give", () => playerAdmin_runAction("intel", `Giving ${Number(playerAdmin_intelAmount) || 0} Intel to ${playerName}`, () => playerAdmin_withSummaryRefresh(() => playersApi.addIntel(dbPlayerId, { amount: Number(playerAdmin_intelAmount) || 0, confirmation: "ADD INTEL" })), `${playerName}'s Intel was updated and will load on next join.`, { actionType: "Give Intel", target: playerName, amount: String(Number(playerAdmin_intelAmount) || 0) }), !dbPlayerId || playerAdmin_isOnline, "The player must be offline for this database edit.")}
           {playerAdmin_faction && playerAdmin_actionRow("faction", <span className="playerAdmin_labelWithInfo"><span>Give Faction Reputation</span><InfoTooltip id="faction-reputation-help" label="About Faction Reputation">Faction Reputation affects rank, but Ranks 1–5 also require faction story progression. The player must be offline so the reputation used by vendors can be updated safely.</InfoTooltip></span>, <input type="number" min="1" max="12474" value={playerAdmin_factionAmount} onChange={(event) => playerAdmin_setFactionAmount(event.target.value)} />, "Give", () => playerAdmin_runAction("faction", `Giving ${Number(playerAdmin_factionAmount) || 0} ${playerAdmin_faction.name} reputation to ${playerName}`, () => playerAdmin_withSummaryRefresh(() => playersApi.addFactionReputation(dbPlayerId, { factionId: playerAdmin_faction.id, amount: Number(playerAdmin_factionAmount) || 0, confirmation: "ADD FACTION REPUTATION" })), `${playerName}'s faction reputation and vendor access were synchronized. Estimated rank may be limited by unfinished faction story progression.`, { actionType: "Give Faction Reputation", target: playerAdmin_faction.name, amount: String(Number(playerAdmin_factionAmount) || 0) }), !dbPlayerId || playerAdmin_isOnline, "The player must be offline for this database edit.")}
         </div>)}
@@ -1305,17 +1445,22 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
             </div>
             <div className="playerAdmin_filterRow playerAdmin_filterActionLine">
               <div className="playerAdmin_filterToolsRow">
-                <input className="playerAdmin_filterTextInput" value={playerAdmin_researchFilter} onChange={(event) => playerAdmin_setResearchFilter(event.target.value)} placeholder="Filter by name, item key, type, or product group" aria-label="Filter Research Schematics" />
+                <input className="playerAdmin_filterTextInput" value={playerAdmin_researchFilter} onChange={(event) => playerAdmin_setResearchFilter(event.target.value)} placeholder={playerAdmin_researchTabView ? "Filter by name, item key or piece" : "Filter by name, item key, type, or product group"} aria-label={playerAdmin_researchTabView ? "Filter Research Cards" : "Filter Research Schematics"} />
                 {playerAdmin_researchFilter && <button type="button" onClick={() => playerAdmin_setResearchFilter("")}>Clear</button>}
-                <span className="playerAdmin_note">{playerAdmin_researchFilterTerms.length ? `${playerAdmin_filteredResearchRows.length} of ${playerAdmin_researchCategoryFilteredRows.length}` : playerAdmin_researchCategoryFilteredRows.length} Research Entr{(playerAdmin_researchFilterTerms.length ? playerAdmin_filteredResearchRows.length : playerAdmin_researchCategoryFilteredRows.length) === 1 ? "y" : "ies"} Detected</span>
+                {playerAdmin_researchTabView
+                  ? <>
+                    <span className="playerAdmin_note">{playerAdmin_researchFilterTerms.length ? `${playerAdmin_researchCardsShown.length} of ${playerAdmin_researchCards.length}` : playerAdmin_researchCards.length} Research Cards Detected</span>
+                    <span className="playerAdmin_note">{playerAdmin_researchCards.filter((card) => card.learned).length} Purchased</span>
+                  </>
+                  : <span className="playerAdmin_note">{playerAdmin_researchFilterTerms.length ? `${playerAdmin_filteredResearchRows.length} of ${playerAdmin_researchCategoryFilteredRows.length}` : playerAdmin_researchCategoryFilteredRows.length} Research Entr{(playerAdmin_researchFilterTerms.length ? playerAdmin_filteredResearchRows.length : playerAdmin_researchCategoryFilteredRows.length) === 1 ? "y" : "ies"} Detected</span>}
               </div>
               <div className="playerAdmin_filterActionsRight">
-                {playerAdmin_researchCategory && <select value={playerAdmin_productGroup} onChange={(playerAdmin_event) => playerAdmin_setProductGroup(playerAdmin_event.target.value)}><option value="">All Product Groups</option>{playerAdmin_researchGroups[playerAdmin_researchCategory].map((playerAdmin_option) => <option key={playerAdmin_option}>{playerAdmin_option}</option>)}</select>}
+                {playerAdmin_researchCategory && !playerAdmin_researchTabView && <select value={playerAdmin_productGroup} onChange={(playerAdmin_event) => playerAdmin_setProductGroup(playerAdmin_event.target.value)}><option value="">All Product Groups</option>{playerAdmin_researchGroups[playerAdmin_researchCategory].map((playerAdmin_option) => <option key={playerAdmin_option}>{playerAdmin_option}</option>)}</select>}
                 <button disabled={!dbPlayerId || playerAdmin_researchLoading} onClick={() => playerAdmin_loadResearchItems()}>{playerAdmin_researchLoading ? "Loading..." : "Reload"}</button>
               </div>
             </div>
             <PlayerCategoryIconRail
-              options={Object.keys(playerAdmin_researchGroups)}
+              options={playerAdmin_researchRailOptions}
               value={playerAdmin_researchCategory}
               onChange={(nextCategory) => {
                 playerAdmin_setResearchCategory(nextCategory);
@@ -1323,12 +1468,26 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
               }}
               allLabel="All Categories"
             />
-            {playerAdmin_researchError ? <p className="playerAdmin_note danger">{playerAdmin_researchError}</p> : playerAdmin_researchTable}
+            {playerAdmin_researchError
+              ? <p className="playerAdmin_note danger">{playerAdmin_researchError}</p>
+              : playerAdmin_researchTabView
+                ? <ResearchTabCardsView
+                    cards={playerAdmin_researchCards}
+                    sections={playerAdmin_researchTabInfo?.sections || []}
+                    filterTerms={playerAdmin_researchFilterTerms}
+                    canAct={Boolean(dbPlayerId) && !playerAdmin_busyActionKey}
+                    busyKey={playerAdmin_busyActionKey}
+                    onUnlock={(card) => void playerAdmin_unlockResearchCard(card)}
+                    renderResult={(resultKey) => <><InlineActionResult result={playerAdmin_actionResult} resultKey={`research:${resultKey}`} /><ResearchCardResult result={playerAdmin_researchCardResult} resultKey={resultKey} /></>}
+                    announcement={playerAdmin_researchCardResult ? playerAdmin_researchCardResult.lines.join(" ") : playerAdmin_actionResult?.key.startsWith("research:") ? playerAdmin_actionResult.text : ""}
+                    focusRequest={playerAdmin_researchFocus}
+                  />
+                : playerAdmin_researchTable}
           </section>
         </div>
       )}
       {playerAdmin_activeTab === "Building Sets" && <BuildingUnlocksTab dbPlayerId={dbPlayerId} playerName={playerName} confirmAction={confirmAction} onActionLog={playerAdmin_addLog} />}
-      {playerAdmin_activeTab === "Customizations" && <CustomizationsTab dbPlayerId={dbPlayerId} playerName={playerName} confirmAction={confirmAction} onActionLog={playerAdmin_addLog} />}
+      {playerAdmin_activeTab === "Customizations" && <CustomizationsTab key={dbPlayerId} dbPlayerId={dbPlayerId} playerName={playerName} confirmAction={confirmAction} onActionLog={playerAdmin_addLog} />}
       {playerAdmin_activeTab === "Skills" && (
         <div className="playerAdmin_content">
           <section className="playerAdmin_box">
@@ -1358,7 +1517,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
             />
             {playerAdmin_skillCatalogError && <p className="playerAdmin_note danger">{playerAdmin_skillCatalogError}</p>}
             {playerAdmin_skillBaselineError && <p className="playerAdmin_note danger">{playerAdmin_skillBaselineError}</p>}
-            {playerAdmin_skillSchool && <div className="playerAdmin_section"><h5>{playerAdmin_skillSchool}</h5>{playerAdmin_skillTrees[playerAdmin_skillSchool].map((playerAdmin_tree) => playerAdmin_toggleBox(`skill_${playerAdmin_skillSchool}_${playerAdmin_tree.tree}`, playerAdmin_tree.tree, playerAdmin_tree.cards.length ? playerAdmin_skillCards(playerAdmin_skillSchool, playerAdmin_tree.cards) : <p>Leave empty for now.</p>))}{playerAdmin_skillChangeCount > 0 && <div className="playerAdmin_saveBar"><button disabled={!playerAdmin_canRunLiveAction || playerAdmin_actionResult?.pending} onClick={() => playerAdmin_saveSkillChanges()}>Save</button><button disabled={playerAdmin_actionResult?.pending} onClick={() => playerAdmin_discardSkillChanges()}>Discard</button><InlineActionResult result={playerAdmin_actionResult} resultKey="skillSave" /></div>}</div>}
+            {playerAdmin_skillSchool && <div className="playerAdmin_section"><h5 className="playerAdmin_skillSchoolHeading"><SkillPicture src={schoolPicturePath(playerAdmin_skillSchool)} alt="" size="school" />{playerAdmin_skillSchool}</h5>{playerAdmin_skillTrees[playerAdmin_skillSchool].map((playerAdmin_tree) => playerAdmin_toggleBox(`skill_${playerAdmin_skillSchool}_${playerAdmin_tree.tree}`, playerAdmin_tree.tree, playerAdmin_tree.cards.length ? playerAdmin_skillCards(playerAdmin_skillSchool, playerAdmin_tree.cards) : <p>Leave empty for now.</p>))}{playerAdmin_skillChangeCount > 0 && <div className="playerAdmin_saveBar"><button disabled={!playerAdmin_canRunLiveAction || playerAdmin_actionResult?.pending} onClick={() => playerAdmin_saveSkillChanges()}>Save</button><button disabled={playerAdmin_actionResult?.pending} onClick={() => playerAdmin_discardSkillChanges()}>Discard</button><InlineActionResult result={playerAdmin_actionResult} resultKey="skillSave" /></div>}</div>}
           </section>
         </div>
       )}
@@ -1378,7 +1537,7 @@ export function CharacterAdminUI({ detail, fallback, dbPlayerId, actionPlayerId,
           />
         </div>
       )}
-      {playerAdmin_activeTab === "Journey" && <div className="playerAdmin_content"><section className="playerAdmin_box"><h4>Journey Browser</h4><div className="playerAdmin_boxHeaderLine playerAdmin_filterHeaderLine"><p>Journey changes require the player to be fully offline and take effect on the next login. Reset keeps rewards already granted and cannot recreate a consumed Contract item.</p><div className="playerAdmin_filterToolsRow"><input className="playerAdmin_filterTextInput" value={playerAdmin_journeyFilter} onChange={(event) => playerAdmin_setJourneyFilter(event.target.value)} placeholder="Filter by name, ID, status, or dependency" aria-label="Filter Journey Browser" />{playerAdmin_journeyFilter && <button type="button" onClick={() => playerAdmin_setJourneyFilter("")}>Clear</button>}<span className="playerAdmin_note">{playerAdmin_journeyFilterTerms.length ? `${playerAdmin_filteredJourneyEntryCount} of ${playerAdmin_journeyEntryCount}` : playerAdmin_journeyEntryCount} Journey Entr{(playerAdmin_journeyFilterTerms.length ? playerAdmin_filteredJourneyEntryCount : playerAdmin_journeyEntryCount) === 1 ? "y" : "ies"} Detected</span></div></div>{playerAdmin_journeyError && <p className="playerAdmin_note danger">{playerAdmin_journeyError}</p>}{playerAdmin_toggleBox("journey_story", `Story (${playerAdmin_filteredJourneyRows.story.length}${playerAdmin_journeyFilterTerms.length ? `/${playerAdmin_journeyRows.story.length}` : ""})`, playerAdmin_journeyTable(playerAdmin_filteredJourneyRows.story, playerAdmin_journeyFilterTerms.length ? "No story entries match this filter." : "No story entries were found.", playerAdmin_journeySortStory, playerAdmin_journeyResizeStory))}{playerAdmin_toggleBox("journey_contract", `Contracts (${playerAdmin_filteredJourneyRows.contract.length}${playerAdmin_journeyFilterTerms.length ? `/${playerAdmin_journeyRows.contract.length}` : ""})`, playerAdmin_journeyTable(playerAdmin_filteredJourneyRows.contract, playerAdmin_journeyFilterTerms.length ? "No contract entries match this filter." : "No contract entries were found.", playerAdmin_journeySortContract, playerAdmin_journeyResizeContract))}{playerAdmin_toggleBox("journey_codex", `Codex (${playerAdmin_filteredJourneyRows.codex.length}${playerAdmin_journeyFilterTerms.length ? `/${playerAdmin_journeyRows.codex.length}` : ""})`, playerAdmin_journeyTable(playerAdmin_filteredJourneyRows.codex, playerAdmin_journeyFilterTerms.length ? "No codex entries match this filter." : "No codex entries were found.", playerAdmin_journeySortCodex, playerAdmin_journeyResizeCodex))}{playerAdmin_toggleBox("journey_tutorial", `Tutorial (${playerAdmin_filteredJourneyRows.tutorial.length}${playerAdmin_journeyFilterTerms.length ? `/${playerAdmin_journeyRows.tutorial.length}` : ""})`, playerAdmin_journeyTable(playerAdmin_filteredJourneyRows.tutorial, playerAdmin_journeyFilterTerms.length ? "No tutorial entries match this filter." : "No tutorial entries were found.", playerAdmin_journeySortTutorial, playerAdmin_journeyResizeTutorial))}</section></div>}
+      {playerAdmin_activeTab === "Journey" && <div className="playerAdmin_content"><section className="playerAdmin_box"><h4>Journey Browser</h4><div className="playerAdmin_boxHeaderLine playerAdmin_filterHeaderLine"><p>Journey changes require the player to be fully offline and take effect on the next login. Reset keeps rewards already granted and cannot recreate a consumed Contract item.</p><div className="playerAdmin_filterToolsRow"><input className="playerAdmin_filterTextInput" value={playerAdmin_journeyFilter} onChange={(event) => playerAdmin_setJourneyFilter(event.target.value)} placeholder="Filter by name, ID, status, or dependency" aria-label="Filter Journey Browser" />{playerAdmin_journeyFilter && <button type="button" onClick={() => playerAdmin_setJourneyFilter("")}>Clear</button>}<span className="playerAdmin_note">{playerAdmin_journeyFilterTerms.length ? `${playerAdmin_filteredJourneyEntryCount} of ${playerAdmin_journeyEntryCount}` : playerAdmin_journeyEntryCount} Journey Entr{(playerAdmin_journeyFilterTerms.length ? playerAdmin_filteredJourneyEntryCount : playerAdmin_journeyEntryCount) === 1 ? "y" : "ies"} Detected</span></div></div>{playerAdmin_journeyError && <p className="playerAdmin_note danger">{playerAdmin_journeyError}</p>}<PlayerCategoryIconRail options={playerAdmin_journeyRailOptions} value={playerAdmin_journeyCategory} onChange={(category) => { playerAdmin_setJourneyCategory(category); if (category) playerAdmin_setOpenToggles((current) => ({ ...current, [`journey_${category}`]: true })); }} />{(!playerAdmin_journeyCategory || playerAdmin_journeyCategory === "story") && playerAdmin_toggleBox("journey_story", `Story (${playerAdmin_filteredJourneyRows.story.length}${playerAdmin_journeyFilterTerms.length ? `/${playerAdmin_journeyRows.story.length}` : ""})`, playerAdmin_journeyTable(playerAdmin_filteredJourneyRows.story, playerAdmin_journeyFilterTerms.length ? "No story entries match this filter." : "No story entries were found.", playerAdmin_journeySortStory, playerAdmin_journeyResizeStory))}{(!playerAdmin_journeyCategory || playerAdmin_journeyCategory === "contract") && playerAdmin_toggleBox("journey_contract", `Contracts (${playerAdmin_filteredJourneyRows.contract.length}${playerAdmin_journeyFilterTerms.length ? `/${playerAdmin_journeyRows.contract.length}` : ""})`, playerAdmin_journeyTable(playerAdmin_filteredJourneyRows.contract, playerAdmin_journeyFilterTerms.length ? "No contract entries match this filter." : "No contract entries were found.", playerAdmin_journeySortContract, playerAdmin_journeyResizeContract))}{(!playerAdmin_journeyCategory || playerAdmin_journeyCategory === "codex") && playerAdmin_toggleBox("journey_codex", `Codex (${playerAdmin_filteredJourneyRows.codex.length}${playerAdmin_journeyFilterTerms.length ? `/${playerAdmin_journeyRows.codex.length}` : ""})`, playerAdmin_journeyTable(playerAdmin_filteredJourneyRows.codex, playerAdmin_journeyFilterTerms.length ? "No codex entries match this filter." : "No codex entries were found.", playerAdmin_journeySortCodex, playerAdmin_journeyResizeCodex))}{(!playerAdmin_journeyCategory || playerAdmin_journeyCategory === "tutorial") && playerAdmin_toggleBox("journey_tutorial", `Tutorial (${playerAdmin_filteredJourneyRows.tutorial.length}${playerAdmin_journeyFilterTerms.length ? `/${playerAdmin_journeyRows.tutorial.length}` : ""})`, playerAdmin_journeyTable(playerAdmin_filteredJourneyRows.tutorial, playerAdmin_journeyFilterTerms.length ? "No tutorial entries match this filter." : "No tutorial entries were found.", playerAdmin_journeySortTutorial, playerAdmin_journeyResizeTutorial))}</section></div>}
       {playerAdmin_activeTab === "Combat" && <div className="playerAdmin_content"><section className="playerAdmin_box">{Number(playerAdmin_profile.player_controller_id) > 0 ? <CombatPanel controllerId={String(playerAdmin_profile.player_controller_id)} playerName={playerName} /> : <p className="empty">Combat history is not available for this character.</p>}</section></div>}
       {playerAdmin_activeTab === "Blueprints" && <div className="playerAdmin_content"><section className="playerAdmin_box"><h4>Blueprints</h4><BlueprintsPanel dbPlayerId={dbPlayerId} playerName={playerName} onError={onError} confirmAction={confirmAction} /></section></div>}
       {playerAdmin_activeTab === "Bases" && <div className="playerAdmin_content"><Suspense fallback={<section className="playerAdmin_box"><div className="loading-panel"><span className="spinner" aria-hidden="true" /><strong className="loading-dots">Loading Bases</strong></div></section>}><PlayerBasesPanel key={dbPlayerId} playerId={dbPlayerId} playerName={playerName} embedded onError={onError} confirmAction={confirmAction} restartGate={restartGate} formatMutationResult={formatMutationResult} /></Suspense>{/* Picked-up bases sit with the player's bases rather than in a 13th tab. */}<BaseBackupsView key={`backups-${dbPlayerId}`} playerId={dbPlayerId} playerName={playerName} playerOnline={playerAdmin_isOnline} embedded onError={onError} confirmAction={confirmAction} /></div>}

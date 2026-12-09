@@ -54,6 +54,7 @@ const EXPECTED = [
   ["POST", p("/customizations/grant"), "players:grant"],
   ["POST", p("/crafting-recipes/unlock"), "players:grant"],
   ["POST", p("/research-items/unlock"), "players:grant"],
+  ["POST", p("/research-items/unlock-group"), "players:grant"],
   ["POST", p("/specializations/add-xp"), "players:grant"],
   ["POST", p("/specializations/grant-max"), "players:grant"],
   ["POST", p("/specializations/keystones/grant-all"), "players:grant"],
@@ -161,7 +162,7 @@ test("players: server.js has no mutation missing from the table", () => {
   // matching -- a damaged escape in the split pattern makes it find zero routes
   // and cover nothing. /ban and /voice-block carry no method in their dispatch
   // and are asserted separately.
-  assert.equal(found.size, 40, "route extraction found an unexpected number of player mutations");
+  assert.equal(found.size, 41, "route extraction found an unexpected number of player mutations");
 });
 
 test("players: the voice-block route multiplexes three methods, all of them its own action", () => {
