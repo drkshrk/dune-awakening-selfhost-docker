@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, Bell, CalendarClock, ChevronDown, ChevronUp, History, Megaphone, MessageSquare, Radio } from "lucide-react";
+import { ArrowLeftRight, Bell, CalendarClock, History, Megaphone, MessageSquare, Radio } from "lucide-react";
 import { PageTabBar, usePageTabs, type PageTab } from "../../components/common/PageTabs";
 import { adminApi } from "../../api/admin";
 import { liveMapApi } from "../../api/liveMap";
@@ -49,8 +49,9 @@ const ADMIN_TOOLS_TABS: PageTab[] = [
 ];
 
 export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps) {
+  const adminTabs = usePageTabs("arrakis.adminToolsTab", ADMIN_TOOLS_TABS);
+  const scheduleVisible = adminTabs.shows("admin.schedule");
   const [players, setPlayers] = useState<Record<string, unknown>[]>([]);
-  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [restartSchedule, setRestartSchedule] = useState<{ stdout?: string; stderr?: string; exitCode?: number } | null>(null);
   const [scheduleLoading, setScheduleLoading] = useState(true);
   const [restartEnabled, setRestartEnabled] = useState(false);
@@ -77,7 +78,6 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
   const [shutdownProtectionLoading, setShutdownProtectionLoading] = useState(true);
   const [shutdownProtectionEnabled, setShutdownProtectionEnabled] = useState(false);
   const [shutdownProtectionResult, setShutdownProtectionResult] = useState<HomeTaskResult | null>(null);
-  const [transferOpen, setTransferOpen] = useState(false);
   const [transferLoading, setTransferLoading] = useState(true);
   const [transferSettings, setTransferSettings] = useState<CharacterTransferSettings | null>(null);
   const [transferOriginal, setTransferOriginal] = useState<CharacterTransferSettings | null>(null);
@@ -87,7 +87,6 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
   const [transferNeedsApply, setTransferNeedsApply] = useState(false);
   const [liveTool, setLiveTool] = useState<(typeof LIVE_TOOL_GROUPS)[number]["id"]>("private");
   const [canReadPrivateMessages, setCanReadPrivateMessages] = useState(true);
-  const [historyOpen, setHistoryOpen] = useState(false);
   const [broadcastTitle, setBroadcastTitle] = useState("");
   const [broadcastBody, setBroadcastBody] = useState("");
   const [broadcastDuration, setBroadcastDuration] = useState("30");
@@ -175,26 +174,24 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
     }
   }
 
-  async function loadHistory(open = false) {
+  async function loadHistory() {
     setHistory((await adminApi.history()).stdout || "");
-    if (open) setHistoryOpen(true);
   }
 
   async function clearHistory() {
     if (!(await confirmAction("Clear command history?"))) return;
     await adminApi.clearHistory("admin-tools");
     setHistory("");
-    setHistoryOpen(false);
   }
 
   async function runInlineTask(taskFactory: () => Promise<{ task: Task }>) {
     const response = await taskFactory();
     const final = await waitForTaskSilently(response.task);
     if (final.status !== "succeeded") {
-      await loadHistory(true).catch(() => undefined);
+      await loadHistory().catch(() => undefined);
       throw new Error(adminTaskFailureDetail(final) || final.errorMessage || final.progressMessage || "Admin action failed.");
     }
-    await loadHistory(true);
+    await loadHistory();
     return final;
   }
 
@@ -577,14 +574,14 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
   }, [scheduleResult?.status, scheduleResult?.title]);
 
   useEffect(() => {
-    if (!scheduleOpen) return undefined;
+    if (!scheduleVisible) return undefined;
     const id = window.setInterval(() => {
       if (document.hidden || queueResult?.status === "running") return;
       loadRestartQueue({ showLoading: false, syncControls: false }).catch(() => undefined);
       loadDeferredRestartPending().catch(() => undefined);
     }, 10000);
     return () => window.clearInterval(id);
-  }, [scheduleOpen, queueResult?.status]);
+  }, [scheduleVisible, queueResult?.status]);
 
   useEffect(() => {
     if (!queueEntries.length) return undefined;
@@ -628,7 +625,7 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
     await runAdminAction("global", `Hydrating ${targets.length} online player${targets.length === 1 ? "" : "s"}`, async () => {
       const results = await Promise.allSettled(targets.map((target) => playersApi.giveItems(target, [{ itemId: "WaterPack_Consumable", quantity: 10, durability: 1 }], { historyScope: "admin-tools", historyFriendly: "Hydrate All" })));
       const failed = results.filter((result) => result.status === "rejected" || (result.status === "fulfilled" && result.value.ok === false)).length;
-      await loadHistory(true);
+      await loadHistory();
       if (failed) throw new Error(`Hydration completed with ${failed} failed player${failed === 1 ? "" : "s"}.`);
     }, `Hydrated ${targets.length} online player${targets.length === 1 ? "" : "s"} successfully.`);
   }
@@ -647,7 +644,7 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
   async function sendBroadcast() {
     await runAdminAction("broadcast", "Sending broadcast message", async () => {
       await adminApi.broadcast(broadcastTitle, broadcastBody, Number(broadcastDuration || 30));
-      await loadHistory(true);
+      await loadHistory();
     }, "Broadcast message was sent successfully.");
   }
 
@@ -657,7 +654,7 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
       setMessageOfTheDay(result.settings);
       setMessageOfTheDayOriginal(result.settings);
       setMessageOfTheDayStatus(result.status);
-      await loadHistory(true);
+      await loadHistory();
     }, messageOfTheDay.enabled ? messageOfTheDaySaveConfirmation(messageOfTheDay.deliveryMode) : "Message of the Day was saved successfully.");
   }
 
@@ -670,7 +667,7 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
       setMessageOfTheDay(result.settings);
       setMessageOfTheDayOriginal(result.settings);
       setMessageOfTheDayStatus(result.status);
-      await loadHistory(true);
+      await loadHistory();
     }, nextEnabled ? messageOfTheDaySaveConfirmation(next.deliveryMode) : "Message of the Day disabled.", "success", (error) => {
       setMessageOfTheDay(previous);
       return friendlyInlineError(error);
@@ -684,7 +681,7 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
       setMessageOfTheDay(result.settings);
       setMessageOfTheDayOriginal(result.settings);
       setMessageOfTheDayStatus(result.status);
-      await loadHistory(true);
+      await loadHistory();
     }, "Message of the Day defaults were restored.");
   }
 
@@ -693,7 +690,7 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
       const result = await adminApi.savePlayerAnnouncements(playerAnnouncements);
       setPlayerAnnouncements(result.settings);
       setPlayerAnnouncementsOriginal(result.settings);
-      await loadHistory(true);
+      await loadHistory();
     }, "Player announcements were saved successfully.");
   }
 
@@ -703,7 +700,7 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
       const result = await adminApi.restorePlayerAnnouncements();
       setPlayerAnnouncements(result.settings);
       setPlayerAnnouncementsOriginal(result.settings);
-      await loadHistory(true);
+      await loadHistory();
     }, "Player announcement defaults were restored.");
   }
 
@@ -711,7 +708,7 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
     const target = mapChatOptions.find((option) => option.key === mapChatTarget) || mapChatOptions[0] || defaultMapChatOptions()[0];
     await runAdminAction("map-chat", "Sending map chat message", async () => {
       await adminApi.mapChat(target.chatRegion, target.dimension, mapChatBody);
-      await loadHistory(true);
+      await loadHistory();
     }, "Map chat message was sent successfully.");
   }
 
@@ -733,7 +730,6 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
     </label>;
   };
 
-  const adminTabs = usePageTabs("arrakis.adminToolsTab", ADMIN_TOOLS_TABS);
   const shows = adminTabs.shows;
   return <LayoutZone page="Admin Tools" className="panel admin-tools-panel">
     <h2 className="wide">Admin Tools</h2>
@@ -821,15 +817,13 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
                 <button onClick={() => run(sendMapChat)}>Send Message</button>
                 <InlineActionResult result={actionResult} resultKey="map-chat" />
               </div>
-            </div> : <ScheduledMapMessages mapOptions={mapChatOptions} confirmAction={confirmAction} onDelivery={() => loadHistory(true)} />}
+            </div> : <ScheduledMapMessages mapOptions={mapChatOptions} confirmAction={confirmAction} onDelivery={() => loadHistory()} />}
           </section>
         </div>
       </div>
     </LayoutWidget>}
     {shows("admin.schedule") && <LayoutWidget id="admin.schedule" widgetTitle="Schedule Server Restart & Queue">
-    <div className={`playerAdmin_toggle ${scheduleOpen ? "open" : ""}`}>
-      <button className="playerAdmin_toggleHeader" aria-label={scheduleOpen ? "Collapse Schedule Server Restart" : "Expand Schedule Server Restart"} onClick={() => setScheduleOpen(!scheduleOpen)}>{scheduleOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}<span>Schedule Server Restart</span></button>
-      {scheduleOpen && <div className="playerAdmin_toggleBody">
+    <div className="playerAdmin_box admin-tools-section">
         <div className="panel-title schedule-panel-title">
           <h4>Daily Restart</h4>
           <label className={`switch-checkbox ${restartEnabled ? "enabled" : "disabled"}`}><input type="checkbox" disabled={scheduleLoading || scheduleSaving} checked={restartEnabled} onChange={(event) => run(() => saveSchedule(event.target.checked))} /><span className="switch-label">Service Status</span><strong className="switch-state">{restartEnabled ? "ON" : "OFF"}</strong></label>
@@ -928,13 +922,10 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
           </span>}
         </div>
         {shutdownProtectionResult?.status === "failed" && shutdownProtectionValues.manual_install_command && <p className="danger-note">If automatic install is not available in this environment, run this on the Linux host: <code>{shutdownProtectionValues.manual_install_command}</code></p>}
-      </div>}
     </div>
     </LayoutWidget>}
     {shows("admin.transfer") && <LayoutWidget id="admin.transfer" widgetTitle="Character Transfer Settings">
-    <div className={`playerAdmin_toggle ${transferOpen ? "open" : ""}`}>
-      <button className="playerAdmin_toggleHeader" aria-label={transferOpen ? "Collapse Character Transfer Settings" : "Expand Character Transfer Settings"} onClick={() => setTransferOpen(!transferOpen)}>{transferOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}<span>Character Transfer Settings</span></button>
-      {transferOpen && <div className="playerAdmin_toggleBody">
+    <div className="playerAdmin_box admin-tools-section">
         {transferDirty && <p className="dirty-note">Unsaved changes: Character Transfer Settings</p>}
         <p className="muted">Saving applies these transfer rules immediately without restarting Director or game maps. Settings are also saved for future starts.</p>
         {transferNeedsApply && !transferSaving && !transferDirty && <p className="dirty-note">Live settings are not confirmed. Save to apply the saved settings again.</p>}
@@ -958,17 +949,15 @@ export function AdminToolsPanel({ onError, confirmAction }: AdminToolsPanelProps
           </span>}
         </div>
         {transferResult?.status === "failed" && transferResult.details && <p className="danger-note" role="alert">{transferResult.details}</p>}
-      </div>}
     </div>
     </LayoutWidget>}
     {shows("admin.history") && <LayoutWidget id="admin.history" widgetTitle="Admin Command History">
-    <div className={`playerAdmin_toggle admin-history-toggle-panel ${historyOpen ? "open" : ""}`}>
-      <button className="playerAdmin_toggleHeader" aria-label={historyOpen ? "Collapse Command History" : "Expand Command History"} onClick={() => setHistoryOpen(!historyOpen)}>{historyOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}<span>Command History</span></button>
-      {historyOpen && <div className="playerAdmin_toggleBody"><div className="admin-history-content">
+    <div className="playerAdmin_box admin-tools-section admin-history-panel">
+      <div className="admin-history-content">
         {historyRows.length > 0 && <div className="action-row admin-history-actions"><button onClick={() => run(clearHistory)}>Clear</button></div>}
         {historyRows.length ? <div className="admin-history-table"><DataTable rows={historyRows} columns={["time", "action", "target", "status", "summary"]} tableClassName="admin-history-grid" /></div> : <div className="admin-history-empty">Command history will appear here after an admin action runs.</div>}
         {history && <TechnicalDetails title="Advanced history output" text={history} />}
-      </div></div>}
+      </div>
     </div>
     </LayoutWidget>}
   </LayoutZone>;
