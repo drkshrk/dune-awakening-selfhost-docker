@@ -50,7 +50,9 @@ export const KEY_WRITE_DENIED_NAMESPACES = new Set(["updates", "addons"]);
 // not gain any of these on upgrade.
 //
 // vehicles:stored-delete deletes a vehicle a player can still recover; a key
-// stored as { "vehicles": "write" } predates it.
+// stored as { "vehicles": "write" } predates it. The player login queue
+// exposes private messages and can send them under the server identity, so
+// it also needs named grants.
 export const LEVEL_EXCLUDED_ACTIONS = new Set([
   "backups:download-system",
   "backups:import-system",
@@ -62,6 +64,8 @@ export const LEVEL_EXCLUDED_ACTIONS = new Set([
   "bases:export-backup",
   "bases:delete-backup",
   "vehicles:stored-delete",
+  "admin:player-login-messages:read",
+  "admin:player-login-messages:write",
   "players:voice-block"
 ]);
 

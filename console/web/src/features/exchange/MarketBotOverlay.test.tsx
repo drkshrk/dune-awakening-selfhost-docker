@@ -20,6 +20,7 @@ vi.mock("../../api/marketBot", () => ({
     saveSettings: vi.fn(),
     setActivePlan: vi.fn(),
     renamePlan: vi.fn(),
+    savePlanAs: vi.fn(),
     downloadPlanCsv: vi.fn(),
     uploadPlanCsv: vi.fn()
   }
@@ -264,6 +265,33 @@ describe("MarketBotOverlay", () => {
     await waitFor(() => expect(marketBotApi.saveSettings).toHaveBeenLastCalledWith({ contentPacks: [] }));
     expect(props.confirmAction).not.toHaveBeenCalled();
     expect(await screen.findByText(/items are excluded\. Existing listings stay/)).toBeInTheDocument();
+  });
+
+  it("allows vendor-only buyback only after confirming and turns it off without one", async () => {
+    const pack = { id: "1.6.0", label: "Polar Cap (1.6.0)", items: 318, enabled: true };
+    vi.mocked(marketBotApi.status).mockResolvedValue(statusFixture({ contentPacks: [pack] }));
+    vi.mocked(marketBotApi.saveSettings).mockResolvedValue({ safetyBackups: true, contentPacks: ["1.6.0"], vendorOnlyBuyback: true });
+    const props = renderOverlay();
+
+    const toggle = await screen.findByLabelText("Buy Back Vendor-Only Schematics");
+    expect(toggle).not.toBeChecked();
+    props.confirmAction.mockResolvedValueOnce(false);
+    fireEvent.click(toggle);
+    await waitFor(() => expect(props.confirmAction).toHaveBeenCalledWith(
+      expect.stringMatching(/turn Scrip or Ice into Solari/),
+      expect.objectContaining({ title: "Allow Vendor-Only Buyback" })
+    ));
+    expect(marketBotApi.saveSettings).not.toHaveBeenCalled();
+
+    vi.mocked(marketBotApi.status).mockResolvedValue(statusFixture({ contentPacks: [pack], settings: { safetyBackups: true, contentPacks: ["1.6.0"], vendorOnlyBuyback: true } }));
+    fireEvent.click(toggle);
+    await waitFor(() => expect(marketBotApi.saveSettings).toHaveBeenCalledWith({ vendorOnlyBuyback: true }));
+    await waitFor(() => expect(screen.getByLabelText("Buy Back Vendor-Only Schematics")).toBeChecked());
+
+    props.confirmAction.mockClear();
+    fireEvent.click(screen.getByLabelText("Buy Back Vendor-Only Schematics"));
+    await waitFor(() => expect(marketBotApi.saveSettings).toHaveBeenLastCalledWith({ vendorOnlyBuyback: false }));
+    expect(props.confirmAction).not.toHaveBeenCalled();
   });
 
   it("saves the seed schedule with the chosen augment pricing", async () => {
@@ -537,6 +565,23 @@ describe("MarketBotOverlay", () => {
     fireEvent.change(screen.getByLabelText("Seed Plan Name"), { target: { value: "Weekend Sale" } });
     fireEvent.click(screen.getByRole("button", { name: "Save Plan Name" }));
     await waitFor(() => expect(marketBotApi.renamePlan).toHaveBeenCalledWith({ planId: "cheap-water", name: "Weekend Sale" }));
+  });
+
+  it("saves the read-only bundled plan with Items edits as a new named plan", async () => {
+    const bundled = { id: "bundled", name: "Bundled", source: "bundled" as const, readOnly: true, rows: 2910, panelVersion: "0.14.0", generatedAt: "", active: true };
+    vi.mocked(marketBotApi.status).mockResolvedValue(statusFixture({
+      plans: { activePlanId: "bundled", items: [bundled] }
+    }));
+    vi.mocked(marketBotApi.savePlanAs).mockResolvedValue({ id: "prod-prices", name: "Prod Prices", rows: 2905, active: false });
+    renderOverlay();
+
+    const saveAs = await screen.findByRole("button", { name: "Save as New Plan" });
+    expect(saveAs).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save Plan Name" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Seed Plan Name"), { target: { value: "Prod Prices" } });
+    fireEvent.click(saveAs);
+    await waitFor(() => expect(marketBotApi.savePlanAs).toHaveBeenCalledWith({ planId: "bundled", name: "Prod Prices" }));
+    expect(await screen.findByText(/Saved 2,905 row\(s\) as "Prod Prices"/)).toBeInTheDocument();
   });
 
   it("downloads the selected seed plan as CSV and uploads a named list as the active plan", async () => {

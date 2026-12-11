@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { isDirectCustomizationUnlock } from "./adminCatalog.js";
+import { loadRefiningRecipes } from "./refiningRecipes.js";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
 import { createServer as createNetServer } from "node:net";
@@ -11,6 +12,7 @@ import { loadConfig, publicConfig, parseAllowedIps, resolvePorts } from "./confi
 import { createAuth, setSessionCookie, clearSessionCookie, json, withSecurityHeaders } from "./auth.js";
 import { createLoginRateLimiter, createMutationRateLimiter, createApiKeyRateLimiter } from "./rateLimit.js";
 import { createApiKeyStore, GLOBAL_RATE_LIMIT_PER_MINUTE } from "./apiKeys.js";
+import { createApiKeyDenialRecorder } from "./apiKeyDenials.js";
 import { scopeCatalog } from "./apiKeyScopes.js";
 import { createBridgeRateLimiter } from "./bridgeRateLimit.js";
 import { createInFlightShare } from "./inFlightShare.js";
@@ -76,6 +78,7 @@ import { handleI18nRoute, isPublicOrMeshI18nRoute } from "./services/i18nService
 import { discordAdapterEnabled } from "./integrations/discord/adapter.js";
 import { initializeDiscordAdapterSchema } from "./integrations/discord/schema.js";
 import { actionForRoute, ROUTE_ACTIONS } from "./actions.js";
+import { AppearanceError, appearanceCacheMs, createAppearanceGate, createBaseAppearanceReader, isDatabaseUnavailable, isStatementTimeout, parseEntityId, playerAppearance, vehicleAppearance } from "./appearance.js";
 import { evaluate, loadPolicies, getAllPolicies, setPolicies, allKnownActions } from "./policy.js";
 import { customizationGrantOutcome, liveItemGrantOk, liveItemGrantPublished, liveItemGrantWarning, summarizeCustomizationGrantResults } from "./grantResults.js";
 import { primeMessageOfTheDayOnlineState, readMessageOfTheDay, recordMessageOfTheDayScanFailure, restoreMessageOfTheDay, runMessageOfTheDayScan, saveMessageOfTheDay } from "./services/messageOfTheDay.js";
@@ -104,10 +107,10 @@ import { createPublicDirectoryReporter, normalizeDiscordInvite, readDirectorySet
 import { choamTerminalOverview, installChoamTerminals, removeChoamTerminals, setChoamTerminalPosition, clearChoamTerminalPosition, derivePlacementFromPlayer, evaluateCaptureFreshness } from "./services/choamTerminals.js";
 import { exchangeStats, listExchangeItems, listExchangeListings, readExchangeConfig, saveExchangeConfig } from "./services/exchange.js";
 import { ensureExchangeHistory, listExchangeTransactions } from "./services/exchangeHistory.js";
-import { listMarketExchanges, marketBotStatus, saveMarketBuybackSchedule, saveMarketSeedSchedule, decodeSeedPlanCsvUpload, exportMarketSeedPlanCsv, importMarketSeedPlanFromCsv, renameMarketSeedPlan, setActiveMarketSeedPlan } from "./services/exchangeMarket.js";
+import { listMarketExchanges, marketBotStatus, saveMarketBuybackSchedule, saveMarketSeedSchedule, decodeSeedPlanCsvUpload, exportMarketSeedPlanCsv, importMarketSeedPlanFromCsv, renameMarketSeedPlan, saveMarketSeedPlanAs, setActiveMarketSeedPlan } from "./services/exchangeMarket.js";
 import { saveMarketBotSettings } from "./services/marketBotSettings.js";
 import { loadMarketSeedPlan } from "./addonSeedJob.js";
-import { readMarketItemOverrides, saveMarketItemOverrides, readUnsafeTemplateIds, readContentByTemplate, marketContentPackStatus, listBotItemCatalogPickerItems, getOverrideRow } from "./services/marketItemOverrides.js";
+import { readMarketItemOverrides, saveMarketItemOverrides, readUnsafeTemplateIds, readVendorOnlyTemplateIds, readContentByTemplate, marketContentPackStatus, listBotItemCatalogPickerItems, getOverrideRow, isRowEnabled, newItemKey } from "./services/marketItemOverrides.js";
 import { autoRefillPublicState, clampAutoRefillNextRun, createAutoRefillScheduler, setBaseAutoRefill } from "./services/autoRefill.js";
 import { autoRefillWaterPublicState, clampAutoRefillWaterNextRun, createAutoRefillWaterScheduler, setBaseAutoRefillWater } from "./services/autoRefillWater.js";
 import { autoRefillSettingsView, saveAutoRefillSettings } from "./services/autoRefillSettings.js";
@@ -125,6 +128,7 @@ import { retireLegacyEdaExchangeBot } from "./services/marketBotRetirement.js";
 import { readSelfUpdateStatus } from "./services/selfUpdateStatus.js";
 import { createWebhookNotifier } from "./services/webhookNotifier.js";
 import { createScheduledMapMessageScheduler } from "./services/scheduledMapMessages.js";
+import { createPlayerLoginMessages } from "./services/playerLoginMessages.js";
 import { createDockerCleanupSchedule } from "./services/dockerCleanupSchedule.js";
 import { createQaUpdates } from "./services/qaUpdates.js";
 import { SETUP_CONFIG_KEYS, validHostDatacenterId } from "./services/setupConfig.js";
@@ -214,6 +218,8 @@ function shouldNoteApiKeyAuthThrottle(failureKey, at = Date.now()) {
   return true;
 }
 const apiKeys = createApiKeyStore({ file: config.apiKeysFile });
+// Every API key refusal (scope, unknown route, rate limit) goes through here.
+const apiKeyDenials = createApiKeyDenialRecorder({ audit, config, apiKeys });
 const realtime = createRealtime();
 const realtimeAgent = createRealtimeAgent({ repoRoot: config.repoRoot, health: () => realtime.health() });
 const encryptedApi = createEncryptedApi({ repoRoot: config.repoRoot });
@@ -332,6 +338,22 @@ const deathPoller = createDeathPoller(config);
 const combatHistory = createCombatHistory(db, { mockMode: config.mockMode });
 const chatHistory = createChatHistory(config, { loadNames: () => loadChatContextNames(db) });
 const combatAvailability = createCombatAvailability(config, db);
+// Base appearance is the one leaf whose cost grows with the base (thousands of
+// pieces): one query at a time per base and a short answer cache keep a
+// dashboard polling many bases off the shared connection pool. 0 turns the cache
+// off (ADMIN_APPEARANCE_BASE_CACHE_MS, parsed in appearance.js). The gate caps how
+// many appearance answers hold a pooled connection at once.
+const runAppearanceGated = createAppearanceGate();
+const readBaseAppearance = createBaseAppearanceReader({ ttlMs: appearanceCacheMs(process.env.ADMIN_APPEARANCE_BASE_CACHE_MS), run: runAppearanceGated });
+const appearanceWarned = new Map();
+// One line per cause per minute, so an outage is visible in the log without a
+// line for every poll.
+function appearanceWarnOnce(cause) {
+  const now = Date.now();
+  if (now - (appearanceWarned.get(cause) || 0) < 60000) return;
+  appearanceWarned.set(cause, now);
+  console.warn("appearance read unavailable: " + cause);
+}
 const POSTGRES_UNAVAILABLE_MESSAGE = "Postgres is not running or is restarting. Wait for the database service to come back online, then refresh.";
 const DEFAULT_ALWAYS_ON_STARTUP_PARALLELISM = 1;
 const MAX_ALWAYS_ON_STARTUP_PARALLELISM = 16;
@@ -380,6 +402,17 @@ const scheduledMapMessages = createScheduledMapMessageScheduler(config, {
     recordAdminHistory(config, { command, target, friendly: schedule.name || "Scheduled Map Message", path: "rmq:chat.map", result: outcome, message: schedule.message });
   }
 });
+const playerLoginMessages = createPlayerLoginMessages(config, {
+  async resolveRecipients(actorIds) {
+    const result = await duneDb.listPlayers(db, { actorIds, pageSize: actorIds.length, includeTotals: false });
+    return result.rows || [];
+  },
+  async loadOnlinePlayers() {
+    const result = await shareInFlight("online-players-10s", () => duneDb.listAllPlayers(db, { status: "online" }));
+    return result.capabilities?.players && result.capabilities.statusFilterApplied ? result.rows : null;
+  },
+  resolveSender: () => ensureCarePackageServerPersona(db)
+});
 
 process.on("unhandledRejection", (error) => {
   console.error(`Unhandled background rejection: ${redact(error?.message || "Unexpected error.")}`);
@@ -421,6 +454,9 @@ const server = createServer(async (req, res) => {
   }
 }).listen(config.port, config.host, () => {
   console.log(`${config.appName} API listening on http://${config.host}:${server.address().port}`);
+  // Its own line: tests and outside scripts parse the URL out of the one above.
+  const keyCount = apiKeys.list().length;
+  console.log(`Console ${config.version} started; ${keyCount} API key${keyCount === 1 ? "" : "s"} loaded`);
   if (config.host === "0.0.0.0") {
     console.warn("Warning: ADMIN_BIND_HOST is 0.0.0.0 — the Web Console is reachable on all network interfaces.");
     console.warn("Set ADMIN_BIND_HOST to a specific LAN IP and/or set ADMIN_ALLOWED_IPS to restrict access.");
@@ -465,6 +501,7 @@ setInterval(() => {
   runBackgroundTick("Player playtime tracker", () => duneDb.trackPlayerPlaytime(db));
   runBackgroundTick("Care Package auto-grant", carePackageAutoTick);
   runBackgroundTick("Message of the Day", messageOfTheDayAutoTick);
+  runBackgroundTick("Player login messages", () => playerLoginMessages.tick());
   runBackgroundTick("Player announcements", playerAnnouncementsAutoTick);
   runBackgroundTick("Addon scheduled jobs", () => addonJobScheduler.tick());
   runBackgroundTick("Addon queued deliveries", () => addonDeliveryService.tick());
@@ -748,7 +785,7 @@ function requireAction(req, res, action) {
     return false;
   }
   if (req.authApiKey && !apiKeys.allows(req.authApiKey, action)) {
-    json(res, 403, { error: "This API key is not permitted to use this endpoint." });
+    apiKeyDenials.refuse(req, res, json, req.authApiKey, action);
     return false;
   }
   return true;
@@ -793,7 +830,7 @@ async function handleApi(req, res) {
     return handleDiscordAdapterRoute({ req, res, path, config, readJson, json, db });
   }
   if (isPublicOrMeshI18nRoute(path, req.method)) {
-    return handleI18nRoute({ req, res, path, url, config, auth, apiKeys, readJson, json });
+    return handleI18nRoute({ req, res, path, url, config, auth, apiKeys, refuseApiKeyScope: apiKeyDenials.refuse, readJson, json });
   }
 
   // Runs BEFORE requireAuth: that couples session lookup with a CSRF check,
@@ -828,6 +865,7 @@ async function handleApi(req, res) {
   if (bearer) {
     const rate = apiKeyRateLimiter.record(bearer.key.id, bearer.key.rateLimitPerMinute);
     if (!rate.allowed) {
+      apiKeyDenials.rateLimited(req, bearer.key, rate);
       return json(res, 429, { error: "This API key has exceeded its request limit. Try again shortly." }, { "retry-after": String(rate.retryAfterSeconds) });
     }
   }
@@ -842,6 +880,9 @@ async function handleApi(req, res) {
   req.authApiKey = bearer?.key || null;
 
   const action = actionForRoute(path, req.method);
+  // A key gets its own answer for a route the console does not know: the
+  // account message below sent key owners looking at the wrong thing.
+  if (bearer && !action) return apiKeyDenials.refuse(req, res, json, bearer.key, null);
   if (!action || !evaluate(session, action)) {
     return json(res, 403, { error: "Your account does not have permission to access this resource." });
   }
@@ -851,7 +892,7 @@ async function handleApi(req, res) {
   // reach the routes below that mint, list or revoke keys.
   if (bearer) {
     if (!apiKeys.allows(bearer.key, action)) {
-      return json(res, 403, { error: "This API key is not permitted to use this endpoint." });
+      return apiKeyDenials.refuse(req, res, json, bearer.key, action);
     }
     apiKeys.recordUse(bearer.key.id, remoteIpOf(req));
   }
@@ -986,10 +1027,14 @@ async function handleApi(req, res) {
   if (path === "/api/updates/stack-progress") {
     try {
       const taskStartedAt = url.searchParams.get("startedAt");
-      const progress = readSelfUpdateStatus(config.repoRoot, url.searchParams.get("runId"), {
-        taskStartedAt,
-        consoleStartedAt: CONSOLE_PROCESS_STARTED_AT
-      });
+      const runId = url.searchParams.get("runId");
+      const options = { taskStartedAt, consoleStartedAt: CONSOLE_PROCESS_STARTED_AT };
+      let progress = readSelfUpdateStatus(config.repoRoot, runId, options);
+      if (progress.state === "running" && progress.stage !== "launching" && !(await tasks.isSelfUpdateHelperActive())) {
+        // Read again after checking Docker. The helper may have written its
+        // final status and exited while this request was in progress.
+        progress = readSelfUpdateStatus(config.repoRoot, runId, { ...options, helperActive: false });
+      }
       const taskStartedAtMs = Date.parse(String(taskStartedAt || progress.startedAt || ""));
       return json(res, 200, {
         ...progress,
@@ -1248,6 +1293,7 @@ async function handleApi(req, res) {
   if (path.match(/^\/api\/bases\/[^/]+\/auto-refill$/) && req.method === "POST") return baseAutoRefillToggleRoute(req, res, path);
   if (path.match(/^\/api\/bases\/[^/]+\/water$/) && req.method === "GET") return baseWaterRoute(res, path);
   if (path.match(/^\/api\/bases\/[^/]+\/inventory$/) && req.method === "GET") return baseInventoryRoute(res, path);
+  if (path.match(/^\/api\/bases\/[^/]+\/appearance$/) && req.method === "GET") return appearanceRoute(res, path, "base");
   if (path.match(/^\/api\/bases\/[^/]+\/containers\/[^/]+$/) && req.method === "GET") return baseContainerSlotsRoute(res, path);
   if (path.match(/^\/api\/bases\/[^/]+\/containers\/[^/]+\/items\/[^/]+$/) && req.method === "DELETE") return baseContainerItemDeleteRoute(req, res, path);
   if (path.match(/^\/api\/bases\/[^/]+\/containers\/[^/]+\/items$/) && req.method === "POST") return baseContainerItemAddRoute(req, res, path);
@@ -1284,6 +1330,7 @@ async function handleApi(req, res) {
   if (path.match(/^\/api\/vehicles\/[^/]+\/permissions$/) && req.method === "PUT") return vehicleSetPermissionsRoute(req, res, path);
   if (path.match(/^\/api\/vehicles\/[^/]+\/system-custodian$/) && req.method === "POST") return vehicleSystemCustodianRoute(req, res, path);
   if (path.match(/^\/api\/vehicles\/[^/]+\/storage$/) && req.method === "GET") return vehicleStorageRoute(res, path);
+  if (path.match(/^\/api\/vehicles\/[^/]+\/appearance$/) && req.method === "GET") return appearanceRoute(res, path, "vehicle");
   if (path.match(/^\/api\/vehicles\/[^/]+\/storage\/items\/[^/]+$/) && req.method === "DELETE") return vehicleStorageItemDeleteRoute(req, res, path);
   if (path.match(/^\/api\/vehicles\/[^/]+\/storage\/items$/) && req.method === "DELETE") return vehicleStorageItemsDeleteRoute(req, res, path);
   if (path.match(/^\/api\/vehicles\/[^/]+\/storage\/all-items$/) && req.method === "DELETE") return vehicleStorageAllItemsDeleteRoute(req, res, path);
@@ -1291,6 +1338,7 @@ async function handleApi(req, res) {
   if (path.match(/^\/api\/vehicles\/[^/]+\/stored$/) && req.method === "DELETE") return vehicleStoredDeleteRoute(req, res, path);
   if (path.match(/^\/api\/vehicles\/[^/]+$/) && req.method === "DELETE") return vehicleDeleteRoute(req, res, path);
   if (path === "/api/admin/items/catalog") return json(res, 200, { rows: listCatalogItems(config.repoRoot, { q: url.searchParams.get("q") || "", limit: url.searchParams.get("limit") || 500 }) });
+  if (path === "/api/admin/items/refining") return refiningRecipesRoute(res);
   if (path === "/api/admin/items/search") return commandJson(res, "adminItemSearch", { q: url.searchParams.get("q") || "" });
   if (path === "/api/admin/items") return commandJson(res, url.searchParams.get("category") ? "adminItemListCategory" : "adminItemList", { category: url.searchParams.get("category") || "" });
   if (path === "/api/admin/vehicles/structured") return structuredVehiclesRoute(res);
@@ -1300,6 +1348,7 @@ async function handleApi(req, res) {
   if (path === "/api/admin/history/clear" && req.method === "POST") return clearAdminHistoryRoute(req, res);
   if (path === "/api/admin/character-transfer-settings") return characterTransferSettingsRoute(req, res);
   if (path === "/api/admin/message-of-the-day") return messageOfTheDayRoute(req, res);
+  if (path === "/api/admin/player-login-messages") return playerLoginMessagesRoute(req, res);
   if (path === "/api/admin/player-announcements") return playerAnnouncementsRoute(req, res);
   if (path === "/api/admin/map-chat-schedules") return scheduledMapMessagesRoute(req, res);
   if (path === "/api/admin/landsraad") return landsraadRoute(req, res, "overview");
@@ -1405,6 +1454,7 @@ async function handleApi(req, res) {
   if (path.match(/^\/api\/players\/[^/]+\/research-items$/)) return dbPlayerRoute(res, path, duneDb.playerResearchItems);
   if (path.match(/^\/api\/players\/[^/]+\/building-unlocks$/) && req.method === "GET") return buildingUnlocksRoute(res, path);
   if (path.match(/^\/api\/players\/[^/]+\/customizations$/) && req.method === "GET") return customizationGrantsRoute(res, path);
+  if (path.match(/^\/api\/players\/[^/]+\/appearance$/) && req.method === "GET") return appearanceRoute(res, path, "player");
   if (path.match(/^\/api\/players\/[^/]+\/journey$/)) return dbPlayerRoute(res, path, async (database, playerId) => ({
     ...await duneDb.playerJourney(database, playerId, loadJourneyTagsData(config.repoRoot)), unverifiedBuild: await unverifiedJourneyBuild()
   }));
@@ -1571,6 +1621,7 @@ async function handleApi(req, res) {
   if (path === "/api/exchange/market/plans/csv" && req.method === "POST") return marketSeedPlanCsvUploadRoute(req, res);
   if (path === "/api/exchange/market/plans/active" && req.method === "POST") return marketSeedPlanActiveRoute(req, res);
   if (path === "/api/exchange/market/plans/name" && req.method === "POST") return marketSeedPlanRenameRoute(req, res);
+  if (path === "/api/exchange/market/plans/save-as" && req.method === "POST") return marketSeedPlanSaveAsRoute(req, res);
   if (path === "/api/exchange/market/items" && req.method === "GET") return marketItemsListRoute(res);
   if (path === "/api/exchange/market/items" && req.method === "POST") return marketItemsSaveRoute(req, res);
   if (path === "/api/exchange/market/items/catalog" && req.method === "GET") return marketItemsCatalogRoute(res, url);
@@ -2337,14 +2388,19 @@ async function systemBackupCreateRoute(req, res) {
   // leaves another archive of every credential on disk.
   if (!applyMutationRateLimit(req, res, "backups.system.create")) return;
   const body = await readJson(req);
+  if (body?.includeDiagnosticLogs !== undefined && typeof body.includeDiagnosticLogs !== "boolean") {
+    return json(res, 400, { error: "Include Diagnostic Logs must be true or false." });
+  }
+  const includeDiagnosticLogs = body?.includeDiagnosticLogs === true;
+  const diagnosticLogsEnv = { DUNE_SYSTEM_BACKUP_INCLUDE_DIAGNOSTIC_LOGS: includeDiagnosticLogs ? "1" : "0" };
   if (body?.useSavedPassphrase === true) {
     if (!systemBackupPassphraseStatus(config).saved) {
       return json(res, 400, { error: "No passphrase is saved. Save one under Automatic System Backups first." });
     }
-    audit(config, req, "backup.create-system", { passphraseSource: "saved" });
+    audit(config, req, "backup.create-system", { passphraseSource: "saved", includeDiagnosticLogs });
     // The path, not the secret: db.sh reads the file itself.
     return task(req, res, "backup", "backupSystemCreate", {}, {
-      env: { DUNE_SYSTEM_BACKUP_PASSPHRASE: "", DUNE_SYSTEM_BACKUP_PASSPHRASE_FILE: systemBackupPassphrasePaths(config).file }
+      env: { ...diagnosticLogsEnv, DUNE_SYSTEM_BACKUP_PASSPHRASE: "", DUNE_SYSTEM_BACKUP_PASSPHRASE_FILE: systemBackupPassphrasePaths(config).file }
     });
   }
   const passphrase = typeof body?.passphrase === "string" ? body.passphrase : "";
@@ -2352,10 +2408,10 @@ async function systemBackupCreateRoute(req, res) {
   const problem = systemBackupPassphraseProblem(passphrase);
   if (problem) return json(res, 400, { error: problem });
 
-  audit(config, req, "backup.create-system", {});
+  audit(config, req, "backup.create-system", { includeDiagnosticLogs });
   // The passphrase goes in options.env -- never the payload, which is audited,
   // and never argv, which appears in the task result and in ps output.
-  return task(req, res, "backup", "backupSystemCreate", {}, { env: { DUNE_SYSTEM_BACKUP_PASSPHRASE: passphrase } });
+  return task(req, res, "backup", "backupSystemCreate", {}, { env: { ...diagnosticLogsEnv, DUNE_SYSTEM_BACKUP_PASSPHRASE: passphrase } });
 }
 
 // Accepts the same .tar the download hands out, or a bare .tar.gz.enc for an
@@ -2640,7 +2696,7 @@ async function systemBackupAutoStatusRoute(res) {
   const totals = automaticSystemBackupTotals(listSystemBackups(config));
   const extra = { passphraseSaved: passphrase.saved, passphraseSavedAt: passphrase.savedAt, ...totals };
   if (config.mockMode) {
-    return json(res, 200, { ...mockCommand("backupSystemAutoStatus"), status: { ok: true, enabled: false, backupTime: "04:30", intervalHours: "24", keep: "7", execution: "", timer: "not installed", nextRun: "", lastRunAt: "", lastResult: "", lastMessage: "", lastArchive: "", reason: "", ...extra } });
+    return json(res, 200, { ...mockCommand("backupSystemAutoStatus"), status: { ok: true, enabled: false, backupTime: "04:30", intervalHours: "24", keep: "7", includeDiagnosticLogs: false, execution: "", timer: "not installed", nextRun: "", lastRunAt: "", lastResult: "", lastMessage: "", lastArchive: "", reason: "", ...extra } });
   }
   const result = await safeCommand("backupSystemAutoStatus");
   return json(res, 200, { ...result, status: { ...parseSystemBackupAutoStatus(result), ...extra } });
@@ -2648,11 +2704,14 @@ async function systemBackupAutoStatusRoute(res) {
 
 async function systemBackupAutoRoute(req, res) {
   const body = await readJson(req);
+  if (body?.includeDiagnosticLogs !== undefined && typeof body.includeDiagnosticLogs !== "boolean") {
+    return json(res, 400, { error: "Include Diagnostic Logs must be true or false." });
+  }
   if (body?.enabled === true && !systemBackupPassphraseStatus(config).saved) {
     return json(res, 400, { error: "Save a passphrase before enabling scheduled system backups." });
   }
   const operation = body?.enabled === true ? "backupSystemAutoEnable" : "backupSystemAutoDisable";
-  return task(req, res, "backup", operation, { time: body?.time, intervalHours: body?.intervalHours, keep: body?.keep });
+  return task(req, res, "backup", operation, { time: body?.time, intervalHours: body?.intervalHours, keep: body?.keep, includeDiagnosticLogs: body?.includeDiagnosticLogs });
 }
 
 // Write-only: no route reads the passphrase back, so a stolen session can
@@ -2936,14 +2995,14 @@ async function marketUnseedRoute(req, res) {
   }
 }
 
-// Bot-wide settings (safety backups, content packs). Turning backups off requires the
+// Bot-wide settings (safety backups, content packs, vendor-only buyback). Turning backups off requires the
 // confirmation phrase, checked server-side in saveMarketBotSettings.
 async function marketSettingsSaveRoute(req, res) {
   const body = await readJson(req);
   if (!applyMutationRateLimit(req, res, "exchange.market.settings")) return;
   try {
     const result = saveMarketBotSettings(config, body || {});
-    audit(config, req, "exchange.market", { op: "settings", safetyBackups: result.safetyBackups, contentPacks: result.contentPacks, ok: true });
+    audit(config, req, "exchange.market", { op: "settings", safetyBackups: result.safetyBackups, contentPacks: result.contentPacks, vendorOnlyBuyback: result.vendorOnlyBuyback, ok: true });
     return json(res, 200, result);
   } catch (error) {
     audit(config, req, "exchange.market", { op: "settings", ok: false, error: redact(error?.message || "Unexpected error.") });
@@ -3018,6 +3077,20 @@ async function marketSeedPlanRenameRoute(req, res) {
   }
 }
 
+async function marketSeedPlanSaveAsRoute(req, res) {
+  const body = await readJson(req);
+  if (!applyMutationRateLimit(req, res, "exchange.market.plans.save-as")) return;
+  try {
+    const result = saveMarketSeedPlanAs(config, { planId: body?.planId, name: body?.name });
+    audit(config, req, "exchange.market", { op: "seed-plan-save-as", sourcePlanId: body?.planId, planId: result.id, name: result.name, rows: result.rows, ok: true });
+    return json(res, 200, result);
+  } catch (error) {
+    audit(config, req, "exchange.market", { op: "seed-plan-save-as", ok: false, error: redact(error?.message || "Unexpected error.") });
+    const payload = apiErrorPayload(error, 400);
+    return json(res, payload.status, payload.body);
+  }
+}
+
 // Merged, display-ready view of the bot's item catalog: the bundled plan's
 // rows plus any admin-added newItems, annotated with override/unsafe state.
 // Unlike the seed/buyback merge (which drops unsafe/disabled rows so the bot
@@ -3036,13 +3109,15 @@ function buildBotItemRows(plan, overrides, unsafeIds, metadata) {
       qualityLevel: row.qualityLevel,
       price: o?.price ?? row.price,
       listings: o?.listings ?? row.listings,
-      enabled: o?.enabled !== false,
+      enabled: isRowEnabled(overrideMap, row),
       overridden: Boolean(o),
       isNew: false,
       unsafe: unsafeSet.has(row.templateId)
     };
   });
+  const planKeys = new Set(plan.rows.map((row) => `${row.templateId}\0${row.qualityLevel}`));
   for (const [templateId, item] of Object.entries(overrides.newItems || {})) {
+    if (planKeys.has(newItemKey(templateId, item))) continue;
     rows.push({
       templateId,
       displayName: item.name,
@@ -3069,8 +3144,13 @@ async function marketItemsListRoute(res) {
     const overrides = readMarketItemOverrides(config.repoRoot);
     const unsafeIds = readUnsafeTemplateIds(config.repoRoot);
     const contentByTemplate = readContentByTemplate(config.repoRoot);
+    const vendorOnly = new Set(readVendorOnlyTemplateIds(config.repoRoot));
     const rows = buildBotItemRows(plan, overrides, unsafeIds, duneDb.adminItemMetadata())
-      .map((row) => ({ ...row, content: contentByTemplate.get(row.templateId) || "" }));
+      .map((row) => ({
+        ...row,
+        content: contentByTemplate.get(row.templateId) || "",
+        ...(vendorOnly.has(row.templateId) ? { vendorOnly: true } : {})
+      }));
     return json(res, 200, { capabilities: { exchangeMarket: true }, rows, contentPacks: marketContentPackStatus(config) });
   } catch (error) {
     const payload = apiErrorPayload(error, 400);
@@ -3408,12 +3488,22 @@ async function apiKeyItemRoute(req, res, path) {
   if (req.method === "PUT") {
     const body = await readJson(req);
     const patch = {};
-    for (const field of ["name", "scopes", "enabled", "expiresAt", "rateLimitPerMinute"]) {
+    for (const field of ["name", "scopes", "enabled", "expiresAt", "rateLimitPerMinute", "clearLastDenied"]) {
       if (body[field] !== undefined) patch[field] = body[field];
     }
+    // Read first so the row shows what the edit changed, not only the result.
+    const previous = apiKeys.get(id);
     const updated = await apiKeys.update(id, patch);
     if (!updated) return json(res, 404, { error: "That API key no longer exists." });
-    audit(config, req, "settings.api-key-update", { id: updated.id, name: updated.name, scopes: updated.scopes, enabled: updated.enabled });
+    audit(config, req, "settings.api-key-update", {
+      id: updated.id,
+      name: updated.name,
+      scopes: updated.scopes,
+      enabled: updated.enabled,
+      previousScopes: previous?.scopes ?? null,
+      previousEnabled: previous?.enabled ?? null,
+      ...(patch.clearLastDenied === true ? { clearedLastDenied: previous?.lastDeniedAction ?? null } : {})
+    });
     return json(res, 200, { key: updated });
   }
 
@@ -3999,6 +4089,50 @@ async function messageOfTheDayRoute(req, res) {
   } catch (error) {
     audit(config, req, "admin.message-of-the-day.save", { supported: false, error: redact(error?.message || "Unexpected error.") });
     return json(res, error.statusCode || 400, { error: redact(error?.message || "Unexpected error.") });
+  }
+}
+
+async function playerLoginMessagesRoute(req, res) {
+  const headers = { "cache-control": "no-store" };
+  try {
+    if (req.method === "GET") return json(res, 200, { messages: playerLoginMessages.list() }, headers);
+    if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" }, headers);
+    const body = await readJson(req);
+    let entries;
+    if (body?.action === "queue") entries = await playerLoginMessages.queue({ playerIds: body.playerIds ?? [body.playerId], message: body.message });
+    else if (body?.action === "cancel") entries = [playerLoginMessages.cancel(body.id)];
+    else return json(res, 400, { error: "Choose whether to queue or cancel a player message." }, headers);
+    audit(config, req, `admin.player-login-messages.${body.action}`, { ids: entries.map((entry) => entry.id) });
+    const readAction = "admin:player-login-messages:read";
+    const canReadQueue = evaluate(req.authSession, readAction) && (!req.authApiKey || apiKeys.allows(req.authApiKey, readAction));
+    return json(res, 200, { messages: canReadQueue ? playerLoginMessages.list() : entries }, headers);
+  } catch (error) {
+    const payload = apiErrorPayload(error);
+    return json(res, payload.status, payload.body, headers);
+  }
+}
+
+// Read-only: the shipped refining data (see refiningRecipes.js); 404 when the Console has none. Only GET is served: ROUTE_ACTIONS
+// has a row for GET alone, so the router refuses every other verb before it gets here.
+// A file found wrong is judged once and the same error comes back until it changes, so it is logged once too. Failures that are
+// not remembered (a read error, a missing catalog) make a new Error on every request, so the log line is deduplicated on its
+// text, not on the Error object, and starts again after a request that worked.
+let lastRefiningMessage = null;
+function refiningRecipesRoute(res) {
+  const headers = { "cache-control": "no-store" };
+  try {
+    const answer = loadRefiningRecipes(config.repoRoot);
+    lastRefiningMessage = null;
+    if (!answer) return json(res, 404, { error: "No refining data is installed on this Console." }, headers);
+    return json(res, 200, answer, headers);
+  } catch (error) {
+    // The text can carry bytes of the file (a parse error quotes some): control characters are dropped, the length is capped.
+    const message = redact(String(error?.message || "Unexpected error.")).replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").slice(0, 500);
+    if (message !== lastRefiningMessage) {
+      lastRefiningMessage = message;
+      console.warn(`Refining data could not be served: ${message}`);
+    }
+    return json(res, 500, { error: "Refining data is unavailable." }, headers);
   }
 }
 
@@ -6766,6 +6900,43 @@ async function buildingUnlockGrantRoute(req, res, path) {
   } catch (error) {
     audit(config, req, "players.building-unlocks.grant", { playerId, itemId: body.itemId, ok: false, error: redact(error?.message || "Unexpected error."), ...conflictCode(error) });
     return json(res, error.conflict ? 409 : 400, { ok: false, error: redact(error?.message || "Unexpected error."), ...conflictCode(error) });
+  }
+}
+
+// GET /api/{players,vehicles,bases}/{id}/appearance.
+// Read-only. The contract (status codes, headers):
+// 200 with per-section capabilities; 400 malformed id; 404 unknown id or an id of
+// another kind; 503 + retry-after when the database is slow or restoring; 500
+// with a fixed message otherwise (never database text, never "unsupported").
+// Unlike dbJson it never turns a query failure into a capability answer.
+const APPEARANCE_HEADERS = { "cache-control": "private, no-store" };
+async function appearanceRoute(res, path, kind) {
+  try {
+    let raw;
+    try { raw = decodeURIComponent(path.split("/")[3]); } catch { raw = ""; }
+    // The id is checked before the gate, so a malformed one is answered 400 even
+    // when the gate is busy. The base reader takes its own place in the gate,
+    // and only for a read that is not cached or already running.
+    const id = parseEntityId(raw, kind === "player" ? "player id" : kind === "vehicle" ? "vehicle id" : "base id");
+    const body = kind === "base" ? await readBaseAppearance(db, id)
+      : await runAppearanceGated(() => kind === "player" ? playerAppearance(db, id) : vehicleAppearance(db, id));
+    return json(res, 200, body, APPEARANCE_HEADERS);
+  } catch (error) {
+    if (error instanceof AppearanceError) {
+      const headers = error.retryAfter ? { ...APPEARANCE_HEADERS, "retry-after": String(error.retryAfter) } : APPEARANCE_HEADERS;
+      if (error.retryAfter) appearanceWarnOnce("busy");
+      return json(res, error.statusCode, { error: error.message }, headers);
+    }
+    if (isStatementTimeout(error)) {
+      appearanceWarnOnce("timeout");
+      return json(res, 503, { error: "The database did not answer in time. Try again shortly." }, { ...APPEARANCE_HEADERS, "retry-after": "5" });
+    }
+    if (isDatabaseUnavailable(error) || isPostgresUnavailableError(error, String(error?.message || ""))) {
+      appearanceWarnOnce("database");
+      return json(res, 503, { error: "The database is not available right now. Try again shortly." }, { ...APPEARANCE_HEADERS, "retry-after": "10" });
+    }
+    console.error("appearance read failed: " + redact(error?.message || "unknown error"));
+    return json(res, 500, { error: "The appearance data could not be read." }, APPEARANCE_HEADERS);
   }
 }
 

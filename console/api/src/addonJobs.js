@@ -25,7 +25,7 @@ import { writeJsonAtomic } from "./jsonStore.js";
 import { audit } from "./audit.js";
 import { redact } from "./redact.js";
 import { applyExchangeCategoryToSeedRow } from "./services/exchangeCategoryMask.js";
-import { marketBotSafetyBackupsEnabled, SAFETY_BACKUP_SKIPPED_NOTE } from "./services/marketBotSettings.js";
+import { marketBotSafetyBackupsEnabled, readMarketBotSettings, SAFETY_BACKUP_SKIPPED_NOTE } from "./services/marketBotSettings.js";
 import {
   readSeedSchedule,
   saveSeedSchedule,
@@ -41,7 +41,7 @@ import {
   seedSchedulePath,
   createListedMarketUnitPrice
 } from "./addonSeedJob.js";
-import { readMarketItemOverrides, mergeBuybackSeedPlanWithOverrides, readExcludedTemplateIds, readMarketVendorCaps } from "./services/marketItemOverrides.js";
+import { readMarketItemOverrides, mergeBuybackSeedPlanWithOverrides, readExcludedTemplateIds, readMarketVendorCaps, readVendorOnlyTemplateIds } from "./services/marketItemOverrides.js";
 
 // Applies the same admin-editable per-item overrides (enable/disable, price)
 // used by the reseed job, so a disabled/repriced item's buyback cap agrees
@@ -49,8 +49,10 @@ import { readMarketItemOverrides, mergeBuybackSeedPlanWithOverrides, readExclude
 function loadMergedBuybackSeedPlan(config, addonId) {
   const plan = loadBuybackSeedPlan(config, addonId);
   const overrides = readMarketItemOverrides(config.repoRoot);
+  const excluded = readExcludedTemplateIds(config);
+  if (!readMarketBotSettings(config).vendorOnlyBuyback) excluded.push(...readVendorOnlyTemplateIds(config.repoRoot));
   return {
-    ...mergeBuybackSeedPlanWithOverrides(plan, overrides, readExcludedTemplateIds(config)),
+    ...mergeBuybackSeedPlanWithOverrides(plan, overrides, excluded),
     vendorCaps: readMarketVendorCaps(config.repoRoot)
   };
 }
@@ -239,7 +241,8 @@ export function loadBuybackSeedPlan(config, addonId = EDA_EXCHANGE_BOT_ADDON_ID)
       price,
       qualityLevel: clampInteger(row?.quality_level, 0, 0, 5),
       categoryMask: categorized.category_mask,
-      kind
+      kind,
+      ...(row?.enabled === false ? { enabled: false } : {})
     };
   });
   return { sourceMultiplier, rows };
@@ -249,6 +252,14 @@ export function loadBuybackSeedPlan(config, addonId = EDA_EXCHANGE_BOT_ADDON_ID)
 // item. The order column defaults to zero, so COALESCE would hide a real grade
 // stored only on the item; use the higher validated value instead.
 const BUYBACK_ORDER_GRADE_SQL = "LEAST(GREATEST(COALESCE(o.quality_level, 0), COALESCE(i.quality_level, 0), 0), 5)";
+
+// An explicit off switch must block the listing's own grade before either
+// live asks or another grade can supply a reference price.
+function buybackDisabledGradeFilterSql(plan) {
+  if (!plan.disabledGrades?.length) return "";
+  const values = plan.disabledGrades.map(([templateId, grade]) => `(${sqlLiteral(templateId)},${Number(grade) || 0})`);
+  return `AND (o.template_id, ${BUYBACK_ORDER_GRADE_SQL}) NOT IN (${values.join(",")})`;
+}
 
 // Player resource listings can retain a stale items.stack_size of 1 while the
 // sell order holds the full quantity. The sweep removes the whole listing, so
@@ -282,6 +293,7 @@ LEFT JOIN LATERAL (
         FROM market_buy_plan pp
         ${vendorJoin}
         WHERE pp.template_id = o.template_id
+          ${buybackDisabledGradeFilterSql(plan)}
         ORDER BY (pp.quality_level <= ${BUYBACK_ORDER_GRADE_SQL}) DESC,
                  CASE WHEN pp.quality_level <= ${BUYBACK_ORDER_GRADE_SQL} THEN -pp.quality_level ELSE pp.quality_level END
         LIMIT 1
@@ -307,7 +319,7 @@ const BUYBACK_RESULT_LABEL_SQL = `CASE
         ELSE 'eligible'
     END`;
 const BUYBACK_RESULT_DETAIL_SQL = `CASE
-        WHEN p.template_id IS NULL THEN 'template not in seed plan (no seeded or live reference for this template)'
+        WHEN p.template_id IS NULL THEN 'no active reference price for this item and grade'
         WHEN COALESCE(o.item_price, 0) <= 0 THEN 'item_price must be > 0'
         WHEN ${BUYBACK_STACK_SQL} <= 0 THEN 'stack size must be > 0'
         WHEN o.item_price > p.max_unit_price THEN 'ask ' || o.item_price::text || ' > cap ' || p.max_unit_price::text
@@ -400,6 +412,7 @@ live_buy_basis AS (
       AND ${BUYBACK_PLAYER_SELL_SQL}
       AND o.item_price > 0
       AND ${BUYBACK_STACK_SQL} > 0
+      ${buybackDisabledGradeFilterSql(plan)}
       AND EXISTS (SELECT 1 FROM seed_buy_caps sc WHERE sc.template_id IS NOT NULL AND sc.template_id = o.template_id)
     GROUP BY o.template_id, ${BUYBACK_ORDER_GRADE_SQL}
 ),
@@ -452,6 +465,7 @@ ${seedValues}
           AND ${BUYBACK_PLAYER_SELL_SQL}
           AND o.item_price > 0
           AND ${BUYBACK_STACK_SQL} > 0
+          ${buybackDisabledGradeFilterSql(plan)}
           AND EXISTS (SELECT 1 FROM seed_buy_caps sc WHERE sc.template_id IS NOT NULL AND sc.template_id = o.template_id)
         GROUP BY o.template_id, ${BUYBACK_ORDER_GRADE_SQL}
     ),

@@ -114,8 +114,10 @@ namespace" rule, so Create stays disabled until something is selected.
 | `updates` | `updates:check`, `updates:read` | *nothing — write actions are denied to keys* |
 | `carepackage` | `carepackage:read` | `clear-history`, `grant`, `scan`, `write-config` |
 | `addons` | `addons:read` | *nothing — write actions are denied to keys* |
-| `admin` | `admin:announcements:read`, `admin:history:read`, `admin:items:read`, `admin:motd:read`, `admin:skills:read`, `admin:transfer-settings:read`, `admin:vehicles:read` | `announcements:write`, `broadcast`, `broadcast-shutdown`, `history:clear`, `map-chat`, `motd:write`, `transfer-settings:write` |
+| `admin` | `admin:announcements:read`, `admin:history:read`, `admin:items:read`, `admin:motd:read`, `admin:player-login-messages:read`, `admin:skills:read`, `admin:transfer-settings:read`, `admin:vehicles:read` | `announcements:write`, `broadcast`, `broadcast-shutdown`, `history:clear`, `map-chat`, `motd:write`, `player-login-messages:write`, `transfer-settings:write` |
 | `chat` | `chat:read` | `configure` |
+
+**Upgrade note.** The read grants of `players`, `vehicles` and `bases` include the read-only `appearance` routes (`GET /api/players/{id}/appearance`, `/api/vehicles/{id}/appearance`, `/api/bases/{id}/appearance`): what is applied now (the helmet and Eyes of Ibad flags and the variant and dye of each worn and loadout item, the vehicle look and part dyes, the dyed base pieces) for any player, vehicle or base on the deployment. Keys, and Console roles, that already hold those scopes gain them when the Console is updated, so review which third-party keys hold them.
 
 Private whispers are never collected and have no history endpoint or permission.
 Collection settings and history deletion require `chat:configure`.
@@ -178,6 +180,8 @@ stored earlier with `players` write shouldn't gain it on upgrade.
 Recovery -- one a player can still get back. A `vehicles: write` key was minted before that
 was possible. The route also requires `vehicles:delete`, so a key needs both: `vehicles:delete`
 (from the write level or named) and `vehicles:stored-delete` named explicitly.
+
+Grant `admin:player-login-messages:read` explicitly to let an integration view pending private messages and their delivery status. Grant `admin:player-login-messages:write` explicitly to let it queue and cancel messages.
 
 The `admin` tier is denied the five `backups` actions above for the same reason — see
 `policy.js`. It keeps the four `bases` actions through `bases:*`.
@@ -299,6 +303,13 @@ survive restarts until revoked. Revocation therefore deletes from the file, not 
 - **Enable / disable** — a temporary off switch that keeps the key and its scopes. A disabled
   key is refused with `401`.
 - **Revoke** — permanent. Confirmed through a dialog, and audited.
+- **Last refused request** — a key with a recorded refusal shows a full-width row directly under
+  it: the refused action, the time, and "The key did not have this permission when the request
+  arrived.", with a Dismiss button. Every refused request is recorded (refusals are not
+  throttled here), saved with the same buffered write as last-used, so it can lag by up to about
+  a minute. Unknown routes do not create this row. The row clears when the key's scopes are
+  edited through the API, or when Dismiss is pressed. Settings cannot edit an existing key's
+  scopes, so Dismiss is how the warning is cleared there.
 - **Last used** — timestamp and client address, shown in the list so an unused key is obvious
   before you revoke it.
 
@@ -348,5 +359,50 @@ than on an address; only the recorded last-used IP is affected.
 - Create, update and revoke are written to the audit log
   (`runtime/generated/web-admin-audit.jsonl`) as `settings.api-key-create`,
   `settings.api-key-update` and `settings.api-key-revoke`. Create records the key id, name and
-  scopes; update records those plus `enabled`; revoke records only the id and name. Key
-  material is never logged.
+  scopes; update records those plus `enabled`, along with `previousScopes` and `previousEnabled`
+  (the values before the edit), and `clearedLastDenied` (the action that was dismissed) when the
+  update was a Dismiss; revoke records only the id and name. Key material is never logged.
+
+### Refused requests
+
+A key that authenticates but whose scopes do not grant the route's action gets `403`:
+
+```json
+{"error": "This API key is not permitted to use this endpoint.", "code": "api_key_scope", "action": "bases:export-backup"}
+```
+
+`action` names only the action that was refused. Only a key whose secret verified receives this body, and it never
+names the key's other scopes. A path the console has no action for gets `403` with
+`{"error": "This endpoint does not exist or cannot be called with an API key.", "code": "api_key_unknown_route"}`.
+Browser sessions see no change.
+
+Refusals and rate-limit `429` responses are recorded in `runtime/generated/web-admin-audit.jsonl`:
+
+- `auth.api-key-denied` records the public `keyId`, `action` (null for an unknown route) and
+  `granted`, the key's level for that action's namespace at the time: a level such as `"write"`,
+  a list of actions, or null. Unknown routes omit `granted` and carry `reason: "unknown_route"`.
+- `auth.api-key-rate-limited` records the public `keyId`, `limitPerMinute`, and `ceiling`
+  (`"key"` or `"global"`).
+
+Both carry `suppressed` and `instance`. Diagnostic entries omit the raw request target and
+include the HTTP method. Rows are throttled to one per key and action every 60 seconds,
+with separate per-key buckets for unknown routes and rate limits. The next row's
+`suppressed` counts the refusals swallowed in between. Every request still receives its `403`
+or `429`.
+
+`instance` is `{host, pid, startedAt, version}` of the console process that wrote the row, so
+rows from two consoles sharing `runtime/generated`, or from before and after a restart, can be
+told apart.
+
+The same throttle applies to the generic refusal and rate-limit warnings in `docker logs`.
+Use the admin audit log to see the public key ID, permission decision and suppressed count.
+At startup the Console also logs its version and the number of keys loaded.
+
+The console reads `runtime/secrets/api-keys.json` only at startup. Changes made through Settings
+or the API apply immediately. A change written to the file any other way (restore, copy, hand
+edit, a second console) is not seen until the console restarts. On a refusal the console checks
+whether the file changed since it loaded or last wrote it. If it did, the audit row carries
+`storeChangedOnDisk: true`, and the process warning tells the operator to restart the Console.
+The running Console
+skips background activity saves for a replaced key file and returns `409` for
+key edits until it is restarted.
