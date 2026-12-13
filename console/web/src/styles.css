@@ -10431,6 +10431,11 @@ td :where(.service-actions, .action-row, .map-action-buttons) { max-width: 100%;
 .gm-log-row.granted .gm-log-what { color: var(--success-text); }
 .gm-log-row.refused { background: color-mix(in srgb, var(--danger) 10%, transparent); }
 .gm-log-row.refused .gm-log-what { color: var(--danger-text); }
+.gm-log-day { padding: 6px 12px; border-top: 1px solid var(--border); background: var(--panel-muted); font-size: 12px; font-weight: 600; color: var(--text-faint); }
+.gm-log-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.gm-log-result { font-size: 12px; color: var(--muted-warm); }
+.gm-log-result.on { color: var(--success-text); }
+.gm-log-result.unchanged, .gm-log-result.unknown { font-style: italic; }
 
 @media (max-width: 640px) {
   .gm-log-head { display: none; }

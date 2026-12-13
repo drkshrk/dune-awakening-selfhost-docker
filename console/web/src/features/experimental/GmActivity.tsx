@@ -25,6 +25,13 @@ const LAST_SET_LABELS: Record<string, string> = {
   speedBoost: "Speed boost",
 };
 
+const GOD_RESULT_LABELS: Record<string, string> = {
+  on: "turned on",
+  off: "turned off",
+  unchanged: "no change: the command did nothing",
+  unknown: "not read: no character",
+};
+
 const REFRESH_MS = 15000;
 
 function shortFls(fls: string) {
@@ -38,6 +45,43 @@ function formatTime(at: string) {
   return today
     ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     : date.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function clockTime(at: string) {
+  const date = new Date(at);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+// Full timestamp in the viewer's time zone, named, for the hover title.
+function fullTime(at: string) {
+  const date = new Date(at);
+  // dateStyle/timeStyle cannot be combined with timeZoneName, so the fields are spelled out.
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleString([], {
+    year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
+  });
+}
+
+function dayLabel(at: string, now = new Date()) {
+  const date = new Date(at);
+  if (Number.isNaN(date.getTime())) return "—";
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (date.toDateString() === now.toDateString()) return "Today";
+  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return date.toLocaleDateString([], { month: "short", day: "numeric", year: date.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+}
+
+// Events come newest first; a day header goes before the first row of each day.
+function withDayHeaders(events: GmActivityEvent[]) {
+  const rows: Array<{ day: string } | { event: GmActivityEvent; index: number }> = [];
+  let lastDay = "";
+  events.forEach((event, index) => {
+    const day = new Date(event.at).toDateString();
+    if (day !== lastDay) rows.push({ day: event.at });
+    lastDay = day;
+    rows.push({ event, index });
+  });
+  return rows;
 }
 
 // onRefreshPlayers reloads the allow-list with each refresh: it carries the
@@ -101,9 +145,9 @@ export function GmActivitySection({ whitelist, onRefreshPlayers }: { whitelist: 
           <div className="gm-log" role="table" aria-label="Recent GM commands">
             <div className="gm-log-head" role="row"><span>Time</span><span>Player</span><span>Map</span><span>Command</span></div>
             {activity.events.length === 0 && <p className="muted gm-wl-empty">No GM commands have been logged yet.</p>}
-            {activity.events.map((event, index) => (
-              <LogRow key={`${event.at}-${index}`} event={event} name={nameOf(event.fls)} />
-            ))}
+            {withDayHeaders(activity.events).map((row) => ("day" in row
+              ? <div key={`day-${row.day}`} className="gm-log-day" role="row"><span role="rowheader">{dayLabel(row.day)}</span></div>
+              : <LogRow key={`${row.event.at}-${row.index}`} event={row.event} name={nameOf(row.event.fls)} />))}
           </div>
         </section>
       )}
@@ -114,6 +158,7 @@ export function GmActivitySection({ whitelist, onRefreshPlayers }: { whitelist: 
 function PlayerCard({ entry, player }: { entry: GmWhitelistEntry; player?: GmActivityPlayer }) {
   const online = entry.online.toLowerCase() === "online";
   const live = online && player?.elevated && player.live ? player.live.cheats : [];
+  const godOn = Boolean(online && player?.elevated && player.live?.god);
   const lastSet = online && player?.elevated ? player.lastSet : [];
   let meta: string;
   if (!online) meta = "Offline · nothing active";
@@ -129,7 +174,8 @@ function PlayerCard({ entry, player }: { entry: GmWhitelistEntry; player?: GmAct
         <>
           <div className="gm-switch-row">
             <span className="gm-switch-label">{player.live ? `Server, at ${formatTime(player.live.checkedAt)}` : "Server"}</span>
-            {live.length === 0 && <span className="gm-switch-none">{player.live ? "None" : "Not read yet"}</span>}
+            {live.length === 0 && !godOn && <span className="gm-switch-none">{player.live ? "None" : "Not read yet"}</span>}
+            {godOn && <span className="gm-switch">God mode</span>}
             {live.map((mode) => <span key={mode} className="gm-switch">{LIVE_LABELS[mode] || `Cheat mode ${mode}`}</span>)}
           </div>
           <div className="gm-switch-row">
@@ -168,10 +214,13 @@ function LogRow({ event, name }: { event: GmActivityEvent; name: string }) {
   }
   return (
     <div className={`gm-log-row ${tone}`} role="row">
-      <span className="gm-faint">{formatTime(event.at)}</span>
+      <span className="gm-faint" title={fullTime(event.at)}>{clockTime(event.at)}</span>
       <span>{event.type === "suppressed" ? "—" : name}</span>
       <span className="gm-faint">{event.map}</span>
-      <span className={`gm-log-what${event.type === "exec" ? " gm-mono" : ""}`}>{what}</span>
+      <span className="gm-log-what">
+        <span className={event.type === "exec" ? "gm-mono" : undefined}>{what}</span>
+        {event.type === "exec" && event.result && <span className={`gm-log-result ${event.result}`}>{GOD_RESULT_LABELS[event.result]}</span>}
+      </span>
     </div>
   );
 }

@@ -162,6 +162,45 @@ test("lists recent commands with refused ones marked", async () => {
   expect(within(log).getByText("GM rights granted")).toBeInTheDocument();
 });
 
+test("God read from the server shows as a solid tag and on each God row", async () => {
+  vi.mocked(gmConsoleApi.whitelist).mockResolvedValue({ ok: true, entries: [{ fls: ASTER, found: true, name: "aster-vale", online: "Online" }] });
+  vi.mocked(gmConsoleApi.activity).mockResolvedValue(activity({
+    players: [{ fls: ASTER, map: "survival-1", grantedAt: now, elevated: true, lastCommandAt: now, live: { checkedAt: now, cheats: [], god: true }, lastSet: [] }],
+    events: [
+      { type: "exec", at: now, map: "survival-1", fls: ASTER, allowed: true, priv: 255, cheats: [], command: "God", result: "on" },
+      { type: "exec", at: now, map: "survival-1", fls: ASTER, allowed: true, priv: 255, cheats: [], command: "God", result: "unchanged" },
+    ],
+  }));
+  render(<GmIngameConsole confirmAction={vi.fn().mockResolvedValue(true)} />);
+  await openSection("Activity");
+  const tag = await screen.findByText("God mode");
+  expect(tag).toHaveClass("gm-switch");
+  expect(tag).not.toHaveClass("inferred");
+  const log = screen.getByRole("table", { name: "Recent GM commands" });
+  expect(within(log).getByText("turned on")).toBeInTheDocument();
+  expect(within(log).getByText("no change: the command did nothing")).toBeInTheDocument();
+});
+
+test("groups commands under a header for each day", async () => {
+  const yesterday = new Date(Date.now() - 24 * 3600 * 1000);
+  yesterday.setHours(12, 0, 0, 0);
+  const older = new Date(Date.now() - 5 * 24 * 3600 * 1000);
+  older.setHours(12, 0, 0, 0);
+  vi.mocked(gmConsoleApi.activity).mockResolvedValue(activity({
+    events: [
+      { type: "exec", at: now, map: "survival-1", fls: ASTER, allowed: true, priv: 255, cheats: [], command: "Fly" },
+      { type: "exec", at: yesterday.toISOString(), map: "survival-1", fls: ASTER, allowed: true, priv: 255, cheats: [], command: "Walk" },
+      { type: "granted", at: yesterday.toISOString(), map: "survival-1", fls: ASTER, priv: 255 },
+      { type: "granted", at: older.toISOString(), map: "survival-1", fls: ASTER, priv: 255 },
+    ],
+  }));
+  render(<GmIngameConsole confirmAction={vi.fn().mockResolvedValue(true)} />);
+  await openSection("Activity");
+  const log = await screen.findByRole("table", { name: "Recent GM commands" });
+  const headers = within(log).getAllByRole("rowheader").map((cell) => cell.textContent);
+  expect(headers).toEqual(["Today", "Yesterday", older.toLocaleDateString([], { month: "short", day: "numeric", year: older.getFullYear() === new Date().getFullYear() ? undefined : "numeric" })]);
+});
+
 test("says so when the server gate is not installed", async () => {
   vi.mocked(gmConsoleApi.activity).mockResolvedValue(activity({ installed: false }));
   render(<GmIngameConsole confirmAction={vi.fn().mockResolvedValue(true)} />);

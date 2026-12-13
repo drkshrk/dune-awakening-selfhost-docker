@@ -31,7 +31,8 @@ export type GmPlayerLookup = {
 // player sent through ServerExecRPC; priv and cheats are read from the server
 // after the gate decided.
 export type GmActivityEvent =
-  | { type: "exec"; at: string; map: string; fls: string; allowed: boolean; priv: number; cheats: number[]; command: string }
+  // result: what the gate read on the character after a God command.
+  | { type: "exec"; at: string; map: string; fls: string; allowed: boolean; priv: number; cheats: number[]; command: string; result?: "on" | "off" | "unchanged" | "unknown" }
   | { type: "granted"; at: string; map: string; fls: string; priv: number }
   | { type: "denied" | "revoked"; at: string; map: string; fls: string }
   | { type: "suppressed"; at: string; map: string; fls: null; count: number };
@@ -44,7 +45,8 @@ export type GmActivityPlayer = {
   endedAt?: string;
   lastCommandAt: string | null;
   // Cheat modes read from the server at the player's last command.
-  live: { checkedAt: string; cheats: number[] } | null;
+  // god: read from the character after the last God command; null if never read.
+  live: { checkedAt: string; cheats: number[]; god?: boolean | null } | null;
   // Switches inferred from the commands since the grant.
   lastSet: string[];
 };

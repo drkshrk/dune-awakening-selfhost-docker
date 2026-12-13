@@ -21,7 +21,7 @@ export function gmConsoleData(url: URL): unknown {
     collectedAt: minutesAgo(0),
     error: null,
     players: [
-      { fls: ASTER, map: 'survival-1', grantedAt: minutesAgo(14), elevated: true, lastCommandAt: minutesAgo(2), live: { checkedAt: minutesAgo(2), cheats: [3, 5] }, lastSet: ['fly', 'god'] },
+      { fls: ASTER, map: 'survival-1', grantedAt: minutesAgo(14), elevated: true, lastCommandAt: minutesAgo(2), live: { checkedAt: minutesAgo(2), cheats: [3, 5], god: true }, lastSet: ['fly'] },
       { fls: KESTREL, map: 'survival-1', grantedAt: minutesAgo(300), elevated: true, lastCommandAt: minutesAgo(290), live: { checkedAt: minutesAgo(290), cheats: [] }, lastSet: ['demigod'] },
     ],
     events: [
@@ -29,10 +29,13 @@ export function gmConsoleData(url: URL): unknown {
       exec(4, ASTER, 'AddItemToInventory Spice 100', [3]),
       exec(6, ASTER, 'SetStaminaConsumption 1'),
       exec(9, ASTER, 'Fly'),
-      exec(11, ASTER, 'God'),
+      { ...exec(11, ASTER, 'God'), result: 'on' },
+      { ...exec(12, ASTER, 'God'), result: 'unchanged' },
       { type: 'granted', at: minutesAgo(14), map: 'survival-1', fls: ASTER, priv: 255 },
       exec(25, STRANGER, 'God', [], false),
       { type: 'denied', at: minutesAgo(26), map: 'survival-1', fls: STRANGER },
+      { type: 'granted', at: minutesAgo(1600), map: 'survival-1', fls: KESTREL, priv: 255 },
+      { type: 'granted', at: minutesAgo(4500), map: 'survival-1', fls: ASTER, priv: 255 },
     ],
   };
   return undefined;

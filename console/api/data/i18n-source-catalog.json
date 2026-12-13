@@ -4076,6 +4076,7 @@
     "Title",
     "Title is required.",
     "Title shown in-game",
+    "Today",
     "Toggle",
     "Toggle Dune-Docker Peer Language Pack Sync",
     "Toggles sandstorm spawning. 1 = ON (default), 0 = OFF.",
@@ -4418,6 +4419,7 @@
     "XP Change",
     "XP, level, and net Solari Credit changes come from hourly samples over the last seven days.",
     "Yes",
+    "Yesterday",
     "You have the option to enter and use your own personal DeepL API key here if you own one. Otherwise, please leave this setting untouched — the console already includes a pre-populated 53-language database, automatic fallback translation, and Dune-Docker peer synchronization.",
     "You will need your",
     "Your Correction",
@@ -4520,12 +4522,14 @@
     "m to",
     "min",
     "negative",
+    "no change: the command did nothing",
     "no owner yet",
     "no place in the grid — a duplicate or out-of-range slot number.",
     "nobody can ever decrypt",
     "none selected",
     "not Sub-Fief",
     "not been down since.",
+    "not read: no character",
     "nothing on the source",
     "of",
     "of {count0}",
@@ -4587,6 +4591,8 @@
     "tops up one item toward capacity, including filling it in one click.",
     "tracks,",
     "transfer",
+    "turned off",
+    "turned on",
     "unchanged.",
     "unknown on this server",
     "unless another application on your computer already uses it. This does not change the server’s database port.",
@@ -7420,10 +7426,10 @@
     "Active now": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 76,
+        "line": 120,
         "nearby": [
-          "No inventory limits",
-          "Speed boost",
+          "Today",
+          "Yesterday",
           "Refresh activity",
           "What each authorized player has switched on since the server last granted them GM rights. Solid tags are read from the server at the player's last command; dashed tags are worked out from the commands they sent, so the game can clear them without a command (on death or travel, for example)."
         ]
@@ -10140,10 +10146,11 @@
     "As last set": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 136,
+        "line": 182,
         "nearby": [
-          "None",
-          "Not read yet"
+          "Not read yet",
+          "God mode",
+          "None"
         ]
       }
     ],
@@ -17400,7 +17407,7 @@
     "Command": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 102,
+        "line": 146,
         "nearby": [
           "Player",
           "Map",
@@ -29063,6 +29070,15 @@
           "Fly",
           "Ghost"
         ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmActivity.tsx",
+        "line": 178,
+        "nearby": [
+          "None",
+          "Not read yet",
+          "As last set"
+        ]
       }
     ],
     "Grade": [
@@ -36114,7 +36130,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 102,
+        "line": 146,
         "nearby": [
           "Time",
           "Player",
@@ -38882,6 +38898,18 @@
         ]
       }
     ],
+    "no change: the command did nothing": [
+      {
+        "file": "console/web/src/features/experimental/GmActivity.tsx",
+        "line": 31,
+        "nearby": [
+          "turned on",
+          "turned off",
+          "not read: no character",
+          "Today"
+        ]
+      }
+    ],
     "No Changes to Save": [
       {
         "file": "console/web/src/features/server/ServerPanels.tsx",
@@ -39239,7 +39267,7 @@
     "No GM commands have been logged yet.": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 103,
+        "line": 147,
         "nearby": [
           "Map",
           "Command",
@@ -39302,7 +39330,7 @@
           "No cooldowns",
           "No thirst",
           "Speed boost",
-          "Active now"
+          "turned on"
         ]
       }
     ],
@@ -39838,7 +39866,7 @@
     "No players are authorized yet.": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 87,
+        "line": 131,
         "nearby": [
           "What each authorized player has switched on since the server last granted them GM rights. Solid tags are read from the server at the player's last command; dashed tags are worked out from the commands they sent, so the game can clear them without a command (on death or travel, for example).",
           "The server gate is not installed, so there is no GM activity to show.",
@@ -40600,19 +40628,19 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 132,
+        "line": 177,
         "nearby": [
           "No GM commands have been logged yet.",
           "Server",
           "Not read yet",
-          "As last set"
+          "God mode"
         ]
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 137,
+        "line": 183,
         "nearby": [
-          "Not read yet",
+          "God mode",
           "As last set"
         ]
       },
@@ -40966,11 +40994,24 @@
     "Not read yet": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 132,
+        "line": 177,
         "nearby": [
           "Server",
           "None",
+          "God mode",
           "As last set"
+        ]
+      }
+    ],
+    "not read: no character": [
+      {
+        "file": "console/web/src/features/experimental/GmActivity.tsx",
+        "line": 32,
+        "nearby": [
+          "turned off",
+          "no change: the command did nothing",
+          "Today",
+          "Yesterday"
         ]
       }
     ],
@@ -47652,7 +47693,7 @@
     "Recent GM commands": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 98,
+        "line": 142,
         "nearby": [
           "The server gate is not installed, so there is no GM activity to show.",
           "No players are authorized yet.",
@@ -47661,7 +47702,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 101,
+        "line": 145,
         "nearby": [
           "No players are authorized yet.",
           "Time",
@@ -48572,9 +48613,9 @@
     "Refresh activity": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 77,
+        "line": 121,
         "nearby": [
-          "Speed boost",
+          "Yesterday",
           "Active now",
           "What each authorized player has switched on since the server last granted them GM rights. Solid tags are read from the server at the player's last command; dashed tags are worked out from the commands they sent, so the game can clear them without a command (on death or travel, for example).",
           "The server gate is not installed, so there is no GM activity to show."
@@ -56770,7 +56811,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 131,
+        "line": 176,
         "nearby": [
           "Command",
           "No GM commands have been logged yet.",
@@ -59594,8 +59635,8 @@
         "nearby": [
           "No thirst",
           "No inventory limits",
-          "Active now",
-          "Refresh activity"
+          "turned on",
+          "turned off"
         ]
       }
     ],
@@ -63374,7 +63415,7 @@
     "The server gate is not installed, so there is no GM activity to show.": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 84,
+        "line": 128,
         "nearby": [
           "Refresh activity",
           "What each authorized player has switched on since the server last granted them GM rights. Solid tags are read from the server at the player's last command; dashed tags are worked out from the commands they sent, so the game can clear them without a command (on death or travel, for example).",
@@ -64613,7 +64654,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 102,
+        "line": 146,
         "nearby": [
           "Recent GM commands",
           "Player",
@@ -64741,6 +64782,18 @@
           "parallel start",
           "GB of its",
           "GB RAM."
+        ]
+      }
+    ],
+    "Today": [
+      {
+        "file": "console/web/src/features/experimental/GmActivity.tsx",
+        "line": 69,
+        "nearby": [
+          "no change: the command did nothing",
+          "not read: no character",
+          "Yesterday",
+          "Active now"
         ]
       }
     ],
@@ -65499,6 +65552,30 @@
           "Replace the voice key? Every player's current voice login stops working until the Director restarts and issues new ones.",
           "Turn On",
           "Turn Off Voice Relay"
+        ]
+      }
+    ],
+    "turned off": [
+      {
+        "file": "console/web/src/features/experimental/GmActivity.tsx",
+        "line": 30,
+        "nearby": [
+          "Speed boost",
+          "turned on",
+          "no change: the command did nothing",
+          "not read: no character"
+        ]
+      }
+    ],
+    "turned on": [
+      {
+        "file": "console/web/src/features/experimental/GmActivity.tsx",
+        "line": 29,
+        "nearby": [
+          "No inventory limits",
+          "Speed boost",
+          "turned off",
+          "no change: the command did nothing"
         ]
       }
     ],
@@ -69173,7 +69250,7 @@
     "What each authorized player has switched on since the server last granted them GM rights. Solid tags are read from the server at the player's last command; dashed tags are worked out from the commands they sent, so the game can clear them without a command (on death or travel, for example).": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 81,
+        "line": 125,
         "nearby": [
           "Active now",
           "Refresh activity",
@@ -69766,6 +69843,18 @@
         "nearby": [
           "No",
           "None"
+        ]
+      }
+    ],
+    "Yesterday": [
+      {
+        "file": "console/web/src/features/experimental/GmActivity.tsx",
+        "line": 70,
+        "nearby": [
+          "not read: no character",
+          "Today",
+          "Active now",
+          "Refresh activity"
         ]
       }
     ],

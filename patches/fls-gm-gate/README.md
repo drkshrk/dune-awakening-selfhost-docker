@@ -9,8 +9,10 @@ Taken from upstream PR #429 (Red-Blink/dune-awakening-selfhost-docker, by
 Prophet). Left out: the command relay, the UE4SS client and overlay, the
 shipped `offsets.conf`, and the root systemd guard (`install-safeguard.sh`),
 which re-injects the preload and restarts the server. Added: one log line per
-command at `CanServerExec` (`EXEC allowed=… FLS=… priv=… cheats=… cmd=…`) and
-the FLS ID on switch lines, which the console's GM Console → Activity section
+command at `CanServerExec` (`EXEC allowed=… FLS=… priv=… cheats=… cmd=…`),
+God's state before and after a `God` command read from the character's
+`bCanBeDamaged` (`GOD FLS=… before=1|0|? after=1|0|?`), and the FLS ID on
+switch lines, which the console's GM Console → Activity section
 reads ([docs](../../docs/console/GM-INGAME-CONSOLE.md)).
 
 ## Enable

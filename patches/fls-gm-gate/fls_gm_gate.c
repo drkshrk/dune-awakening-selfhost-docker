@@ -214,6 +214,10 @@ static const DuneBuildOffsets kBuiltinBuilds[] = {
 #define OFF_UOBJ_CLASS_PRIVATE        0x0010ULL
 #define OFF_UOBJ_OUTER_PRIVATE        0x0020ULL
 #define OFF_PAWN_CONTROLLER           0x0380ULL
+/* From the reflection dumps of 2181988 and 2196818 (identical in both). */
+#define OFF_CONTROLLER_PAWN           0x0388ULL
+#define OFF_ACTOR_CAN_BE_DAMAGED      0x00baULL
+#define MASK_ACTOR_CAN_BE_DAMAGED     0x04U
 
 #define ECHEAT_DISABLE_STAMINA        3
 #define ECHEAT_DISABLE_POWER          4
@@ -1420,6 +1424,29 @@ static const struct { const char *cmd; uint8_t mode; int clear; } k_gate_cheats[
     { "WeaponInfiniteAmmoReload", ECHEAT_INFINITE_AMMO_RELOAD, ECHEAT_INFINITE_AMMO },
 };
 
+/* God mode is the character's bCanBeDamaged cleared. Returns '1' (on), '0'
+ * (off) or '?' when the controller has no live Dune character. */
+static char pc_god_state(void *pc) {
+    if (!pc || !g_get_dune_char_class) return '?';
+    void *pawn = *(void * const *)((const uint8_t *)pc + OFF_CONTROLLER_PAWN);
+    if (!pawn) return '?';
+    if ((*(const uint8_t *)((const uint8_t *)pawn + 0x0bULL) & 0x60U) != 0) return '?';
+    if (!uobj_is_a(pawn, g_get_dune_char_class())) return '?';
+    return (*(const uint8_t *)((const uint8_t *)pawn + OFF_ACTOR_CAN_BE_DAMAGED) & MASK_ACTOR_CAN_BE_DAMAGED) ? '0' : '1';
+}
+
+/* True for a bare "God" (the toggle takes no argument). */
+static int is_god_cmd(const uint16_t *cmd) {
+    if (!cmd) return 0;
+    while (*cmd == ' ' || *cmd == '\t') cmd++;
+    static const char word[] = "god";
+    for (size_t i = 0; i < 3; i++) {
+        if (cmd[i] > 0x7f || tolower((unsigned char)cmd[i]) != word[i]) return 0;
+    }
+    for (cmd += 3; *cmd; cmd++) if (*cmd != ' ' && *cmd != '\t') return 0;
+    return 1;
+}
+
 static uint8_t Hook_CheatManager_ProcessConsoleExec(void *CheatManager, const uint16_t *Cmd, void *Ar, void *Executor) {
     void *pc = NULL;
     if (CheatManager && g_build && g_super_cm_process_exec &&
@@ -1439,6 +1466,17 @@ static uint8_t Hook_CheatManager_ProcessConsoleExec(void *CheatManager, const ui
         if (!pc_fls_ascii(pc, fls)) strcpy(fls, "?");
         fprintf(stderr, "[FLS-GM-Gate] SWITCH FLS=%s name=%s value=%u\n", fls, k_gate_cheats[i].cmd, (unsigned)flag_val);
         return 1;
+    }
+    if (is_god_cmd(Cmd)) {
+        /* Logged with the value before and after, so the console can show the
+         * result and tell a God that did nothing from one that toggled. */
+        char before = pc_god_state(pc);
+        uint8_t handled = g_super_cm_process_exec(CheatManager, Cmd, Ar, Executor);
+        char after = pc_god_state(pc);
+        char fls[65];
+        if (!pc_fls_ascii(pc, fls)) strcpy(fls, "?");
+        fprintf(stderr, "[FLS-GM-Gate] GOD FLS=%s before=%c after=%c\n", fls, before, after);
+        return handled;
     }
     return g_super_cm_process_exec(CheatManager, Cmd, Ar, Executor);
 }

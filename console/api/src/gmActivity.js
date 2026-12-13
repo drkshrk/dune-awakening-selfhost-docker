@@ -70,6 +70,11 @@ export function parseGateLine(line, container) {
   }
   m = text.match(/^SWITCH FLS=([0-9A-F?]{1,64}) name=([A-Za-z]+) value=([01])$/i);
   if (m) return { ...base, type: "switch", fls: m[1].toUpperCase(), name: m[2], value: m[3] === "1" };
+  m = text.match(/^GOD FLS=([0-9A-F?]{1,64}) before=([01?]) after=([01?])$/i);
+  if (m) {
+    const state = (value) => (value === "?" ? null : value === "1");
+    return { ...base, type: "god", fls: m[1].toUpperCase(), before: state(m[2]), after: state(m[3]) };
+  }
   m = text.match(/^GRANTED privileges \(0x([0-9a-f]{2})\) for whitelisted FLS=([0-9A-F]{1,64})$/i);
   if (m) return { ...base, type: "granted", fls: m[2].toUpperCase(), priv: Number.parseInt(m[1], 16) };
   m = text.match(/^DENIED elevation for FLS=([0-9A-F]{1,64})$/i);
@@ -245,8 +250,12 @@ export function deriveActivity(events) {
         continue;
       }
       player.elevated = true;
-      player.live = { checkedAt: event.at, cheats: [...event.cheats] };
+      player.live = { checkedAt: event.at, cheats: [...event.cheats], god: player.live?.god ?? null };
       applyCommand(player.lastSet, event);
+    } else if (event.type === "god" && event.map === player.map && player.live && event.after !== null) {
+      // Read from the character on the server, so it replaces the inferred toggle.
+      player.live = { ...player.live, checkedAt: event.at, god: event.after };
+      delete player.lastSet.god;
     } else if (event.type === "switch" && event.map === player.map && player.live) {
       const mode = Number(Object.keys(GATE_CHEAT_NAMES).find((m) => GATE_CHEAT_NAMES[m] === event.name));
       if (!mode) continue;
@@ -263,7 +272,35 @@ export function deriveActivity(events) {
   }));
 }
 
+// The gate writes its GOD line right after the command's EXEC line.
+const GOD_RESULT_WINDOW_MS = 2000;
+
+function godResult(god) {
+  if (!god || god.after === null) return "unknown";
+  if (god.before === god.after) return "unchanged";
+  return god.after ? "on" : "off";
+}
+
+// Gives each allowed God command the result the gate read on the character:
+// on, off, unchanged (the command did nothing) or unknown (no character).
+// Commands from a gate without the GOD line keep no result.
+function withGodResults(events) {
+  const gods = events.filter((event) => event.type === "god");
+  if (gods.length === 0) return events;
+  const used = new Set();
+  return events.map((event) => {
+    if (event.type !== "exec" || !event.allowed || !/^\s*god\s*$/i.test(event.command)) return event;
+    const at = Date.parse(event.at);
+    const god = gods.find((g) => !used.has(g) && g.fls === event.fls && g.map === event.map
+      && Date.parse(g.at) >= at && Date.parse(g.at) - at <= GOD_RESULT_WINDOW_MS);
+    if (!god) return event;
+    used.add(god);
+    return { ...event, result: godResult(god) };
+  });
+}
+
 export function activityResponse(store, { limit = 200 } = {}) {
-  const recent = store.events.filter((event) => event.type !== "switch").slice(-limit).reverse();
+  const recent = withGodResults(store.events)
+    .filter((event) => event.type !== "switch" && event.type !== "god").slice(-limit).reverse();
   return { players: deriveActivity(store.events), events: recent };
 }

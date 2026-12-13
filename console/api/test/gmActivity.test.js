@@ -28,6 +28,52 @@ test("parses each gate line the page uses", () => {
   assert.equal(parseGateLine(line("2026-12-13T15:40:00Z", "EXEC-SUPPRESSED count=12"), C).count, 12);
 });
 
+const god = (at, before, after, fls = FLS) =>
+  parseGateLine(line(at, `GOD FLS=${fls} before=${before} after=${after}`), C);
+
+test("parses the God read-back, with ? as unknown", () => {
+  assert.deepEqual(god("2026-12-13T18:00:00.000100Z", 0, 1),
+    { at: "2026-12-13T18:00:00.000100Z", map: "survival-1", type: "god", fls: FLS, before: false, after: true });
+  assert.equal(god("2026-12-13T18:00:00Z", "?", "?").after, null);
+});
+
+test("each God command shows what the server read: on, off, no change or unknown", () => {
+  const events = [
+    granted("2026-12-13T18:00:00Z"),
+    exec("2026-12-13T18:01:00.000000Z", "God"), god("2026-12-13T18:01:00.000300Z", 0, 1),
+    exec("2026-12-13T18:02:00.000000Z", "God"), god("2026-12-13T18:02:00.000300Z", 1, 0),
+    exec("2026-12-13T18:03:00.000000Z", "God"), god("2026-12-13T18:03:00.000300Z", 0, 0),
+    exec("2026-12-13T18:04:00.000000Z", "God"), god("2026-12-13T18:04:00.000300Z", "?", "?"),
+    exec("2026-12-13T18:05:00.000000Z", "God"),
+  ];
+  const rows = activityResponse({ events }).events.filter((e) => e.type === "exec").reverse();
+  assert.deepEqual(rows.map((e) => e.result), ["on", "off", "unchanged", "unknown", undefined]);
+  assert.equal(activityResponse({ events }).events.some((e) => e.type === "god"), false);
+});
+
+test("a God read-back replaces the inferred God tag with the server's value", () => {
+  const on = deriveActivity([
+    granted("2026-12-13T18:00:00Z"),
+    exec("2026-12-13T18:01:00.000000Z", "God"), god("2026-12-13T18:01:00.000300Z", 0, 1),
+    exec("2026-12-13T18:02:00Z", "Fly"),
+  ])[0];
+  assert.equal(on.live.god, true);
+  assert.deepEqual(on.lastSet, ["fly"]);
+
+  // The command did nothing: the server says off, though a toggle count says on.
+  const unchanged = deriveActivity([
+    granted("2026-12-13T18:00:00Z"),
+    exec("2026-12-13T18:01:00.000000Z", "God"), god("2026-12-13T18:01:00.000300Z", 0, 0),
+  ])[0];
+  assert.equal(unchanged.live.god, false);
+  assert.deepEqual(unchanged.lastSet, []);
+
+  // An older gate writes no GOD line: the inferred tag stays.
+  const old = deriveActivity([granted("2026-12-13T18:00:00Z"), exec("2026-12-13T18:01:00Z", "God")])[0];
+  assert.equal(old.live.god, null);
+  assert.deepEqual(old.lastSet, ["god"]);
+});
+
 test("ignores other gate lines, other output and untimed lines", () => {
   assert.equal(parseGateLine(line("2026-12-13T15:40:00Z", "Source=builtin | Build=2201293-0-shipping"), C), null);
   assert.equal(parseGateLine("2026-12-13T15:40:00Z LogNet: player joined", C), null);

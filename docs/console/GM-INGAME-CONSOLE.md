@@ -43,10 +43,19 @@ For each player, the page shows the state since their latest GM grant:
 
 * **Server** (solid tags): no stamina cost, no power cost, infinite ammo and
   infinite ammo without reload, read from the server at the player's last
-  command, and updated by the gate's own switch lines.
-* **As last set** (dashed tags): God, Fly, Ghost, Demigod and other switches,
-  worked out from the commands sent. The game can clear these without a
-  command, for example on death or map travel.
+  command, and updated by the gate's own switch lines. God mode too: `God`
+  takes no argument and flips, so the gate reads the character's
+  `bCanBeDamaged` before and after the command (`GOD FLS=… before=… after=…`).
+* **As last set** (dashed tags): Fly, Ghost, Demigod and other switches,
+  worked out from the commands sent. God shows here only for a map whose gate
+  predates the God read-back. The game can clear these without a command, for
+  example on death or map travel; the God read-back is also only as fresh as
+  the last `God` command.
+
+**Recent GM commands** groups rows under a header per day (Today, Yesterday,
+then the date); hovering a time shows the full timestamp in your time zone.
+Each `God` row says what the gate read: turned on, turned off, no change (the
+command did nothing) or not read (no character).
 
 A removal, a refused command or a new grant (such as after map travel) ends
 the earlier state. An offline player shows nothing active.
@@ -73,3 +82,6 @@ admin panel buttons or cheats that call their own server functions.
 * **Dune Pulse build:** taken from upstream PR #429 without the UE4SS client,
   its download and the command relay (`/api/gm-relay/*`). The relay's Commands
   section was replaced by Activity.
+* **God read-back and day headers:** the gate logs God's before and after
+  state, which replaces the inferred God tag; the command list gained day
+  headers. Needs a map restart to load the new gate.
