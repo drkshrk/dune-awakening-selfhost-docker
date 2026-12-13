@@ -16,6 +16,10 @@ runtime/postgres/
 runtime/director/
 runtime/server-gateway/
 runtime/fake-k8s-serviceaccount/
+# FLS GM gate, staged by patches/fls-gm-gate/build-and-stage.sh (whitelist holds real FLS IDs)
+runtime/container/libdune_fls_gm_gate.so
+runtime/container/fls-gm-whitelist.txt
+runtime/container/offsets.conf
 
 # Work/output
 work/
