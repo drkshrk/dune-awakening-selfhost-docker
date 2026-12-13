@@ -72,6 +72,7 @@ by nature, so it gets its own.
 
 - [API-REFERENCE.md](console/API-REFERENCE.md) — Current. Full HTTP API reference for every console endpoint.
 - [api-keys.md](console/api-keys.md) — Current. Named, revocable API keys for external callers: scopes that default to no access, given per namespace as Read/Read+write or as an explicit list of actions, the `settings`/`database`/`setup` namespaces no key can ever reach and the write-denied `updates` and `addons`, hash-only storage with a one-time reveal, and per-key expiry, disable and rate limits.
+- [GM-INGAME-CONSOLE.md](console/GM-INGAME-CONSOLE.md) — Current. Settings → GM Console: the FLS-gated server gate's status, the GM allow-list, and the Activity section that reads each GM command and switch from the gate's lines in the map logs.
 - [themes.md](console/themes.md) — Current. The per-browser Console Theme picker: what is offered (23 palettes in Console and Dune faction sections, plus 42 House and outfit swatch palettes, filterable), what the swatch palettes derive from, why light themes are hidden, how themes map onto the console's CSS variables, the contrast guard, and how to add a palette.
 - [blueprints.md](console/blueprints.md) — Current. Blueprint import/export developer documentation.
 - [PRE-AUGMENTED-GEAR.md](console/PRE-AUGMENTED-GEAR.md) — Current. API reference for granting gear with augments pre-applied.

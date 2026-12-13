@@ -32,6 +32,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 typedef struct {
@@ -1198,12 +1199,13 @@ static uint8_t Hook_CanPlayerExecuteCommand(void *GameSession, uint8_t Privilege
     return 0;
 }
 
+static void log_server_exec(void *PlayerController, const FString *Command, uint8_t allowed);
+
 static uint8_t Hook_CanServerExec(void *PlayerController, const FString *Command) {
-    if (pc_is_authorized_admin(PlayerController)) return 1;
-    if (g_orig_can_server_exec) {
-        return g_orig_can_server_exec(PlayerController, Command);
-    }
-    return 0;
+    uint8_t allowed = pc_is_authorized_admin(PlayerController) ? 1
+                    : (g_orig_can_server_exec ? g_orig_can_server_exec(PlayerController, Command) : 0);
+    log_server_exec(PlayerController, Command, allowed);
+    return allowed;
 }
 
 static int uobj_is_a(const void *obj, const void *target_cls) {
@@ -1236,6 +1238,55 @@ static int actor_has_player_cheat(void *actor, uint8_t cheat_mode) {
         }
     }
     return 0;
+}
+
+/* Writes the controller's enabled cheat modes as "3,5" into out; "" when none
+ * or when the object is not a Dune player controller. */
+static void pc_cheat_list(void *PlayerController, char *out, size_t cap) {
+    out[0] = '\0';
+    if (!PlayerController || !g_build || !g_build->pc_cheats_data || !g_get_dune_pc_class) return;
+    if (!uobj_is_a(PlayerController, g_get_dune_pc_class())) return;
+    const uint8_t *arr = *(const uint8_t * const *)((const uint8_t *)PlayerController + g_build->pc_cheats_data);
+    int32_t num = *(const int32_t *)((const uint8_t *)PlayerController + g_build->pc_cheats_num);
+    if (!arr || num <= 0 || num > 64) return;
+    size_t used = 0;
+    for (int32_t i = 0; i < num && used + 5 < cap; i++) {
+        used += (size_t)snprintf(out + used, cap - used, "%s%u", used ? "," : "", (unsigned)arr[i]);
+    }
+}
+
+/* One line per command that reaches the server through ServerExecRPC, read by
+ * the console's GM activity page. priv and cheats are read after the decision
+ * (a revoked player already shows 0x00). Capped at 40 lines per 10 s so a
+ * client spamming commands cannot flood the map's log. */
+static void log_server_exec(void *PlayerController, const FString *Command, uint8_t allowed) {
+    static time_t window_start = 0;
+    static int window_lines = 0, window_dropped = 0;
+    time_t now = time(NULL);
+    if (now - window_start >= 10) {
+        if (window_dropped) fprintf(stderr, "[FLS-GM-Gate] EXEC-SUPPRESSED count=%d\n", window_dropped);
+        window_start = now;
+        window_lines = 0;
+        window_dropped = 0;
+    }
+    if (++window_lines > 40) { window_dropped++; return; }
+
+    char fls[65];
+    if (!pc_fls_ascii(PlayerController, fls)) strcpy(fls, "?");
+    char cmd[161];
+    size_t n = 0;
+    if (Command && Command->Data && Command->ArrayNum > 1) {
+        for (int32_t i = 0; i < Command->ArrayNum - 1 && n < sizeof(cmd) - 1; i++) {
+            uint16_t ch = Command->Data[i];
+            cmd[n++] = (ch >= 0x20 && ch <= 0x7e) ? (char)ch : '?';
+        }
+    }
+    cmd[n] = '\0';
+    uint8_t *priv = pc_privilege_byte(PlayerController);
+    char cheats[200];
+    pc_cheat_list(PlayerController, cheats, sizeof(cheats));
+    fprintf(stderr, "[FLS-GM-Gate] EXEC allowed=%u FLS=%s priv=0x%02x cheats=%s cmd=%s\n",
+            (unsigned)allowed, fls, priv ? (unsigned)*priv : 0U, cheats, cmd);
 }
 
 static int asc_has_player_cheat(void *TargetASC, uint8_t cheat_mode) {
@@ -1384,7 +1435,9 @@ static uint8_t Hook_CheatManager_ProcessConsoleExec(void *CheatManager, const ui
         if (!parse_utf16_bool_cmd(Cmd, k_gate_cheats[i].cmd, &flag_val)) continue;
         g_set_cheat_mode(pc, k_gate_cheats[i].mode, flag_val);
         if (flag_val && k_gate_cheats[i].clear >= 0) g_set_cheat_mode(pc, (uint8_t)k_gate_cheats[i].clear, 0);
-        fprintf(stderr, "[FLS-GM-Gate] %s = %u\n", k_gate_cheats[i].cmd, (unsigned)flag_val);
+        char fls[65];
+        if (!pc_fls_ascii(pc, fls)) strcpy(fls, "?");
+        fprintf(stderr, "[FLS-GM-Gate] SWITCH FLS=%s name=%s value=%u\n", fls, k_gate_cheats[i].cmd, (unsigned)flag_val);
         return 1;
     }
     return g_super_cm_process_exec(CheatManager, Cmd, Ar, Executor);

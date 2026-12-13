@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Download, ExternalLink, Gamepad2, Images, Info, Loader2, Plus, RefreshCw, ShieldAlert, SquareTerminal, Trash2, UserCheck, Users, XCircle } from "lucide-react";
+import { Activity, CheckCircle2, Download, ExternalLink, Gamepad2, Images, Info, Loader2, Plus, RefreshCw, ShieldAlert, Trash2, UserCheck, Users, XCircle } from "lucide-react";
 import { friendlyApiError } from "../../api/client";
 import { PageTabBar, usePageTabs, type PageTab } from "../../components/common/PageTabs";
 import { gmConsoleApi, type GmConsoleStatus, type GmWhitelistEntry, type GmPlayerLookup } from "./gmConsoleApi";
-import { CommandConsole } from "./GmCommandConsole";
+import { GmActivitySection } from "./GmActivity";
 
 const DUNE_PULSE_URL = "https://github.com/DuneDocker-app/dune-pulse";
 
@@ -13,7 +13,7 @@ const GM_SECTIONS: PageTab[] = [
   { id: "panels", label: "In-game panels", icon: Images, widgets: ["gm.panels"] },
   { id: "player-setup", label: "Player setup", icon: Download, widgets: ["gm.playerSetup"] },
   { id: "players", label: "Authorized players", icon: Users, widgets: ["gm.players"] },
-  { id: "commands", label: "Commands", icon: SquareTerminal, widgets: ["gm.commands"] },
+  { id: "activity", label: "Activity", icon: Activity, widgets: ["gm.activity"] },
 ];
 
 type Confirm = (message: string, options?: { title?: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean }) => Promise<boolean>;
@@ -80,7 +80,7 @@ export function GmIngameConsole({ confirmAction }: { confirmAction: Confirm }) {
           {shows("gm.panels") && <ScreenshotGallery />}
           {shows("gm.playerSetup") && <PlayerSetupSection />}
           {shows("gm.players") && <WhitelistManager whitelist={whitelist} onChanged={() => void refresh()} confirmAction={confirmAction} />}
-          {shows("gm.commands") && <CommandConsole whitelist={whitelist} active={status?.active === true} confirmAction={confirmAction} />}
+          {shows("gm.activity") && <GmActivitySection whitelist={whitelist} />}
         </div>
       </div>
     </div>
@@ -186,6 +186,7 @@ function WhitelistManager({ whitelist, onChanged, confirmAction }: { whitelist: 
   const [lookup, setLookup] = useState<GmPlayerLookup | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const normalized = fls.trim().toUpperCase().replace(/[^0-9A-F]/g, "").slice(0, 16);
   const valid = /^[0-9A-F]{16}$/.test(normalized);
 
@@ -215,12 +216,21 @@ function WhitelistManager({ whitelist, onChanged, confirmAction }: { whitelist: 
     } finally { setBusy(false); }
   }
 
+  // The gate demotes a removed player only at their next GM command, and the
+  // switches the game applied (God mode, Fly...) stay until they log out, so
+  // an online player is offered a kick as well.
   async function remove(entry: GmWhitelistEntry) {
-    if (!(await confirmAction(`Remove ${entry.name || entry.fls} from the GM allow-list? They lose GM access immediately.`, { title: "Remove from allow-list", confirmLabel: "Remove", danger: true }))) return;
-    setBusy(true); setError("");
+    const label = entry.name || entry.fls;
+    if (!(await confirmAction(`Remove ${label} from the GM allow-list? Their next GM command is refused and they cannot get GM rights again.`, { title: "Remove from allow-list", confirmLabel: "Remove", danger: true }))) return;
+    setBusy(true); setError(""); setNotice("");
     try {
       await gmConsoleApi.removeWhitelist(entry.fls);
       onChanged();
+      const online = entry.online.toLowerCase() === "online";
+      if (online && await confirmAction(`${label} is online. Switches already on, such as God mode or Fly, stay on until they log out. Kick them now?`, { title: "Kick from the server", confirmLabel: "Kick now", cancelLabel: "Keep online", danger: true })) {
+        await gmConsoleApi.kick(entry.fls);
+        setNotice(`Kick sent for ${label}.`);
+      }
     } catch (err) {
       setError(friendlyApiError(err));
     } finally { setBusy(false); }
@@ -250,6 +260,7 @@ function WhitelistManager({ whitelist, onChanged, confirmAction }: { whitelist: 
         </p>
       )}
       {error && <p role="alert" className="attention-text">{error}</p>}
+      {notice && <p role="status" className="gm-ok-text">{notice}</p>}
       <div className="gm-wl-table" role="table" aria-label="Authorized players">
         <div className="gm-wl-head" role="row"><span>FLS ID</span><span>Character</span><span>Status</span><span></span></div>
         {whitelist.length === 0 && <p className="muted gm-wl-empty">No players are authorized yet.</p>}

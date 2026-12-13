@@ -3,16 +3,15 @@
 # dune gm-console -- GM Ingame Console experimental feature (community add-on)
 # =============================================================================
 # Thin, read-mostly control surface for the optional FLS-gated GM/Mod-testing
-# system (libdune_fls_gm_gate.so + UE4SS client overlay). It never ships or
-# executes raw cheat strings from this file; it only:
+# system (libdune_fls_gm_gate.so). It never ships or executes raw cheat
+# strings; it only:
 #   * reports whether the system is installed and active   (status)
 #   * manages the authoritative FLS whitelist with a server-side name check
 #     so admins never add the wrong account                 (whitelist ...)
 #   * resolves a single FLS id to its character/online state (player-lookup)
-#   * stages and packs the downloadable client package     (client-status, pack)
 #
-# Relaying GM commands to players is handled by the console API itself
-# (console/api/src/gmRelay.js), not by this script.
+# GM activity (commands and switches) is read from the map logs by the console
+# API (console/api/src/gmActivity.js), not by this script.
 #
 # All output is JSON on stdout (one object) so the Node API can parse it.
 # Nothing here restarts the game or writes game state directly.
@@ -28,10 +27,6 @@ SO_FILE="$RUNTIME_DIR/libdune_fls_gm_gate.so"
 OFFSETS_FILE="$RUNTIME_DIR/offsets.conf"
 RUN_SERVER_SH="$RUNTIME_DIR/run-server.sh"
 VAULT_DIR="/opt/dune-fls-gm-gate"
-
-# Operator-populated client payload + generated download archive.
-CLIENT_DIR="runtime/gm-console/client-files"
-CLIENT_ZIP="runtime/generated/gm-console-client-files.zip"
 
 # ----------------------------------------------------------------------------
 # helpers
@@ -244,86 +239,6 @@ cmd_whitelist_remove() {
 }
 
 # ----------------------------------------------------------------------------
-# client-status: is the downloadable client payload staged, and how big?
-# ----------------------------------------------------------------------------
-cmd_client_status() {
-  python3 - "$CLIENT_DIR" "$CLIENT_ZIP" <<'PY'
-import json, os, sys
-src, zip_path = sys.argv[1], sys.argv[2]
-staged = os.path.isdir(src)
-count = 0; total = 0; newest = 0.0
-if staged:
-    for root, _dirs, files in os.walk(src):
-        for f in files:
-            p = os.path.join(root, f)
-            try:
-                st = os.stat(p); count += 1; total += st.st_size; newest = max(newest, st.st_mtime)
-            except OSError:
-                pass
-zip_ready = os.path.isfile(zip_path) and (not staged or os.stat(zip_path).st_mtime >= newest)
-zip_bytes = os.path.getsize(zip_path) if os.path.isfile(zip_path) else 0
-print(json.dumps({"ok": True, "staged": staged and count > 0, "fileCount": count,
-  "bytes": total, "zipReady": zip_ready, "zipBytes": zip_bytes}, separators=(",", ":")))
-PY
-}
-
-# ----------------------------------------------------------------------------
-# pack: (re)build the client download archive from the staged payload.
-# Rebuilds only when the source is newer than the archive. Pure python3 zipfile
-# (the console image has no `zip` binary). Prints JSON with path + size.
-#
-# With GM_RELAY_INI in the environment (the console sets it per download: the
-# address the package was downloaded from + that player's relay token), the
-# archive gets that file as ue4ss/Mods/DuneDevModMenu/gm-relay.ini. One archive
-# is kept per distinct ini (a hash in the name), so downloads through different
-# addresses never share one; a gm-relay.ini staged in the payload is ignored.
-# ----------------------------------------------------------------------------
-cmd_pack() {
-  [ -d "$CLIENT_DIR" ] || fail_json "No client payload is staged at $CLIENT_DIR."
-  mkdir -p "$(dirname "$CLIENT_ZIP")"
-  python3 - "$CLIENT_DIR" "$CLIENT_ZIP" <<'PY'
-import glob, hashlib, json, os, sys, time, zipfile
-src, out = sys.argv[1], sys.argv[2]
-ini = os.environ.get("GM_RELAY_INI", "")
-INI_ARC = "ue4ss/Mods/DuneDevModMenu/gm-relay.ini"
-newest = 0.0; files = []
-for root, _dirs, fnames in os.walk(src):
-    for f in fnames:
-        p = os.path.join(root, f)
-        if os.path.relpath(p, src).replace(os.sep, "/") == INI_ARC or f.startswith(".gitignore"):
-            continue
-        try:
-            newest = max(newest, os.stat(p).st_mtime); files.append(p)
-        except OSError:
-            pass
-if not files:
-    print(json.dumps({"ok": False, "error": "Client payload directory is empty."}, separators=(",", ":"))); sys.exit(0)
-if ini:
-    digest = hashlib.sha256(ini.encode("utf-8")).hexdigest()[:16]
-    base, ext = os.path.splitext(out)
-    out = f"{base}-{digest}{ext}"
-    # Drop per-address archives nobody downloaded for a week.
-    for old in glob.glob(f"{base}-*{ext}"):
-        try:
-            if old != out and time.time() - os.stat(old).st_mtime > 7 * 86400:
-                os.remove(old)
-        except OSError:
-            pass
-if os.path.isfile(out) and os.stat(out).st_mtime >= newest:
-    print(json.dumps({"ok": True, "rebuilt": False, "path": out, "bytes": os.path.getsize(out), "fileCount": len(files), "relayConfig": bool(ini)}, separators=(",", ":"))); sys.exit(0)
-tmp = out + ".tmp"
-with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-    for p in sorted(files):
-        z.write(p, os.path.relpath(p, src))
-    if ini:
-        z.writestr(INI_ARC, ini)
-os.chmod(tmp, 0o600)
-os.replace(tmp, out)
-print(json.dumps({"ok": True, "rebuilt": True, "path": out, "bytes": os.path.getsize(out), "fileCount": len(files), "relayConfig": bool(ini)}, separators=(",", ":")))
-PY
-}
-
-# ----------------------------------------------------------------------------
 # dispatch
 # ----------------------------------------------------------------------------
 sub="${1:-help}"; shift || true
@@ -334,8 +249,6 @@ case "$sub" in
   whitelist-add)      cmd_whitelist_add "$@" ;;
   whitelist-add-force) cmd_whitelist_add "${1:-}" 0 ;;
   whitelist-remove)   cmd_whitelist_remove "$@" ;;
-  client-status)      cmd_client_status "$@" ;;
-  pack)               cmd_pack "$@" ;;
   help|--help|-h)
     cat <<'EOF'
 dune gm-console <command>
@@ -345,8 +258,6 @@ dune gm-console <command>
   whitelist-add <fls>            Add an FLS id (must exist on the server)
   whitelist-add-force <fls>      Add an FLS id even if it never joined
   whitelist-remove <fls>         Remove an FLS id from the whitelist
-  client-status                  Report whether the client download is staged
-  pack                           (Re)build the client download archive
 EOF
     ;;
   *) fail_json "Unknown gm-console command: $sub" ;;

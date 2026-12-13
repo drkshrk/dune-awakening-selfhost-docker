@@ -6,9 +6,12 @@ Server half of the in-game admin path that Dune Pulse's admin panel uses
 players whose FLS ID is on `runtime/container/fls-gm-whitelist.txt`.
 
 Taken from upstream PR #429 (Red-Blink/dune-awakening-selfhost-docker, by
-Prophet), server gate only. Left out: the console tab and relay, the UE4SS
-client and overlay, the shipped `offsets.conf`, and the root systemd guard
-(`install-safeguard.sh`), which re-injects the preload and restarts the server.
+Prophet). Left out: the command relay, the UE4SS client and overlay, the
+shipped `offsets.conf`, and the root systemd guard (`install-safeguard.sh`),
+which re-injects the preload and restarts the server. Added: one log line per
+command at `CanServerExec` (`EXEC allowed=… FLS=… priv=… cheats=… cmd=…`) and
+the FLS ID on switch lines, which the console's GM Console → Activity section
+reads ([docs](../../docs/console/GM-INGAME-CONSOLE.md)).
 
 ## Enable
 

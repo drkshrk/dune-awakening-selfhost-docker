@@ -73,8 +73,6 @@ const simpleOperations = {
   experimentalTanksStatus: ["experimental-tanks", "status"],
   gmConsoleStatus: ["gm-console", "status"],
   gmConsoleWhitelistList: ["gm-console", "whitelist-list"],
-  gmConsoleClientStatus: ["gm-console", "client-status"],
-  gmConsolePack: ["gm-console", "pack"],
   adminSkillModules: ["admin", "skill-modules"]
 };
 
