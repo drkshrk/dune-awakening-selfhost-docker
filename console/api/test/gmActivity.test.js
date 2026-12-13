@@ -110,8 +110,25 @@ test("collect reads only map containers and resumes from each cursor", async () 
     assert.equal(readStore(root).events.length, 1);
 
     await collectGmActivity(root, { docker, now: Date.parse("2026-12-13T16:01:00Z") });
-    assert.equal(calls.at(-1)[3], "2026-12-13T15:52:00Z");
+    assert.equal(calls.at(-1)[3], "2026-12-13T15:59:55.000Z");
     assert.equal(readStore(root).events.length, 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a container with no gate lines still advances its cursor", async () => {
+  const root = mkdtempSync(join(tmpdir(), "gm-activity-"));
+  try {
+    const calls = [];
+    const docker = async (args) => {
+      calls.push(args);
+      return args[0] === "ps" ? `${C}\n` : "";
+    };
+    await collectGmActivity(root, { docker, now: Date.parse("2026-12-13T16:00:00Z") });
+    assert.equal(readStore(root).cursors[C], "2026-12-13T15:59:55.000Z");
+    await collectGmActivity(root, { docker, now: Date.parse("2026-12-13T16:01:00Z") });
+    assert.equal(calls.at(-1)[3], "2026-12-13T15:59:55.000Z");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

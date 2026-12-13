@@ -170,6 +170,13 @@ export async function collectGmActivity(repoRoot, { docker = runDocker, now = Da
       continue;
     }
     mergeEvents(store, container, events);
+    // Advance past a read with no gate lines too, or each minute would re-read
+    // the whole first window. The margin covers lines still being written;
+    // mergeEvents drops the repeats.
+    const readUpTo = new Date(now - 5000).toISOString();
+    if (!store.cursors[container] || Date.parse(store.cursors[container]) < Date.parse(readUpTo)) {
+      store.cursors[container] = readUpTo;
+    }
   }
   writeStore(repoRoot, store);
   return store;
