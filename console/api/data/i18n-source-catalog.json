@@ -7420,7 +7420,7 @@
     "Active now": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 73,
+        "line": 76,
         "nearby": [
           "No inventory limits",
           "Speed boost",
@@ -10140,7 +10140,7 @@
     "As last set": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 133,
+        "line": 136,
         "nearby": [
           "None",
           "Not read yet"
@@ -17400,7 +17400,7 @@
     "Command": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 99,
+        "line": 102,
         "nearby": [
           "Player",
           "Map",
@@ -36114,7 +36114,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 99,
+        "line": 102,
         "nearby": [
           "Time",
           "Player",
@@ -39239,7 +39239,7 @@
     "No GM commands have been logged yet.": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 100,
+        "line": 103,
         "nearby": [
           "Map",
           "Command",
@@ -39838,7 +39838,7 @@
     "No players are authorized yet.": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 84,
+        "line": 87,
         "nearby": [
           "What each authorized player has switched on since the server last granted them GM rights. Solid tags are read from the server at the player's last command; dashed tags are worked out from the commands they sent, so the game can clear them without a command (on death or travel, for example).",
           "The server gate is not installed, so there is no GM activity to show.",
@@ -40600,7 +40600,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 129,
+        "line": 132,
         "nearby": [
           "No GM commands have been logged yet.",
           "Server",
@@ -40610,7 +40610,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 134,
+        "line": 137,
         "nearby": [
           "Not read yet",
           "As last set"
@@ -40966,7 +40966,7 @@
     "Not read yet": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 129,
+        "line": 132,
         "nearby": [
           "Server",
           "None",
@@ -47652,7 +47652,7 @@
     "Recent GM commands": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 95,
+        "line": 98,
         "nearby": [
           "The server gate is not installed, so there is no GM activity to show.",
           "No players are authorized yet.",
@@ -47661,7 +47661,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 98,
+        "line": 101,
         "nearby": [
           "No players are authorized yet.",
           "Time",
@@ -48572,7 +48572,7 @@
     "Refresh activity": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 74,
+        "line": 77,
         "nearby": [
           "Speed boost",
           "Active now",
@@ -56770,7 +56770,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 128,
+        "line": 131,
         "nearby": [
           "Command",
           "No GM commands have been logged yet.",
@@ -63374,7 +63374,7 @@
     "The server gate is not installed, so there is no GM activity to show.": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 81,
+        "line": 84,
         "nearby": [
           "Refresh activity",
           "What each authorized player has switched on since the server last granted them GM rights. Solid tags are read from the server at the player's last command; dashed tags are worked out from the commands they sent, so the game can clear them without a command (on death or travel, for example).",
@@ -64613,7 +64613,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 99,
+        "line": 102,
         "nearby": [
           "Recent GM commands",
           "Player",
@@ -69173,7 +69173,7 @@
     "What each authorized player has switched on since the server last granted them GM rights. Solid tags are read from the server at the player's last command; dashed tags are worked out from the commands they sent, so the game can clear them without a command (on death or travel, for example).": [
       {
         "file": "console/web/src/features/experimental/GmActivity.tsx",
-        "line": 78,
+        "line": 81,
         "nearby": [
           "Active now",
           "Refresh activity",

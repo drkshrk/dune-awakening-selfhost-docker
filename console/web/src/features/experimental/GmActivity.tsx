@@ -40,7 +40,9 @@ function formatTime(at: string) {
     : date.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-export function GmActivitySection({ whitelist }: { whitelist: GmWhitelistEntry[] }) {
+// onRefreshPlayers reloads the allow-list with each refresh: it carries the
+// online status, which the tab otherwise reads only when it opens.
+export function GmActivitySection({ whitelist, onRefreshPlayers }: { whitelist: GmWhitelistEntry[]; onRefreshPlayers: () => Promise<void> }) {
   const [activity, setActivity] = useState<GmActivity | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -48,14 +50,15 @@ export function GmActivitySection({ whitelist }: { whitelist: GmWhitelistEntry[]
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      setActivity(await gmConsoleApi.activity());
+      const [next] = await Promise.all([gmConsoleApi.activity(), onRefreshPlayers()]);
+      setActivity(next);
       setError("");
     } catch (err) {
       setError(friendlyApiError(err));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onRefreshPlayers]);
 
   useEffect(() => {
     void refresh();

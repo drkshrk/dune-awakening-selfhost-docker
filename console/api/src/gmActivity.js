@@ -105,13 +105,32 @@ function writeStore(repoRoot, store) {
   renameSync(tmp, file);
 }
 
+// The game runs CanServerExec twice for one command (measured on 2201293:
+// two gate lines 21 µs apart, one LogPlayerController COMMAND line), so an
+// identical command from the same player within this window is one command.
+// Counted twice, a toggle such as God would read as off.
+const REPEAT_CHECK_MS = 50;
+
+function execKey(event) {
+  return `${event.map}|${event.fls}|${event.allowed}|${event.command}`;
+}
+
 // Adds new events to the store, oldest first, skipping ones already kept
-// (`docker logs --since` repeats the line at the cursor itself).
+// (`docker logs --since` repeats the line at the cursor itself) and the
+// game's second check of the same command.
 export function mergeEvents(store, container, events) {
   const known = new Set(store.events.map(eventKey));
+  const lastExec = new Map();
+  for (const event of store.events) if (event.type === "exec") lastExec.set(execKey(event), Date.parse(event.at));
   let cursor = store.cursors[container] || "";
   for (const event of events) {
     if (known.has(eventKey(event))) continue;
+    if (event.type === "exec") {
+      const at = Date.parse(event.at);
+      const previous = lastExec.get(execKey(event));
+      lastExec.set(execKey(event), at);
+      if (previous !== undefined && at >= previous && at - previous <= REPEAT_CHECK_MS) continue;
+    }
     known.add(eventKey(event));
     store.events.push(event);
     if (event.at > cursor) cursor = event.at;

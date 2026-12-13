@@ -42,6 +42,23 @@ test("merge skips the line repeated at the cursor and keeps order", () => {
   assert.equal(store.cursors[C], "2026-12-13T15:54:00Z");
 });
 
+test("the game's second check of one command is kept once, a later repeat twice", () => {
+  const store = { cursors: {}, events: [] };
+  mergeEvents(store, C, [
+    granted("2026-12-13T17:38:34.659779340Z"),
+    exec("2026-12-13T17:39:51.003009909Z", "God"),
+    exec("2026-12-13T17:39:51.003030970Z", "God"),
+  ]);
+  assert.equal(store.events.filter((e) => e.type === "exec").length, 1);
+  assert.deepEqual(deriveActivity(store.events)[0].lastSet, ["god"]);
+
+  // Across two reads, and a second press a second later, still counts.
+  mergeEvents(store, C, [exec("2026-12-13T17:39:51.010000000Z", "God")]);
+  mergeEvents(store, C, [exec("2026-12-13T17:39:52.100000000Z", "God"), exec("2026-12-13T17:39:52.100020000Z", "God")]);
+  assert.equal(store.events.filter((e) => e.type === "exec").length, 2);
+  assert.deepEqual(deriveActivity(store.events)[0].lastSet, []);
+});
+
 test("state since the grant: toggles, movement, switches and live cheats", () => {
   const events = [
     granted("2026-12-13T15:52:00Z"),

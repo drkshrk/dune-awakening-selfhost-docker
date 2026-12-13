@@ -134,6 +134,15 @@ test("an offline player shows nothing active even with earlier state", async () 
   expect(screen.queryByText("God mode")).not.toBeInTheDocument();
 });
 
+test("an activity refresh also picks up a player coming online", async () => {
+  render(<GmIngameConsole confirmAction={vi.fn().mockResolvedValue(true)} />);
+  await openSection("Activity");
+  expect(await screen.findByText("Offline · nothing active")).toBeInTheDocument();
+  vi.mocked(gmConsoleApi.whitelist).mockResolvedValue({ ok: true, entries: [{ fls: ASTER, found: true, name: "aster-vale", online: "Online" }] });
+  fireEvent.click(screen.getByRole("button", { name: "Refresh activity" }));
+  expect(await screen.findByText("Online · no GM rights")).toBeInTheDocument();
+});
+
 test("lists recent commands with refused ones marked", async () => {
   vi.mocked(gmConsoleApi.activity).mockResolvedValue(activity({
     events: [

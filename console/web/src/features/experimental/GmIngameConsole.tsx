@@ -80,7 +80,7 @@ export function GmIngameConsole({ confirmAction }: { confirmAction: Confirm }) {
           {shows("gm.panels") && <ScreenshotGallery />}
           {shows("gm.playerSetup") && <PlayerSetupSection />}
           {shows("gm.players") && <WhitelistManager whitelist={whitelist} onChanged={() => void refresh()} confirmAction={confirmAction} />}
-          {shows("gm.activity") && <GmActivitySection whitelist={whitelist} />}
+          {shows("gm.activity") && <GmActivitySection whitelist={whitelist} onRefreshPlayers={refresh} />}
         </div>
       </div>
     </div>
