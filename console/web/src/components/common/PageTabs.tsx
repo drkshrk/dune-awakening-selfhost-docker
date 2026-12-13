@@ -33,7 +33,7 @@ export function usePageTabs(storageKey: string, tabs: PageTab[]) {
   return { active, select, layoutEditMode, shows: (widgetId: string) => visible.has(widgetId) };
 }
 
-export function PageTabBar({ tabs, active, onSelect, label, idPrefix, panelId }: {
+export function PageTabBar({ tabs, active, onSelect, label, idPrefix, panelId, vertical = false }: {
   tabs: PageTab[];
   active: string;
   onSelect: (id: string) => void;
@@ -41,8 +41,10 @@ export function PageTabBar({ tabs, active, onSelect, label, idPrefix, panelId }:
   idPrefix: string;
   // The element the tabs control, when the page wraps its widgets in one.
   panelId?: string;
+  // A side menu for long sections; it turns back into a row on narrow screens.
+  vertical?: boolean;
 }) {
-  return <nav className="page-tabs" role="tablist" aria-label={label}>
+  return <nav className={vertical ? "page-tabs vertical" : "page-tabs"} role="tablist" aria-label={label} aria-orientation={vertical ? "vertical" : undefined}>
     {tabs.map(({ id, label: tabLabel, icon: Icon }) => <button type="button" key={id} role="tab" id={`${idPrefix}-${id}`}
       aria-selected={active === id} aria-controls={panelId} className={active === id ? "active" : ""}
       onClick={() => onSelect(id)}><Icon size={16} aria-hidden="true" /><span>{tabLabel}</span></button>)}

@@ -6,11 +6,15 @@
     "(Default)",
     "(change Target in the UserGame or Custom Settings tab)",
     "(level XP",
+    "(matched by character name)",
+    "(no character name reported yet — is the player in the game world?)",
+    "(offline)",
     "(online — must log out before the import)",
     "(online)",
     "(refreshing...)",
     "(whole numbers)",
     ") and changes when AMP restarts the instance.",
+    ") that mirrors the nine panels under In-game panels — letting them manage players, items, vehicles, the world, building, sandworms, spice and debug tools live, without leaving the game.",
     "). It will retry automatically.",
     "). Saving here overrides it.",
     "). Update both to the same game build before importing.",
@@ -34,6 +38,7 @@
     ", {count0} item(s) transferred",
     ", {count0} skipped",
     ". A file on disk does not confirm what a running map has loaded.",
+    ". Download a new package for this player above.",
     ". Dune Docker keeps",
     ". It is",
     ". Leave empty to use inherited or game defaults.",
@@ -156,6 +161,7 @@
     "Active Sietches",
     "Active Spice Fields",
     "Active Spice Fields reported by the current game database. Patch 1.5 removed the old per-type caps and weights; supported resource settings are available below this table.",
+    "Active in live server",
     "Activity",
     "Actor",
     "Actor ID",
@@ -172,14 +178,18 @@
     "Add Verified Peer & Sync",
     "Add Webhook",
     "Add XP",
+    "Add a player first",
     "Add an item to this container",
+    "Add anyway",
     "Add as",
     "Add community-built tools into your Dune Docker Console. Discover addons created by the community, see what each one adds, review what it can access, and enable new features whenever you're ready to expand your console.",
     "Add more Polar Sink worlds? The Console will refresh the server automatically. Players in the primary Hagga Basin Sietch may briefly disconnect.",
     "Add one to get notified in Discord or in your own tools.",
+    "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account.",
     "Add to Batch",
     "Add to Guild",
     "Add to container",
+    "Add unknown FLS ID",
     "Added",
     "Adding items is unavailable for this container.",
     "Adding...",
@@ -221,6 +231,7 @@
     "Advanced manual player ID override",
     "Advanced review data",
     "Advertised IP Warning",
+    "Affects the world or other players",
     "Afrikaans",
     "After",
     "After Import",
@@ -288,6 +299,7 @@
     "Amount",
     "An existing token is already saved. Paste a new one only if you want to replace it.",
     "An export includes the base's pieces, placeables, land claim and everything stored in it. Importing creates a new backup for the receiving player, who redeploys it with the in-game base backup tool. The original backup is not changed.",
+    "An outdated or invalid client package is polling",
     "Analyze Source Server",
     "Announcements",
     "Anonymous Count:",
@@ -306,6 +318,8 @@
     "Apply Automatically Each Cycle",
     "Apply Changes",
     "Apply Console Update",
+    "Apply GM command",
+    "Apply GM command to everyone",
     "Apply Game Update",
     "Apply Landsraad Milestones",
     "Apply Layout",
@@ -313,9 +327,11 @@
     "Apply Restore",
     "Apply Swap Settings",
     "Apply To Term",
+    "Apply a command to a player or everyone",
     "Apply the latest console update now?",
     "Apply to Row",
     "Apply to Selected",
+    "Apply to all",
     "Apply update when found",
     "Apply {count0} Augment(s)",
     "Applying Changes",
@@ -355,6 +371,9 @@
     "Authenticate and keep the terminal open",
     "Author",
     "Authorization Failed",
+    "Authorized players",
+    "Authorized players (FLS allow-list)",
+    "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
     "Auto Grant",
     "Auto Grant Rule Already Exists.",
     "Auto Grant Save Failed.",
@@ -529,6 +548,8 @@
     "Browse public designs from DuneDocker Base Builder and install one directly for",
     "Brutalist industrial: cold blues and purples on near-black.",
     "Buggy",
+    "Build",
+    "Build & AI",
     "Build Cache Cleaned",
     "Build Cache Cleanup Failed",
     "Build Details",
@@ -540,6 +561,7 @@
     "Building Sets",
     "Building Unlock Repaired",
     "Building Web Console",
+    "Building flags, blueprint spawner, structure moderation and AI / actor spawning.",
     "Building unlock",
     "Building, Bases & Taxes",
     "Buildings",
@@ -660,6 +682,7 @@
     "Chat storage needs attention. Existing data has been preserved.",
     "Cheaper Than Patterns",
     "Cheat Flags",
+    "Check",
     "Check Director logs if readiness is unhealthy.",
     "Check Every (Min)",
     "Check Every (s)",
@@ -683,6 +706,7 @@
     "Checking the database connection...",
     "Checking the database listener...",
     "Checking...",
+    "Checking…",
     "Checks this host and walks you through every value.",
     "Chinese (Simplified)",
     "Chinese (Traditional)",
@@ -735,7 +759,9 @@
     "Clearing…",
     "Click a dotted cell to add it. New cells must remain connected edge-to-edge.",
     "Client \"",
+    "Client download & setup",
     "Client requirement",
+    "Client setup instructions (English)",
     "Close",
     "Close JSON editor",
     "Close Preview",
@@ -790,7 +816,9 @@
     "Combat, PvP & Encounters",
     "Combined RAM and swap usage",
     "Command History",
+    "Command categories",
     "Command history will appear here after an admin action runs.",
+    "Commands",
     "Commodity Stack Quantities",
     "Community",
     "Community Addons",
@@ -1014,6 +1042,8 @@
     "Death Recorded",
     "Deathstill Conversion Time Override",
     "Deathstill.ConversionTimeOverride",
+    "Debug & Tools",
+    "Debug flags and utility tools (water, generators, patrol ship detection) plus the classic admin panel fallback.",
     "Decrees To Nominate",
     "Deep Desert",
     "Deep Desert (Default, 0 Online)",
@@ -1082,6 +1112,7 @@
     "Demo addon showing a ranked player overview.....",
     "Demote",
     "Demote to Member",
+    "Denied",
     "Depends On",
     "Deploy Server",
     "Deploy a new server",
@@ -1184,6 +1215,7 @@
     "Download Base Backup",
     "Download Blueprint",
     "Download CSV",
+    "Download Client Files",
     "Download archive and metadata (.tar)",
     "Download backup",
     "Download blueprint",
@@ -1221,6 +1253,7 @@
     "Dune Docker is a free, open-source community project led by RedBlink and built together with contributors from the community. It is unofficial and not affiliated with, endorsed by, or supported by Funcom.",
     "Dune Ops Observability",
     "Dune Postgres",
+    "Dune Pulse on GitHub",
     "Dune Server Control",
     "Dune accepted the delivery request, but persistent ownership cannot be verified. The player may need to relog.",
     "Dune removes cosmetic tokens after processing them. Token delivery does not grant or verify DLC and other account entitlements, so the Console cannot confirm persistent cosmetic ownership. Available means no matching token is currently pending.",
@@ -1231,6 +1264,7 @@
     "Dune.GiveDoubleDifficultyLoot",
     "Dune.GlobalMiningOutputMultiplier",
     "Dune.GlobalVehicleMiningOutputMultiplier",
+    "Dune: Awakening server. When enabled, an authorized player opens an in-game overlay (the",
     "Dungeon",
     "Dungeon Runs",
     "Dungeon Runs View",
@@ -1251,6 +1285,7 @@
     "ENABLE MEMORY SWAP",
     "Each active map or Sietch runs in its own game-server container. This is the maximum emergency swap each one may use; it is not a limit for the whole physical server.",
     "Each one is written when its map next restarts.",
+    "Each package is made for one player on the allow-list below and only works for that player. Do not pass it on.",
     "Each player installs the gme-voice-shim client file in their game folder. It replaces gmesdk.dll, and the server can't send it to them.",
     "Each running Polar Sink world will restart in order. The next world waits until the previous one is ready.",
     "Earthy charcoal with saffron and olive silver.",
@@ -1314,6 +1349,7 @@
     "Engine.ini",
     "English",
     "English Phrase",
+    "Enlarged GM Interface panel",
     "Enter a UDP port from 1024 to 65535.",
     "Enter a plain-text translation of up to 1800 characters.",
     "Enter a port number between 1 and 65535.",
@@ -1357,6 +1393,7 @@
     "Every setting is at its default value.",
     "Every value must be a number.",
     "Everyone on the Internet",
+    "Everyone on the allow-list",
     "Everything Is Ready",
     "Exactly one Owner. Promoting a player demotes the current Owner to Co-Owner. Changes apply to the running map immediately. Transferring to the system custodian parks ownership on a reserved identity and keeps the roster intact.",
     "Exchange",
@@ -1365,6 +1402,7 @@
     "Exchange ID",
     "Exchange unknown",
     "Exchanges with access points appear first because players can reach them in game. Saving a schedule binds it to the exchange selected here.",
+    "Executed",
     "Existing",
     "Existing Host Swap",
     "Existing Swap",
@@ -1398,6 +1436,7 @@
     "Expected the .tar downloaded from the old server's System Backups, or its .tar.gz.enc archive.",
     "Experimental",
     "Experimental Features",
+    "Experimental feature sections",
     "Experimental: Permissioned",
     "Expired",
     "Expires",
@@ -1557,6 +1596,11 @@
     "GB RAM.",
     "GB of its",
     "GB)",
+    "GM Console",
+    "GM Console sections",
+    "GM Ingame Console",
+    "GM Interface",
+    "GM System Status",
     "Gadgets",
     "Game Death Events",
     "Game File Install Failed",
@@ -1682,6 +1726,7 @@
     "Hourly Solari Credit wallet snapshots cover seven days. A change measures the net difference between samples.",
     "Hours",
     "House Credit",
+    "How access is gated",
     "How it works",
     "How long",
     "How long the banner stays on screen — applies to both message types.",
@@ -1746,6 +1791,7 @@
     "In-Game Notice (Min)",
     "In-Game Notice Before (Min)",
     "In-game notice must be between 0 and 60 minutes.",
+    "In-game panels",
     "Inactive",
     "Include Diagnostic Logs",
     "Include Items",
@@ -1768,6 +1814,7 @@
     "Install or remove this trade post's terminal in one partition",
     "Installed",
     "Installed Phrase Catalog",
+    "Installed but not active on the running server",
     "Installing Console Release",
     "Installing Game Files",
     "Installing Server Files",
@@ -1776,6 +1823,7 @@
     "Installs the game files this host is missing, checks the passphrase, then replaces this host's configuration, credentials and database with the archive's.",
     "Instances",
     "Instructions for Your Setup",
+    "Integrated and active",
     "Intel — replaces the current values)",
     "Interactive Modifiers",
     "Interactive modifier editor",
@@ -1811,6 +1859,7 @@
     "Item to fill",
     "Item to give",
     "Items",
+    "Items & Sets",
     "Items Copied",
     "Items Retained",
     "Items from a game update that the bot leaves out of reseeds and buyback until you include them. Your per-item Bot Items settings are kept either way. Excluding a pack does not remove its existing listings; they go on the next reseed or when NPC listings are removed.",
@@ -1933,6 +1982,7 @@
     "Live from the Dune Docker Community",
     "Live memory could not be read:",
     "Live settings are not confirmed. Save to apply the saved settings again.",
+    "Live state unknown",
     "Live teleport is not supported by this database.",
     "Live world markers, player teleport, partition filtering, zoom, pan, and coordinate selection.",
     "Loading",
@@ -1952,6 +2002,7 @@
     "Loading Database",
     "Loading Deleted Characters",
     "Loading Encrypted API Access...",
+    "Loading Experimental Features",
     "Loading Guilds",
     "Loading Items...",
     "Loading Landsraad",
@@ -2276,6 +2327,7 @@
     "No additional detail was recorded.",
     "No admin actions have been recorded in this layout yet.",
     "No arguments",
+    "No authorized players yet",
     "No banned players were found.",
     "No base backups found. A base appears here after a player picks it up with the in-game base backup tool.",
     "No base matches the filter.",
@@ -2287,12 +2339,15 @@
     "No buyback sweep attempts logged yet.",
     "No card matches the filter.",
     "No character actions have been recorded in this layout yet.",
+    "No character with this FLS ID has joined this server. You can still add it with “Add”.",
     "No characters are online right now.",
     "No cheat flags match these filters.",
     "No codex entries match this filter.",
     "No codex entries were found.",
     "No columns found.",
     "No combat events have been recorded yet.",
+    "No command matches “",
+    "No commands sent yet.",
     "No community addons are listed yet.",
     "No components fitted.",
     "No console-managed terminals were installed at this trade post.",
@@ -2350,6 +2405,7 @@
     "No player matches the search.",
     "No player messages yet.",
     "No player sell listings on this exchange.",
+    "No players are authorized yet.",
     "No players are currently online.",
     "No players are online",
     "No players have been found yet.",
@@ -2358,9 +2414,11 @@
     "No preview errors reported.",
     "No progress samples for this character yet.",
     "No public Blueprints match these filters.",
+    "No public release yet.",
     "No reason given",
     "No recorded transactions match these filters.",
     "No recoverable deleted character was detected.",
+    "No relay client from this player right now. Start the game with the latest client package (download above) and join the server; it checks in every two seconds.",
     "No research cards found.",
     "No research entries found for this filter.",
     "No results found.",
@@ -2410,6 +2468,8 @@
     "Not entered in this session",
     "Not every database is available. See the status of both databases below.",
     "Not in the game data yet",
+    "Not integrated on this server",
+    "Not loaded in live server",
     "Not purchased",
     "Not reachable.",
     "Not running. Start Dune Docker under Server Control: the import writes into this database.",
@@ -2460,6 +2520,7 @@
     "Online on source",
     "Online, player and region numbers cover the first",
     "Only My Network",
+    "Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them.",
     "Only automatic archives count. Manual and imported archives are never removed by this setting. Saving deletes nothing now; the next scheduled run prunes.",
     "Only failed restarts",
     "Only if there are several",
@@ -2488,8 +2549,10 @@
     "Open your router's admin page, find port forwarding, and add one rule per line above that points at this Docker host's local IP address.",
     "Opening the finish step.",
     "Opening the full console in",
+    "Opens first: one-click presets from the game's own admin panel - quick gameplay setups, gear sets, healkits and ammo, unlocks, location and Landsraad setups.",
     "Operation Log",
     "Ops Read",
+    "Opt-in, community-contributed features for self-hosted servers. These are not part of the core console and can be turned on or off independently.",
     "Optional Content",
     "Optional Datacenter ID for server-browser ping. Use a hostname pointing to your public IP, without https:// or a port, or keep your existing ID. Falls back to SERVER_PROVIDER when unset. Saving the hostname alone does not restart services; apply it at your next Battlegroup restart. Funcom controls whether ping appears.",
     "Optional Direct Listing Ping",
@@ -2629,6 +2692,7 @@
     "Player Contribution",
     "Player Controller",
     "Player Died",
+    "Player FLS ID",
     "Player Listings",
     "Player Listings Checked",
     "Player Must Be Offline",
@@ -2645,6 +2709,7 @@
     "Player must be offline to apply augments",
     "Player must be offline to unlock recipes.",
     "Player must be offline to unlock research.",
+    "Player setup",
     "Player vehicle totals",
     "Player, owner, base, vehicle...",
     "Players",
@@ -2683,6 +2748,7 @@
     "Power",
     "Pre-update Backup",
     "Prefix",
+    "Preload configured",
     "Preparing Console Backup",
     "Preparing Console Update",
     "Preparing Dune database and world data.",
@@ -2695,6 +2761,7 @@
     "Preparing the game update.",
     "Preparing the new game files and verifying the Tank patch before shutdown.",
     "Preparing the server workspace.",
+    "Preparing…",
     "Presence",
     "Prevents automatic Always-On map startup from consuming the physical RAM reserved for the host. Dynamic maps requested by player travel are not subject to this check.",
     "Preview",
@@ -2764,6 +2831,7 @@
     "Queued base writes are applied while this is down",
     "Queued for this map's next restart",
     "Queued in the player's inventory. Dune will process it on the next login.",
+    "Quick Cheats",
     "Quiet brown-black with sand gold and clear sky blue.",
     "RAM usage",
     "RabbitMQ",
@@ -2806,10 +2874,12 @@
     "Reason Unrecorded",
     "Rebuild Agent",
     "Rebuilding and restarting the web console container.",
+    "Received by client",
     "Recent Kills",
     "Recent Kills Rows",
     "Recent Runs",
     "Recent Sessions",
+    "Recent commands",
     "Recipe",
     "Recipe ID",
     "Recipe Repaired",
@@ -2900,6 +2970,7 @@
     "Reinstall the latest public Console release? The Console will briefly restart. Your server configuration and data will be preserved.",
     "Relay Identity",
     "Relay Log",
+    "Relay connected — the player’s client checked in",
     "Relay identity copied",
     "Relinking restored characters to current Docker player identities.",
     "Reload",
@@ -2918,6 +2989,7 @@
     "Remove Terminals",
     "Remove Test Builds",
     "Remove Voice Block",
+    "Remove from allow-list",
     "Remove from guild",
     "Remove signing secret",
     "Removes unused Docker images and build cache across this host every seven days while the Console is running.",
@@ -2925,6 +2997,7 @@
     "Removing Passphrase",
     "Removing Shutdown Protection",
     "Removing obsolete project-owned images while protecting current and in-use images.",
+    "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.",
     "Removing unused Docker build cache.",
     "Removing...",
     "Removing…",
@@ -2961,6 +3034,7 @@
     "Requests per Minute",
     "Required",
     "Required World Service",
+    "Requirements for the target: on the allow-list above, online, and running the client package (with the relay). The game only applies these commands to the player who issues them, so players without the client package cannot receive them. World commands (time, storms, …) run through the chosen player and affect the whole server; commands marked ⚠ ask for confirmation.",
     "Requires",
     "Research",
     "Research Cards Detected",
@@ -3090,6 +3164,7 @@
     "Retry Status Check",
     "Retrying automatically.",
     "Returns",
+    "Reversible",
     "Revert",
     "Review",
     "Review And Activate",
@@ -3117,6 +3192,7 @@
     "Row Saved Successfully",
     "Rows",
     "Rule",
+    "Run",
     "Run Automatically",
     "Run Buyback Sweep",
     "Run Buyback on a Schedule",
@@ -3183,6 +3259,7 @@
     "Sandworm Enabled",
     "Sandworm Invulnerability on Exit",
     "Sandworm Invulnerability on Restart",
+    "Sandworm behaviour controls, spice fields, spice addiction and spice vision.",
     "Sandworm.SandwormDangerZonesEnabled",
     "Sandworms",
     "Save",
@@ -3299,6 +3376,7 @@
     "Search Tables and Columns",
     "Search Transactions",
     "Search a player to add",
+    "Search all commands…",
     "Search all modifiers",
     "Search base or owner",
     "Search base, owner or map",
@@ -3308,6 +3386,7 @@
     "Search character name",
     "Search chat",
     "Search columns, or column='value' and/or ...",
+    "Search commands",
     "Search for a character to add.",
     "Search for the new owner",
     "Search for the receiving player",
@@ -3406,6 +3485,7 @@
     "Serbian",
     "Server",
     "Server & Game Mode",
+    "Server & Log",
     "Server Activity",
     "Server Broadcast",
     "Server Browser Preview",
@@ -3436,6 +3516,7 @@
     "Server Transfer System",
     "Server Transfer System — Guide",
     "Server details are still loading.",
+    "Server gate installed",
     "Server listing issue:",
     "Server restart",
     "Server restarts",
@@ -3584,6 +3665,8 @@
     "Spawn",
     "Spawn Vehicle",
     "Spawn Your Tank",
+    "Spawn and manage vehicles, refill their water, and use the interactive map for teleport and travel.",
+    "Spawn gear sets and search the full live item catalog by tier, category, quantity and quality.",
     "Special Character",
     "Specialization",
     "Specialization Tracks",
@@ -3721,6 +3804,7 @@
     "Task Reveal Spacing",
     "Task failed.",
     "Technical details",
+    "Telemetry cards, an optional floating HUD, overlay opacity and a live command log.",
     "Teleport",
     "Teleport Failed",
     "Teleport Not Available",
@@ -3764,6 +3848,7 @@
     "The Director restart failed. Check it in Server Control, then try again.",
     "The Emperor's elite: imperial purple and gold on command black.",
     "The Funcom token was changed successfully and the server is up and running.",
+    "The GM Ingame Console is an optional, experimental game-master toolkit for a",
     "The Market Board is unsupported by the detected database schema.",
     "The Market Bot is unsupported by the detected database schema.",
     "The SSH connection to the AMP server failed.",
@@ -3782,6 +3867,8 @@
     "The bundled market seed plan is missing. Repair or reinstall the console release.",
     "The character's library holds 1 unlocked customization id.",
     "The client file remembers this the first time it connects. Players can also set relay_pin to this value in gmeshim.ini to lock their client to this relay.",
+    "The client payload is not staged on this server yet (see the operator README).",
+    "The console acts as the game master: pick an authorized player, choose a category and run any command of the in-game GM interface. The command is picked up by that player’s client within a few seconds and runs exactly like the matching button in the GM menu.",
     "The console cannot unlock the pieces left",
     "The console found invalid saved data for this page. Refresh the page and try again.",
     "The console is using a non-loopback database connection, so tunnel instructions are unavailable. No public binding will be created automatically.",
@@ -3831,6 +3918,7 @@
     "The maximum request rate for this key.",
     "The metadata file must end with .yaml or .yml.",
     "The newest page refreshes every five seconds. Whispers are never collected. Faction and party are not supported yet.",
+    "The nine GM Interface panels",
     "The owner is not on this server. Create the owner's character too, or import the base without an owner.",
     "The owner is not on this server: select the owner's character too, or choose no owner.",
     "The passphrase must be at least 12 characters.",
@@ -3856,6 +3944,9 @@
     "The saved UserGame combat selection could not be determined.",
     "The saved position could not be loaded.",
     "The selected players and bases are written into this server's game database. A database safety backup is created first.",
+    "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.",
+    "The server gate is not active right now, so commands will be denied until it is.",
+    "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.",
     "The server was installed successfully. The full console is ready to open.",
     "The servers run different game database patch levels (source",
     "The slider covers common values. You can type a value beyond it.",
@@ -3877,6 +3968,7 @@
     "The whole base, including everything stored in it. Import it in Base Backups for any player, who redeploys it with the in-game base backup tool.",
     "There is not enough free disk space for a safe Dune server deployment. Free up disk space or move Docker's data-root to a larger disk, then retry.",
     "There is nothing to unlock for this entry here",
+    "These are the panels a whitelisted player sees in-game once the feature is active.",
     "These settings apply to whichever Target is selected in the UserGame or Custom Settings tab -- server-wide (Global) when nothing is selected, or scoped to that specific map/partition once one is. Patch 1.5 removed the old per-map and per-size active-field caps and spawn weights; these are the supported controls that remain.",
     "They launch the game with BattlEye off, using the -nobattleye launch option. BattlEye blocks the file, and it must never be used on official servers.",
     "Third Deep Desert role",
@@ -3902,6 +3994,7 @@
     "This character has no customization library on record, so no cosmetic can be shown as Unlocked here.",
     "This claim already exceeds a limit for this map.",
     "This claim contains",
+    "This console is open over plain HTTP, so the package will talk to it unencrypted: anyone on the network path could read the player's relay token or alter commands. Open the console through HTTPS before downloading.",
     "This container does not accept these items, so they were skipped:",
     "This container does not accept this item, so it was skipped:",
     "This count is from the last load; use Reload to refresh it.",
@@ -3912,6 +4005,7 @@
     "This game database cannot report building-set ownership. Grants are disabled to prevent duplicate or misleading entries.",
     "This game database does not provide the base backup tables and functions needed for export and import.",
     "This game database has no cheat log.",
+    "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.",
     "This guild has no members.",
     "This host is limited to",
     "This installation does not include the encrypted API access. Update Dune Docker to get it.",
@@ -3957,6 +4051,7 @@
     "Title",
     "Title is required.",
     "Title shown in-game",
+    "Toggle",
     "Toggle Dune-Docker Peer Language Pack Sync",
     "Toggles sandstorm spawning. 1 = ON (default), 0 = OFF.",
     "Toggles sandstorm treasure spawning. 1 = ON (default), 0 = OFF.",
@@ -4065,7 +4160,9 @@
     "Unlocking...",
     "Unlocks",
     "Unlocks every piece of this entry that is not purchased yet",
+    "Unnamed",
     "Unnamed Server",
+    "Unnamed character",
     "Unofficial, build-specific patch. Disable before updating the game server. Disabling restores the original image. All Tanks in Hagga Basin will be deleted.",
     "Unowned",
     "Unplaced",
@@ -4163,6 +4260,7 @@
     "Vehicle.SandwormInvulnerabilitySecondsOnExit",
     "Vehicle.SandwormInvulnerabilitySecondsOnServerRestart",
     "Vehicles",
+    "Vehicles & Map",
     "Vehicles & Travel",
     "Vehicles are unsupported by the detected database schema.",
     "Vehicles shown",
@@ -4190,6 +4288,7 @@
     "View Transactions",
     "Visible",
     "Vitals",
+    "Vitals, movement and the player cheat flags (god, fly, invisible, infinite ammo/durability and more) with stat sliders.",
     "Voice Blocked",
     "Voice Blocks",
     "Voice Range",
@@ -4253,7 +4352,9 @@
     "Welcome",
     "Welcome to Dune Docker Console",
     "What Enabling and Disabling Does",
+    "What it needs",
     "What should this host do?",
+    "What this feature unlocks",
     "What went wrong",
     "When Regis Tanks are enabled, compatible updates keep them enabled. Other updates pause before the Battlegroup stops.",
     "When enabled and players are online, restart requests hold in a countdown queue with in-game warnings before the server cycles. Restarts requested while no players are online run immediately.",
@@ -4265,6 +4366,7 @@
     "Whispers a player that the server sees them on the relay.",
     "Whispers players who aren't on the relay, 90 seconds after they log in. It tells them to install a modified game file, so check the text first.",
     "Who Should Be Able to Join?",
+    "Who can use it",
     "Why Listings Were Not Bought",
     "Will be created",
     "WilliamDG",
@@ -4279,8 +4381,11 @@
     "Working...",
     "World",
     "World & Players",
+    "World & Weather",
     "World North, fixed at the top",
+    "World flags, time-of-day presets, biome controls and sandstorm / Coriolis tools.",
     "World-oriented view: North stays at the top. The claim grid is rotated using the Sub-Fief's original yaw, while saved coordinates remain unchanged.",
+    "Worm & Spice",
     "Write a private message",
     "Write sweeps record purchases and eligible leftovers. Dry-run refreshes classify listings without buying anything or taking a backup. Results are capped at 1,000 rows, with up to 20 batches retained for five days. Codes: 0x0 bought or eligible; 0x1 price too high; 0x2 no reference price; 0x3 invalid price; 0x4 invalid stack; 0x5 sweep limit; 0x6 listing was locked by another sweep.",
     "XP",
@@ -4309,6 +4414,7 @@
     "across all maps",
     "actions selected",
     "after saving to load the changes.",
+    "all authorized players",
     "all customization sets",
     "allowed augment(s).",
     "already up to date, nothing was copied",
@@ -4344,6 +4450,7 @@
     "dw.LandsraadMissionRewardMultiplierHouseCredit",
     "dw.LandsraadMissionRewardMultiplierSpecializationXP",
     "dw.VehicleDurabilityDamageMultiplier",
+    "e.g. A1B2C3D4E5F60718",
     "e.g. Map Viewer",
     "event",
     "events",
@@ -4351,6 +4458,7 @@
     "extract an AMP backup archive, start the folder",
     "fail",
     "failed to connect to the docker API at unix:///Users/stefanschaefer/.docker/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /Users/stefanschaefer/.docker/run/docker.sock: connect: no such file or directory",
+    "files ·",
     "first.",
     "for",
     "for Dune game server traffic.",
@@ -4417,6 +4525,8 @@
     "refills that did not raise this base's fuel or filters. Refill manually to check why, or turn auto-refill off and on to resume.",
     "replaces this server's",
     "rows.",
+    "s ago",
+    "s ago.",
     "s have",
     "sandworm.dune.Enabled",
     "saved — apply at the next battlegroup restart.",
@@ -4452,6 +4562,7 @@
     "tracks,",
     "transfer",
     "unchanged.",
+    "unknown on this server",
     "unless another application on your computer already uses it. This does not change the server’s database port.",
     "use a VPN address or an SSH-reachable public hostname. Never forward or expose PostgreSQL port",
     "v1.4.53",
@@ -4501,6 +4612,8 @@
     "· Ready",
     "· Total Building Pieces:",
     "· Total Placeables:",
+    "· already on the allow-list",
+    "· relay connected",
     "· transferred before on",
     "× Uptime Event",
     "— restore it afterwards, with its passphrase.",
@@ -4992,7 +5105,7 @@
     ", then paste it below.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 302,
+        "line": 304,
         "nearby": [
           "[Your Server Page]",
           "Generated Claim Code",
@@ -5081,6 +5194,18 @@
         ]
       }
     ],
+    ". Download a new package for this player above.": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 200,
+        "nearby": [
+          "No relay client from this player right now. Start the game with the latest client package (download above) and join the server; it checks in every two seconds.",
+          "An outdated or invalid client package is polling",
+          "Command categories",
+          "Search all commands…"
+        ]
+      }
+    ],
     ". Dune Docker keeps": [
       {
         "file": "console/web/src/features/maps/MapsPanel.tsx",
@@ -5132,7 +5257,7 @@
     ". Open the new address shown in the result message.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 365,
+        "line": 367,
         "nearby": [
           "Change the browser port used by this web console.",
           "After saving, this page will stop responding on port",
@@ -5228,7 +5353,7 @@
     ". Update the environment value to change it.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 384,
+        "line": 386,
         "nearby": [
           "Change the password used to sign in to this web console.",
           "The login password is managed by",
@@ -5258,6 +5383,18 @@
           "the entire database",
           "first.",
           "Nothing changes until you apply."
+        ]
+      }
+    ],
+    "· already on the allow-list": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 248,
+        "nearby": [
+          "Add",
+          "Unnamed character",
+          "No character with this FLS ID has joined this server. You can still add it with “Add”.",
+          "Authorized players"
         ]
       }
     ],
@@ -5318,6 +5455,18 @@
           "· Current",
           "· Offline",
           "Teleport X coordinate"
+        ]
+      }
+    ],
+    "· relay connected": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 192,
+        "nearby": [
+          "(online)",
+          "(offline)",
+          "Everyone on the allow-list",
+          "Relay connected — the player’s client checked in"
         ]
       }
     ],
@@ -5393,6 +5542,18 @@
         ]
       }
     ],
+    "(offline)": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 192,
+        "nearby": [
+          "No authorized players yet",
+          "(online)",
+          "· relay connected",
+          "Everyone on the allow-list"
+        ]
+      }
+    ],
     "(online — must log out before the import)": [
       {
         "file": "console/web/src/features/backups/ServerTransferImport.tsx",
@@ -5424,6 +5585,16 @@
           "Importing to",
           "Change",
           "Search for the receiving player"
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 192,
+        "nearby": [
+          "Target",
+          "No authorized players yet",
+          "(offline)",
+          "· relay connected"
         ]
       }
     ],
@@ -5475,6 +5646,18 @@
         ]
       }
     ],
+    ") that mirrors the nine panels under In-game panels — letting them manage players, items, vehicles, the world, building, sandworms, spice and debug tools live, without leaving the game.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 131,
+        "nearby": [
+          "Dune: Awakening server. When enabled, an authorized player opens an in-game overlay (the",
+          "GM Interface",
+          "Who can use it",
+          "Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them."
+        ]
+      }
+    ],
     "). It will retry automatically.": [
       {
         "file": "console/web/src/features/adminTools/AdminToolsPanel.tsx",
@@ -5514,7 +5697,7 @@
     "[Your Server Page]": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 302,
+        "line": 304,
         "nearby": [
           "Public Listing Profile",
           "Public descriptions, community links, recruitment details, and Player Portal settings are managed on DuneDocker.app. Generate a claim code from",
@@ -5523,7 +5706,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 301,
+        "line": 303,
         "nearby": [
           "Public descriptions, community links, recruitment details, and Player Portal settings are managed on DuneDocker.app. Generate a claim code from",
           ", then paste it below.",
@@ -6522,7 +6705,7 @@
     "ABCD-EF12-3456": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 309,
+        "line": 311,
         "nearby": [
           ", then paste it below.",
           "Generated Claim Code",
@@ -6558,7 +6741,7 @@
     "About Anonymous Count": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 263,
+        "line": 265,
         "nearby": [
           "Listing Claim Failed",
           "Settings",
@@ -7242,6 +7425,18 @@
         ]
       }
     ],
+    "Active in live server": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 112,
+        "nearby": [
+          "Preload configured",
+          "Live state unknown",
+          "Not loaded in live server",
+          "Build"
+        ]
+      }
+    ],
     "Active Players": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
@@ -7358,6 +7553,16 @@
         ]
       },
       {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 243,
+        "nearby": [
+          "e.g. A1B2C3D4E5F60718",
+          "Check",
+          "Unnamed character",
+          "· already on the allow-list"
+        ]
+      },
+      {
         "file": "console/web/src/features/exchange/BotItemsTab.tsx",
         "line": 102,
         "nearby": [
@@ -7414,6 +7619,18 @@
           "Fill to Capacity",
           "Adding items is unavailable for this container.",
           "Add Item"
+        ]
+      }
+    ],
+    "Add anyway": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 207,
+        "nearby": [
+          "No public release yet.",
+          "Add unknown FLS ID",
+          "Remove from allow-list",
+          "Remove"
         ]
       }
     ],
@@ -7593,6 +7810,18 @@
         ]
       }
     ],
+    "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 232,
+        "nearby": [
+          "Remove",
+          "Authorized players (FLS allow-list)",
+          "Player FLS ID",
+          "e.g. A1B2C3D4E5F60718"
+        ]
+      }
+    ],
     "Add Schedule": [
       {
         "file": "console/web/src/features/adminTools/ScheduledMapMessages.tsx",
@@ -7636,6 +7865,18 @@
         "nearby": [
           "Cancel",
           "Adding..."
+        ]
+      }
+    ],
+    "Add unknown FLS ID": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 207,
+        "nearby": [
+          "Dune Pulse on GitHub",
+          "No public release yet.",
+          "Add anyway",
+          "Remove from allow-list"
         ]
       }
     ],
@@ -7944,7 +8185,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 460,
+        "line": 461,
         "nearby": [
           "Chat",
           "Settings"
@@ -8102,7 +8343,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 438,
+        "line": 439,
         "nearby": [
           "Landsraad",
           "Exchange",
@@ -8241,6 +8482,18 @@
         ]
       }
     ],
+    "Affects the world or other players": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 85,
+        "nearby": [
+          "all authorized players",
+          "Item",
+          "On",
+          "Off"
+        ]
+      }
+    ],
     "After": [
       {
         "file": "console/web/src/features/backups/BackupsPanel.tsx",
@@ -8289,7 +8542,7 @@
     "After saving, this page will stop responding on port": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 365,
+        "line": 367,
         "nearby": [
           "Web Console Port",
           "Change the browser port used by this web console.",
@@ -8413,6 +8666,18 @@
           "Recent Kills Rows",
           "killed",
           "Unknown Map"
+        ]
+      }
+    ],
+    "all authorized players": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 20,
+        "nearby": [
+          "Denied",
+          "Failed",
+          "Item",
+          "Affects the world or other players"
         ]
       }
     ],
@@ -9175,6 +9440,18 @@
         ]
       }
     ],
+    "An outdated or invalid client package is polling": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 200,
+        "nearby": [
+          "s ago.",
+          "No relay client from this player right now. Start the game with the latest client package (download above) and join the server; it checks in every two seconds.",
+          ". Download a new package for this player above.",
+          "Command categories"
+        ]
+      }
+    ],
     "Analyze Source Server": [
       {
         "file": "console/web/src/features/backups/ServerTransferImport.tsx",
@@ -9330,7 +9607,7 @@
     "Anonymous Count:": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 271,
+        "line": 273,
         "nearby": [
           "About Anonymous Count",
           "Helps us understand how many Dune Docker servers are in use, including local and unlisted installations. Only anonymous server presence is reported—never your server name, IP address, players, or configuration. These statistics help demonstrate project usage and guide future development.",
@@ -9366,7 +9643,7 @@
     "API & Integrations": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 21,
+        "line": 22,
         "nearby": [
           "General",
           "Security",
@@ -9378,7 +9655,7 @@
     "API Keys": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 426,
+        "line": 428,
         "nearby": [
           "Collapse API Keys",
           "Expand API Keys",
@@ -9490,6 +9767,16 @@
         ]
       },
       {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 158,
+        "nearby": [
+          "Apply GM command",
+          "Apply to all",
+          "Apply a command to a player or everyone",
+          "The console acts as the game master: pick an authorized player, choose a category and run any command of the in-game GM interface. The command is picked up by that player’s client within a few seconds and runs exactly like the matching button in the GM menu."
+        ]
+      },
+      {
         "file": "console/web/src/features/players/PlayerDetailTab.tsx",
         "line": 287,
         "nearby": [
@@ -9507,6 +9794,18 @@
           "allowed augment(s).",
           "Applying...",
           "Cancel"
+        ]
+      }
+    ],
+    "Apply a command to a player or everyone": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 178,
+        "nearby": [
+          "Apply to all",
+          "Apply",
+          "The console acts as the game master: pick an authorized player, choose a category and run any command of the in-game GM interface. The command is picked up by that player’s client within a few seconds and runs exactly like the matching button in the GM menu.",
+          "Requirements for the target: on the allow-list above, online, and running the client package (with the relay). The game only applies these commands to the player who issues them, so players without the client package cannot receive them. World commands (time, storms, …) run through the chosen player and affect the whole server; commands marked ⚠ ask for confirmation."
         ]
       }
     ],
@@ -9607,6 +9906,30 @@
         ]
       }
     ],
+    "Apply GM command": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 158,
+        "nearby": [
+          "Run",
+          "Apply GM command to everyone",
+          "Apply to all",
+          "Apply"
+        ]
+      }
+    ],
+    "Apply GM command to everyone": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 158,
+        "nearby": [
+          "Toggle",
+          "Run",
+          "Apply GM command",
+          "Apply to all"
+        ]
+      }
+    ],
     "Apply Landsraad Milestones": [
       {
         "file": "console/web/src/features/landsraad/LandsraadPanel.tsx",
@@ -9686,6 +10009,18 @@
           "Reinstall the latest public Console release? The Console will briefly restart. Your server configuration and data will be preserved.",
           "Public Release",
           "Auto Updates Save Failed"
+        ]
+      }
+    ],
+    "Apply to all": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 158,
+        "nearby": [
+          "Apply GM command to everyone",
+          "Apply GM command",
+          "Apply",
+          "Apply a command to a player or everyone"
         ]
       }
     ],
@@ -10002,7 +10337,7 @@
     "At Least 13 Characters": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 387,
+        "line": 389,
         "nearby": [
           "Current password",
           "New Password",
@@ -10012,7 +10347,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 452,
+        "line": 457,
         "nearby": [
           "Expand API Keys",
           "API Keys",
@@ -10362,6 +10697,62 @@
         "nearby": [
           "Please make sure the Funcom token belongs to the current Battlegroup ID, then save it again.",
           "Unset"
+        ]
+      }
+    ],
+    "Authorized players": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 15,
+        "nearby": [
+          "In-game panels",
+          "Player setup",
+          "Commands",
+          "Quick Cheats"
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 117,
+        "nearby": [
+          "Not loaded in live server",
+          "Build",
+          "What this feature unlocks",
+          "The GM Ingame Console is an optional, experimental game-master toolkit for a"
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 253,
+        "nearby": [
+          "· already on the allow-list",
+          "No character with this FLS ID has joined this server. You can still add it with “Add”.",
+          "FLS ID",
+          "Character"
+        ]
+      }
+    ],
+    "Authorized players (FLS allow-list)": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 231,
+        "nearby": [
+          "Remove from allow-list",
+          "Remove",
+          "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account.",
+          "Player FLS ID"
+        ]
+      }
+    ],
+    "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 175,
+        "nearby": [
+          "Enlarged GM Interface panel",
+          "Player setup",
+          "Dune Pulse on GitHub",
+          "No public release yet."
         ]
       }
     ],
@@ -10772,7 +11163,7 @@
     "Automatic Startup:": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 343,
+        "line": 345,
         "nearby": [
           "Start Battlegroup Automatically",
           "The Console always starts with Docker. When this is disabled, the Battlegroup remains stopped after the Linux host boots until you start it manually.",
@@ -11345,7 +11736,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 450,
+        "line": 451,
         "nearby": [
           "Logs",
           "Database",
@@ -11872,7 +12263,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 433,
+        "line": 434,
         "nearby": [
           "Maps",
           "Live Map",
@@ -12952,6 +13343,30 @@
         ]
       }
     ],
+    "Build": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 116,
+        "nearby": [
+          "Active in live server",
+          "Not loaded in live server",
+          "Authorized players",
+          "What this feature unlocks"
+        ]
+      }
+    ],
+    "Build & AI": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 30,
+        "nearby": [
+          "World & Weather",
+          "World flags, time-of-day presets, biome controls and sandstorm / Coriolis tools.",
+          "Building flags, blueprint spawner, structure moderation and AI / actor spawning.",
+          "Worm & Spice"
+        ]
+      }
+    ],
     "Build and Start": [
       {
         "file": "console/web/src/features/settings/RealtimeAgentNotice.tsx",
@@ -13005,6 +13420,18 @@
           "Unavailable in Preview",
           "SHA-256",
           "Previous Build"
+        ]
+      }
+    ],
+    "Building flags, blueprint spawner, structure moderation and AI / actor spawning.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 30,
+        "nearby": [
+          "World flags, time-of-day presets, biome controls and sandstorm / Coriolis tools.",
+          "Build & AI",
+          "Worm & Spice",
+          "Sandworm behaviour controls, spice fields, spice addiction and spice vision."
         ]
       }
     ],
@@ -13851,7 +14278,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 439,
+        "line": 440,
         "nearby": [
           "Exchange",
           "Admin Tools",
@@ -14231,7 +14658,7 @@
     "Change Password": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 397,
+        "line": 399,
         "nearby": [
           "Password requirements",
           "Saving...",
@@ -14263,7 +14690,7 @@
     "Change the browser port used by this web console.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 364,
+        "line": 366,
         "nearby": [
           "Expand Web Console Port",
           "Web Console Port",
@@ -14287,7 +14714,7 @@
     "Change the password used to sign in to this web console.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 383,
+        "line": 385,
         "nearby": [
           "Expand Login Password",
           "Login Password",
@@ -14359,7 +14786,7 @@
     "Changing Login Password...": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 144,
+        "line": 146,
         "nearby": [
           "Password Change Failed",
           "New password and confirmation do not match.",
@@ -14532,6 +14959,16 @@
           "Edit the position directly, or stand where the terminal should go facing the way it should face and capture it from a character.",
           "Select an online character",
           "Use Character Position"
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 254,
+        "nearby": [
+          "Authorized players",
+          "FLS ID",
+          "Status",
+          "No players are authorized yet."
         ]
       },
       {
@@ -14766,7 +15203,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 452,
+        "line": 453,
         "nearby": [
           "Backups",
           "Updates",
@@ -14875,6 +15312,18 @@
           "No cheat flags match these filters.",
           "Recorded",
           "Character"
+        ]
+      }
+    ],
+    "Check": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 242,
+        "nearby": [
+          "Player FLS ID",
+          "e.g. A1B2C3D4E5F60718",
+          "Add",
+          "Unnamed character"
         ]
       }
     ],
@@ -15258,6 +15707,18 @@
           "The game update check could not be completed. Try again in a few minutes. No game files were changed.",
           "Updating...",
           "Unknown"
+        ]
+      }
+    ],
+    "Checking…": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 99,
+        "nearby": [
+          "GM Console sections",
+          "GM System Status",
+          "Integrated and active",
+          "Installed but not active on the running server"
         ]
       }
     ],
@@ -16592,7 +17053,7 @@
     "Collapse API Keys": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 426,
+        "line": 428,
         "nearby": [
           "Expand Webhooks",
           "Webhooks",
@@ -16628,7 +17089,7 @@
     "Collapse Encrypted API Access": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 408,
+        "line": 410,
         "nearby": [
           "Saving...",
           "Change Password",
@@ -16652,7 +17113,7 @@
     "Collapse Login Password": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 381,
+        "line": 383,
         "nearby": [
           "Saving...",
           "Save And Restart Console",
@@ -16688,7 +17149,7 @@
     "Collapse Public Listing Profile": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 295,
+        "line": 297,
         "nearby": [
           "Server listing issue:",
           "Settings sections",
@@ -16722,7 +17183,7 @@
     "Collapse Server Startup": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 327,
+        "line": 329,
         "nearby": [
           "Verifying...",
           "Verify Generated Code",
@@ -16734,7 +17195,7 @@
     "Collapse Voice Relay": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 414,
+        "line": 416,
         "nearby": [
           "Expand Encrypted API Access",
           "Encrypted API Access",
@@ -16746,7 +17207,7 @@
     "Collapse Web Console Port": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 362,
+        "line": 364,
         "nearby": [
           "Enabled",
           "Disabled",
@@ -16758,7 +17219,7 @@
     "Collapse Webhooks": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 420,
+        "line": 422,
         "nearby": [
           "Expand Voice Relay",
           "Voice Relay",
@@ -17018,6 +17479,18 @@
         ]
       }
     ],
+    "Command categories": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 206,
+        "nearby": [
+          "An outdated or invalid client package is polling",
+          ". Download a new package for this player above.",
+          "Search all commands…",
+          "Search commands"
+        ]
+      }
+    ],
     "Command History": [
       {
         "file": "console/web/src/features/adminTools/AdminToolsPanel.tsx",
@@ -17039,6 +17512,18 @@
           "Clear",
           "Advanced history output",
           "Not Installed"
+        ]
+      }
+    ],
+    "Commands": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 16,
+        "nearby": [
+          "Player setup",
+          "Authorized players",
+          "Quick Cheats",
+          "Opens first: one-click presets from the game's own admin panel - quick gameplay setups, gear sets, healkits and ammo, unlocks, location and Landsraad setups."
         ]
       }
     ],
@@ -17409,7 +17894,7 @@
     "Confirm new password": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 388,
+        "line": 390,
         "nearby": [
           "Matches",
           "Passwords do not match",
@@ -17421,7 +17906,7 @@
     "Confirm New Password": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 388,
+        "line": 390,
         "nearby": [
           "New Password",
           "At Least 13 Characters",
@@ -17702,7 +18187,7 @@
     "Console Port": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 367,
+        "line": 369,
         "nearby": [
           "After saving, this page will stop responding on port",
           ". Open the new address shown in the result message.",
@@ -19216,7 +19701,7 @@
     "Current password": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 386,
+        "line": 388,
         "nearby": [
           ". Update the environment value to change it.",
           "Current Password",
@@ -19228,7 +19713,7 @@
     "Current Password": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 386,
+        "line": 388,
         "nearby": [
           "The login password is managed by",
           ". Update the environment value to change it.",
@@ -19710,7 +20195,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 449,
+        "line": 450,
         "nearby": [
           "Server Control",
           "Logs",
@@ -20083,6 +20568,30 @@
           "Matched Death Record",
           "Victim",
           "Map"
+        ]
+      }
+    ],
+    "Debug & Tools": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 32,
+        "nearby": [
+          "Worm & Spice",
+          "Sandworm behaviour controls, spice fields, spice addiction and spice vision.",
+          "Debug flags and utility tools (water, generators, patrol ship detection) plus the classic admin panel fallback.",
+          "Server & Log"
+        ]
+      }
+    ],
+    "Debug flags and utility tools (water, generators, patrol ship detection) plus the classic admin panel fallback.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 32,
+        "nearby": [
+          "Sandworm behaviour controls, spice fields, spice addiction and spice vision.",
+          "Debug & Tools",
+          "Server & Log",
+          "Telemetry cards, an optional floating HUD, overlay opacity and a live command log."
         ]
       }
     ],
@@ -21219,6 +21728,18 @@
           "Already the lowest rank",
           "Cannot demote the leader",
           "Promote another member before removing the leader"
+        ]
+      }
+    ],
+    "Denied": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 14,
+        "nearby": [
+          "Received by client",
+          "Executed",
+          "Failed",
+          "all authorized players"
         ]
       }
     ],
@@ -23204,6 +23725,30 @@
         ]
       }
     ],
+    "Dune Pulse on GitHub": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 177,
+        "nearby": [
+          "Player setup",
+          "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
+          "No public release yet.",
+          "Add unknown FLS ID"
+        ]
+      }
+    ],
+    "Dune: Awakening server. When enabled, an authorized player opens an in-game overlay (the": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 130,
+        "nearby": [
+          "What this feature unlocks",
+          "The GM Ingame Console is an optional, experimental game-master toolkit for a",
+          "GM Interface",
+          ") that mirrors the nine panels under In-game panels — letting them manage players, items, vehicles, the world, building, sandworms, spice and debug tools live, without leaving the game."
+        ]
+      }
+    ],
     "Dungeon": [
       {
         "file": "console/web/src/features/settings/WebhooksSection.tsx",
@@ -23461,6 +24006,18 @@
           "Physical RAM Reserve",
           "Startup Settings Saved",
           "Applies to Always-On map startup only. Dynamic maps remain available on demand."
+        ]
+      }
+    ],
+    "e.g. A1B2C3D4E5F60718": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 236,
+        "nearby": [
+          "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account.",
+          "Player FLS ID",
+          "Check",
+          "Add"
         ]
       }
     ],
@@ -24328,7 +24885,7 @@
     "Encrypted API Access": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 408,
+        "line": 410,
         "nearby": [
           "Collapse Encrypted API Access",
           "Expand Encrypted API Access",
@@ -24406,10 +24963,22 @@
         ]
       }
     ],
+    "Enlarged GM Interface panel": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 164,
+        "nearby": [
+          "The nine GM Interface panels",
+          "These are the panels a whitelisted player sees in-game once the feature is active.",
+          "Player setup",
+          "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off."
+        ]
+      }
+    ],
     "Enter a port number between 1 and 65535.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 161,
+        "line": 163,
         "nearby": [
           "Password Change Failed",
           "Port Change Failed",
@@ -24551,9 +25120,9 @@
     "Enter your current login password.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 132,
+        "line": 134,
         "nearby": [
-          "System",
+          "GM Console",
           "Password Change Failed",
           "New password must meet all password requirements."
         ]
@@ -24866,6 +25435,18 @@
         ]
       }
     ],
+    "Everyone on the allow-list": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 193,
+        "nearby": [
+          "(offline)",
+          "· relay connected",
+          "Relay connected — the player’s client checked in",
+          "s ago."
+        ]
+      }
+    ],
     "Everyone on the Internet": [
       {
         "file": "console/web/src/components/SetupWizard.tsx",
@@ -24945,7 +25526,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 437,
+        "line": 438,
         "nearby": [
           "Guilds",
           "Landsraad",
@@ -25086,6 +25667,17 @@
         ]
       }
     ],
+    "Executed": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 13,
+        "nearby": [
+          "Received by client",
+          "Denied",
+          "Failed"
+        ]
+      }
+    ],
     "Existing": [
       {
         "file": "console/web/src/features/bases/BaseLandClaimTab.tsx",
@@ -25218,7 +25810,7 @@
     "Expand API Keys": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 426,
+        "line": 428,
         "nearby": [
           "Webhooks",
           "Collapse API Keys",
@@ -25254,7 +25846,7 @@
     "Expand Encrypted API Access": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 408,
+        "line": 410,
         "nearby": [
           "Change Password",
           "Collapse Encrypted API Access",
@@ -25278,7 +25870,7 @@
     "Expand Login Password": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 381,
+        "line": 383,
         "nearby": [
           "Save And Restart Console",
           "Collapse Login Password",
@@ -25314,7 +25906,7 @@
     "Expand Public Listing Profile": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 295,
+        "line": 297,
         "nearby": [
           "Settings sections",
           "Collapse Public Listing Profile",
@@ -25349,7 +25941,7 @@
     "Expand Server Startup": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 327,
+        "line": 329,
         "nearby": [
           "Verify Generated Code",
           "Collapse Server Startup",
@@ -25361,7 +25953,7 @@
     "Expand Voice Relay": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 414,
+        "line": 416,
         "nearby": [
           "Encrypted API Access",
           "Collapse Voice Relay",
@@ -25373,7 +25965,7 @@
     "Expand Web Console Port": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 362,
+        "line": 364,
         "nearby": [
           "Disabled",
           "Collapse Web Console Port",
@@ -25385,7 +25977,7 @@
     "Expand Webhooks": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 420,
+        "line": 422,
         "nearby": [
           "Voice Relay",
           "Collapse Webhooks",
@@ -25929,7 +26521,7 @@
     "Files Checklist": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 478,
+        "line": 483,
         "nearby": [
           "Special Character",
           "Runtime Configuration",
@@ -26914,6 +27506,16 @@
         ]
       },
       {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 254,
+        "nearby": [
+          "No character with this FLS ID has joined this server. You can still add it with “Add”.",
+          "Authorized players",
+          "Character",
+          "Status"
+        ]
+      },
+      {
         "file": "console/web/src/features/players/PlayerSummary.tsx",
         "line": 186,
         "nearby": [
@@ -27260,7 +27862,7 @@
     "Found": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 479,
+        "line": 484,
         "nearby": [
           "Runtime Configuration",
           "Files Checklist",
@@ -28017,7 +28619,7 @@
     "General": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 19,
+        "line": 20,
         "nearby": [
           "Security",
           "API & Integrations"
@@ -28027,7 +28629,7 @@
     "Generated Claim Code": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 304,
+        "line": 306,
         "nearby": [
           "[Your Server Page]",
           ", then paste it below.",
@@ -28469,6 +29071,54 @@
           "Landsraad Modifiers",
           "Pending Restart",
           "Changes apply to every map after a battlegroup restart."
+        ]
+      }
+    ],
+    "GM Console": [
+      {
+        "file": "console/web/src/features/settings/SettingsPanel.tsx",
+        "line": 25,
+        "nearby": [
+          "Notifications",
+          "System",
+          "Password Change Failed",
+          "Enter your current login password."
+        ]
+      }
+    ],
+    "GM Console sections": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 77,
+        "nearby": [
+          "Server & Log",
+          "Telemetry cards, an optional floating HUD, overlay opacity and a live command log.",
+          "GM System Status",
+          "Checking…"
+        ]
+      }
+    ],
+    "GM Interface": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 131,
+        "nearby": [
+          "The GM Ingame Console is an optional, experimental game-master toolkit for a",
+          "Dune: Awakening server. When enabled, an authorized player opens an in-game overlay (the",
+          ") that mirrors the nine panels under In-game panels — letting them manage players, items, vehicles, the world, building, sandworms, spice and debug tools live, without leaving the game.",
+          "Who can use it"
+        ]
+      }
+    ],
+    "GM System Status": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 97,
+        "nearby": [
+          "Telemetry cards, an optional floating HUD, overlay opacity and a live command log.",
+          "GM Console sections",
+          "Checking…",
+          "Integrated and active"
         ]
       }
     ],
@@ -29139,7 +29789,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 435,
+        "line": 436,
         "nearby": [
           "Bases",
           "Vehicles",
@@ -29285,7 +29935,7 @@
     "Helps us understand how many Dune Docker servers are in use, including local and unlisted installations. Only anonymous server presence is reported—never your server name, IP address, players, or configuration. These statistics help demonstrate project usage and guide future development.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 263,
+        "line": 265,
         "nearby": [
           "Settings",
           "About Anonymous Count",
@@ -29430,7 +30080,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 446,
+        "line": 447,
         "nearby": [
           "Admin Tools",
           "Care Package",
@@ -29641,6 +30291,18 @@
           "Solari Credit",
           "Scrip",
           "Server Activity"
+        ]
+      }
+    ],
+    "How access is gated": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 137,
+        "nearby": [
+          "Who can use it",
+          "Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them.",
+          "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.",
+          "What it needs"
         ]
       }
     ],
@@ -30482,6 +31144,17 @@
         ]
       }
     ],
+    "In-game panels": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 13,
+        "nearby": [
+          "Overview",
+          "Player setup",
+          "Authorized players"
+        ]
+      }
+    ],
     "Inactive": [
       {
         "file": "console/web/src/features/server/ServerPanels.tsx",
@@ -30869,6 +31542,18 @@
         ]
       }
     ],
+    "Installed but not active on the running server": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 101,
+        "nearby": [
+          "Checking…",
+          "Integrated and active",
+          "Not integrated on this server",
+          "Refresh status"
+        ]
+      }
+    ],
     "Installing Console Release": [
       {
         "file": "console/web/src/features/updates/UpdatesPanel.tsx",
@@ -31004,6 +31689,18 @@
           "Docker",
           "Open your router's admin page, find port forwarding, and add one rule per line above that points at this Docker host's local IP address.",
           "Open your provider's firewall (Hetzner, OVH, AWS and similar) and add inbound rules for the three lines above, targeting this server."
+        ]
+      }
+    ],
+    "Integrated and active": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 100,
+        "nearby": [
+          "GM System Status",
+          "Checking…",
+          "Installed but not active on the running server",
+          "Not integrated on this server"
         ]
       }
     ],
@@ -31392,6 +32089,16 @@
           "no place in the grid — a duplicate or out-of-range slot number.",
           "Slot",
           "Qty"
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 50,
+        "nearby": [
+          "Failed",
+          "all authorized players",
+          "Affects the world or other players",
+          "On"
         ]
       },
       {
@@ -31790,6 +32497,18 @@
           "Deleted character to recover",
           "Unknown Date",
           "Recover Character"
+        ]
+      }
+    ],
+    "Items & Sets": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 27,
+        "nearby": [
+          "Player",
+          "Vitals, movement and the player cheat flags (god, fly, invisible, infinite ammo/durability and more) with stat sliders.",
+          "Spawn gear sets and search the full live item catalog by tier, category, quantity and quality.",
+          "Vehicles & Map"
         ]
       }
     ],
@@ -32426,7 +33145,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 436,
+        "line": 437,
         "nearby": [
           "Vehicles",
           "Guilds",
@@ -33210,7 +33929,7 @@
     "Listing Claim Failed": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 244,
+        "line": 246,
         "nearby": [
           "Verifying Listing Claim...",
           "Public Listing Claimed",
@@ -33288,7 +34007,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 432,
+        "line": 433,
         "nearby": [
           "Players",
           "Maps",
@@ -33351,6 +34070,18 @@
           "Saving applies these transfer rules immediately without restarting Director or game maps. Settings are also saved for future starts.",
           "Incoming character transfer policy",
           "Export timeout, seconds"
+        ]
+      }
+    ],
+    "Live state unknown": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 112,
+        "nearby": [
+          "Server gate installed",
+          "Preload configured",
+          "Active in live server",
+          "Not loaded in live server"
         ]
       }
     ],
@@ -34977,7 +35708,7 @@
     "Login Password": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 381,
+        "line": 383,
         "nearby": [
           "Collapse Login Password",
           "Expand Login Password",
@@ -34989,7 +35720,7 @@
     "Login Password Changed": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 150,
+        "line": 152,
         "nearby": [
           "New password and confirmation do not match.",
           "Changing Login Password...",
@@ -35043,7 +35774,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 448,
+        "line": 449,
         "nearby": [
           "Home",
           "Server Control",
@@ -35095,7 +35826,7 @@
     "Lowercase Letter": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 453,
+        "line": 458,
         "nearby": [
           "API Keys",
           "At Least 13 Characters",
@@ -35741,7 +36472,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 431,
+        "line": 432,
         "nearby": [
           "Addons",
           "Players",
@@ -35974,7 +36705,7 @@
     "Matches": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 388,
+        "line": 390,
         "nearby": [
           "At Least 13 Characters",
           "Confirm New Password",
@@ -36770,7 +37501,7 @@
     "Missing": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 479,
+        "line": 484,
         "nearby": [
           "Files Checklist",
           "Found",
@@ -37655,7 +38386,7 @@
     "New Password": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 387,
+        "line": 389,
         "nearby": [
           "Current Password",
           "Current password",
@@ -37677,7 +38408,7 @@
     "New password and confirmation do not match.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 140,
+        "line": 142,
         "nearby": [
           "New password must meet all password requirements.",
           "Password Change Failed",
@@ -37689,7 +38420,7 @@
     "New password must meet all password requirements.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 136,
+        "line": 138,
         "nearby": [
           "Enter your current login password.",
           "Password Change Failed",
@@ -37995,6 +38726,17 @@
         ]
       }
     ],
+    "No authorized players yet": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 191,
+        "nearby": [
+          "Target",
+          "(online)",
+          "(offline)"
+        ]
+      }
+    ],
     "No banned players were found.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
@@ -38172,6 +38914,18 @@
         ]
       }
     ],
+    "No character with this FLS ID has joined this server. You can still add it with “Add”.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 249,
+        "nearby": [
+          "Unnamed character",
+          "· already on the allow-list",
+          "Authorized players",
+          "FLS ID"
+        ]
+      }
+    ],
     "No characters are online right now.": [
       {
         "file": "console/web/src/features/maps/MapsPanel.tsx",
@@ -38239,6 +38993,28 @@
           "Unclassified Deaths",
           "No combat events have been recorded yet.",
           "Ranked by kills"
+        ]
+      }
+    ],
+    "No command matches “": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 221,
+        "nearby": [
+          "Search all commands…",
+          "Search commands",
+          "Recent commands",
+          "No commands sent yet."
+        ]
+      }
+    ],
+    "No commands sent yet.": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 233,
+        "nearby": [
+          "No command matches “",
+          "Recent commands"
         ]
       }
     ],
@@ -39053,6 +39829,18 @@
         ]
       }
     ],
+    "No players are authorized yet.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 255,
+        "nearby": [
+          "Character",
+          "Status",
+          "Unnamed",
+          "unknown on this server"
+        ]
+      }
+    ],
     "No players are currently online.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
@@ -39211,6 +39999,18 @@
         ]
       }
     ],
+    "No public release yet.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 178,
+        "nearby": [
+          "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
+          "Dune Pulse on GitHub",
+          "Add unknown FLS ID",
+          "Add anyway"
+        ]
+      }
+    ],
     "No PvP kills have been recorded yet.": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
@@ -39292,6 +40092,18 @@
           "Restores the selected character's saved data while preserving the current Funcom identity. A safety backup and Sietch restart are included.",
           "Deleted character to recover",
           "Items ·"
+        ]
+      }
+    ],
+    "No relay client from this player right now. Start the game with the latest client package (download above) and join the server; it checks in every two seconds.": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 198,
+        "nearby": [
+          "Relay connected — the player’s client checked in",
+          "s ago.",
+          "An outdated or invalid client package is polling",
+          ". Download a new package for this player above."
         ]
       }
     ],
@@ -40029,6 +40841,30 @@
         ]
       }
     ],
+    "Not integrated on this server": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 102,
+        "nearby": [
+          "Integrated and active",
+          "Installed but not active on the running server",
+          "Refresh status",
+          "Server gate installed"
+        ]
+      }
+    ],
+    "Not loaded in live server": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 112,
+        "nearby": [
+          "Live state unknown",
+          "Active in live server",
+          "Build",
+          "Authorized players"
+        ]
+      }
+    ],
     "Not purchased": [
       {
         "file": "console/web/src/features/players/researchTabCards.ts",
@@ -40268,12 +41104,12 @@
     "Notifications": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 22,
+        "line": 23,
         "nearby": [
           "Security",
           "API & Integrations",
           "System",
-          "Password Change Failed"
+          "GM Console"
         ]
       }
     ],
@@ -40338,7 +41174,7 @@
     "Number": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 455,
+        "line": 460,
         "nearby": [
           "Lowercase Letter",
           "Uppercase Letter",
@@ -40536,6 +41372,16 @@
           "Signed",
           "Paused",
           "Stopped"
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 94,
+        "nearby": [
+          "Affects the world or other players",
+          "On",
+          "Toggle",
+          "Run"
         ]
       },
       {
@@ -40803,6 +41649,16 @@
       }
     ],
     "On": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 93,
+        "nearby": [
+          "Item",
+          "Affects the world or other players",
+          "Off",
+          "Toggle"
+        ]
+      },
       {
         "file": "console/web/src/features/exchange/BotItemsTab.tsx",
         "line": 463,
@@ -41105,6 +41961,18 @@
           "Regions",
           "servers.",
           "Your server can appear here too once it is deployed and listed on DuneDocker.app."
+        ]
+      }
+    ],
+    "Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 136,
+        "nearby": [
+          ") that mirrors the nine panels under In-game panels — letting them manage players, items, vehicles, the world, building, sandworms, spice and debug tools live, without leaving the game.",
+          "Who can use it",
+          "How access is gated",
+          "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart."
         ]
       }
     ],
@@ -41440,6 +42308,18 @@
           "Instructions for Your Setup",
           "Open your provider's firewall (Hetzner, OVH, AWS and similar) and add inbound rules for the three lines above, targeting this server.",
           "Do Not Publicly Expose"
+        ]
+      }
+    ],
+    "Opens first: one-click presets from the game's own admin panel - quick gameplay setups, gear sets, healkits and ammo, unlocks, location and Landsraad setups.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 25,
+        "nearby": [
+          "Commands",
+          "Quick Cheats",
+          "Player",
+          "Vitals, movement and the player cheat flags (god, fly, invisible, infinite ammo/durability and more) with stat sliders."
         ]
       }
     ],
@@ -41889,6 +42769,14 @@
           "Follows Dynamic",
           "Modifiers",
           "All"
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 12,
+        "nearby": [
+          "In-game panels",
+          "Player setup"
         ]
       }
     ],
@@ -42768,16 +43656,16 @@
     "Password Change Failed": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 132,
+        "line": 134,
         "nearby": [
-          "Notifications",
           "System",
+          "GM Console",
           "Enter your current login password."
         ]
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 136,
+        "line": 138,
         "nearby": [
           "Enter your current login password.",
           "New password must meet all password requirements."
@@ -42785,7 +43673,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 140,
+        "line": 142,
         "nearby": [
           "New password must meet all password requirements.",
           "New password and confirmation do not match.",
@@ -42794,7 +43682,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 153,
+        "line": 155,
         "nearby": [
           "Login Password Changed",
           "Signing you out so you can log back in with the new password.",
@@ -42862,7 +43750,7 @@
     "Password requirements": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 392,
+        "line": 394,
         "nearby": [
           "Confirm new password",
           "Password Requirements",
@@ -42874,7 +43762,7 @@
     "Password Requirements": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 391,
+        "line": 393,
         "nearby": [
           "Passwords do not match",
           "Confirm new password",
@@ -42896,7 +43784,7 @@
     "Passwords do not match": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 388,
+        "line": 390,
         "nearby": [
           "Confirm New Password",
           "Matches",
@@ -43887,6 +44775,18 @@
         ]
       }
     ],
+    "Player FLS ID": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 235,
+        "nearby": [
+          "Authorized players (FLS allow-list)",
+          "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account.",
+          "e.g. A1B2C3D4E5F60718",
+          "Check"
+        ]
+      }
+    ],
     "Player kills, deaths and K/D.": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
@@ -44012,6 +44912,28 @@
         ]
       }
     ],
+    "Player setup": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 14,
+        "nearby": [
+          "Overview",
+          "In-game panels",
+          "Authorized players",
+          "Commands"
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 174,
+        "nearby": [
+          "These are the panels a whitelisted player sees in-game once the feature is active.",
+          "Enlarged GM Interface panel",
+          "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
+          "Dune Pulse on GitHub"
+        ]
+      }
+    ],
     "Player State": [
       {
         "file": "console/web/src/features/players/PlayerSummary.tsx",
@@ -44104,7 +45026,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 430,
+        "line": 431,
         "nearby": [
           "Care Package",
           "Addons",
@@ -44414,7 +45336,7 @@
     "Port Change Failed": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 161,
+        "line": 163,
         "nearby": [
           "Signing you out so you can log back in with the new password.",
           "Password Change Failed",
@@ -44424,7 +45346,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 181,
+        "line": 183,
         "nearby": [
           "Saving Web Console Port...",
           "Web Console Port Saved",
@@ -44613,6 +45535,18 @@
           "Name",
           "Permissions",
           "Last Used"
+        ]
+      }
+    ],
+    "Preload configured": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 111,
+        "nearby": [
+          "Refresh status",
+          "Server gate installed",
+          "Live state unknown",
+          "Active in live server"
         ]
       }
     ],
@@ -45427,7 +46361,7 @@
     "Public descriptions, community links, recruitment details, and Player Portal settings are managed on DuneDocker.app. Generate a claim code from": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 300,
+        "line": 302,
         "nearby": [
           "Expand Public Listing Profile",
           "Public Listing Profile",
@@ -45481,7 +46415,7 @@
     "Public Listing Claimed": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 237,
+        "line": 239,
         "nearby": [
           "Server Startup Save Failed",
           "Verifying Listing Claim...",
@@ -45493,7 +46427,7 @@
     "Public Listing Profile": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 297,
+        "line": 299,
         "nearby": [
           "Collapse Public Listing Profile",
           "Expand Public Listing Profile",
@@ -46098,6 +47032,18 @@
         ]
       }
     ],
+    "Quick Cheats": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 25,
+        "nearby": [
+          "Authorized players",
+          "Commands",
+          "Opens first: one-click presets from the game's own admin panel - quick gameplay setups, gear sets, healkits and ammo, unlocks, location and Landsraad setups.",
+          "Player"
+        ]
+      }
+    ],
     "Quiet brown-black with sand gold and clear sky blue.": [
       {
         "file": "console/web/src/themes/consolePalettes.ts",
@@ -46655,6 +47601,27 @@
           "Verifying the installed console version.",
           "The web console container was rebuilt successfully.",
           "Finishing the console update and recording the backup location."
+        ]
+      }
+    ],
+    "Received by client": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 12,
+        "nearby": [
+          "Executed",
+          "Denied"
+        ]
+      }
+    ],
+    "Recent commands": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 232,
+        "nearby": [
+          "Search commands",
+          "No command matches “",
+          "No commands sent yet."
         ]
       }
     ],
@@ -47734,6 +48701,18 @@
         ]
       }
     ],
+    "Refresh status": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 105,
+        "nearby": [
+          "Installed but not active on the running server",
+          "Not integrated on this server",
+          "Server gate installed",
+          "Preload configured"
+        ]
+      }
+    ],
     "Refresh Status": [
       {
         "file": "console/web/src/features/server/ServerPanels.tsx",
@@ -48055,6 +49034,18 @@
         ]
       }
     ],
+    "Relay connected — the player’s client checked in": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 197,
+        "nearby": [
+          "· relay connected",
+          "Everyone on the allow-list",
+          "s ago.",
+          "No relay client from this player right now. Start the game with the latest client package (download above) and join the server; it checks in every two seconds."
+        ]
+      }
+    ],
     "Relay Identity": [
       {
         "file": "console/web/src/features/settings/VoiceRelaySection.tsx",
@@ -48336,13 +49327,13 @@
         ]
       },
       {
-        "file": "console/web/src/features/exchange/BotItemsTab.tsx",
-        "line": 506,
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 219,
         "nearby": [
-          "Enable or disable all items on this page",
-          "No bot items match this filter.",
-          "Unsafe — Excluded",
-          "New"
+          "Add anyway",
+          "Remove from allow-list",
+          "Authorized players (FLS allow-list)",
+          "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account."
         ]
       }
     ],
@@ -48364,6 +49355,18 @@
           "No API key uses Realtime Data any more, but the position agent is still installed",
           "and running",
           "Removing..."
+        ]
+      }
+    ],
+    "Remove from allow-list": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 219,
+        "nearby": [
+          "Add unknown FLS ID",
+          "Add anyway",
+          "Remove",
+          "Authorized players (FLS allow-list)"
         ]
       }
     ],
@@ -48600,6 +49603,18 @@
           "Remove",
           "Shutdown Protection Removed",
           "Shutdown Protection Remove Failed"
+        ]
+      }
+    ],
+    "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 139,
+        "nearby": [
+          "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.",
+          "Reversible",
+          "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.",
+          "The nine GM Interface panels"
         ]
       }
     ],
@@ -49133,6 +50148,18 @@
           "Nullable",
           "No matching tables found.",
           "Type"
+        ]
+      }
+    ],
+    "Requirements for the target: on the allow-list above, online, and running the client package (with the relay). The game only applies these commands to the player who issues them, so players without the client package cannot receive them. World commands (time, storms, …) run through the chosen player and affect the whole server; commands marked ⚠ ask for confirmation.": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 184,
+        "nearby": [
+          "Apply a command to a player or everyone",
+          "The console acts as the game master: pick an authorized player, choose a category and run any command of the in-game GM interface. The command is picked up by that player’s client within a few seconds and runs exactly like the matching button in the GM menu.",
+          "The server gate is not active right now, so commands will be denied until it is.",
+          "Target"
         ]
       }
     ],
@@ -51330,6 +52357,18 @@
         ]
       }
     ],
+    "Reversible": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 139,
+        "nearby": [
+          "What it needs",
+          "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.",
+          "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.",
+          "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate."
+        ]
+      }
+    ],
     "Revert": [
       {
         "file": "console/web/src/features/bases/BaseChildPermissionsTab.tsx",
@@ -51832,6 +52871,18 @@
         ]
       }
     ],
+    "Run": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 95,
+        "nearby": [
+          "Off",
+          "Toggle",
+          "Apply GM command to everyone",
+          "Apply GM command"
+        ]
+      }
+    ],
     "Run a buyback sweep or Refresh log (dry-run) to classify player sell listings.": [
       {
         "file": "console/web/src/features/exchange/MarketBotOverlay.tsx",
@@ -52183,7 +53234,7 @@
     "Runtime Configuration": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 465,
+        "line": 470,
         "nearby": [
           "Number",
           "Special Character",
@@ -52195,7 +53246,7 @@
     "Runtime file checks have not loaded yet.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 480,
+        "line": 485,
         "nearby": [
           "Found",
           "Missing",
@@ -52213,6 +53264,18 @@
           "Map configuration is being updated.",
           "Empty for none",
           "Settings schema is loading."
+        ]
+      }
+    ],
+    "s ago.": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 197,
+        "nearby": [
+          "Everyone on the allow-list",
+          "Relay connected — the player’s client checked in",
+          "No relay client from this player right now. Start the game with the latest client package (download above) and join the server; it checks in every two seconds.",
+          "An outdated or invalid client package is polling"
         ]
       }
     ],
@@ -52381,6 +53444,18 @@
           "Sandbike",
           "Regis Tank",
           "Treadwheel"
+        ]
+      }
+    ],
+    "Sandworm behaviour controls, spice fields, spice addiction and spice vision.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 31,
+        "nearby": [
+          "Building flags, blueprint spawner, structure moderation and AI / actor spawning.",
+          "Worm & Spice",
+          "Debug & Tools",
+          "Debug flags and utility tools (water, generators, patrol ship detection) plus the classic admin panel fallback."
         ]
       }
     ],
@@ -52597,7 +53672,7 @@
     "Save And Restart Console": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 370,
+        "line": 372,
         "nearby": [
           "Console Port",
           "Saving...",
@@ -53254,7 +54329,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 272,
+        "line": 274,
         "nearby": [
           "Helps us understand how many Dune Docker servers are in use, including local and unlisted installations. Only anonymous server presence is reported—never your server name, IP address, players, or configuration. These statistics help demonstrate project usage and guide future development.",
           "Anonymous Count:",
@@ -53264,7 +54339,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 283,
+        "line": 285,
         "nearby": [
           "Disabled",
           "Server Listing:",
@@ -53273,7 +54348,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 344,
+        "line": 346,
         "nearby": [
           "The Console always starts with Docker. When this is disabled, the Battlegroup remains stopped after the Linux host boots until you start it manually.",
           "Automatic Startup:",
@@ -53512,7 +54587,7 @@
     "Saving Server Startup...": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 212,
+        "line": 214,
         "nearby": [
           "Web Console Port Saved",
           "Port Change Failed",
@@ -53569,7 +54644,7 @@
     "Saving Web Console Port...": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 167,
+        "line": 169,
         "nearby": [
           "Port Change Failed",
           "Enter a port number between 1 and 65535.",
@@ -53655,7 +54730,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 370,
+        "line": 372,
         "nearby": [
           ". Open the new address shown in the result message.",
           "Console Port",
@@ -53665,7 +54740,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 397,
+        "line": 399,
         "nearby": [
           "Password Requirements",
           "Password requirements",
@@ -54247,6 +55322,18 @@
         ]
       }
     ],
+    "Search all commands…": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 217,
+        "nearby": [
+          ". Download a new package for this player above.",
+          "Command categories",
+          "Search commands",
+          "No command matches “"
+        ]
+      }
+    ],
     "Search all modifiers": [
       {
         "file": "console/web/src/features/maps/MapsPanel.tsx",
@@ -54382,6 +55469,18 @@
           "Preview failed:",
           "Search",
           "Clear"
+        ]
+      }
+    ],
+    "Search commands": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 217,
+        "nearby": [
+          "Command categories",
+          "Search all commands…",
+          "No command matches “",
+          "Recent commands"
         ]
       }
     ],
@@ -54763,7 +55862,7 @@
     "Security": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 20,
+        "line": 21,
         "nearby": [
           "General",
           "API & Integrations",
@@ -55698,6 +56797,18 @@
         ]
       }
     ],
+    "Server & Log": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 33,
+        "nearby": [
+          "Debug & Tools",
+          "Debug flags and utility tools (water, generators, patrol ship detection) plus the classic admin panel fallback.",
+          "Telemetry cards, an optional floating HUD, overlay opacity and a live command log.",
+          "GM Console sections"
+        ]
+      }
+    ],
     "Server Activity": [
       {
         "file": "console/web/src/App.tsx",
@@ -55794,7 +56905,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 447,
+        "line": 448,
         "nearby": [
           "Care Package",
           "Home",
@@ -55848,6 +56959,18 @@
           "Updating Server Files",
           "Validating Server Files",
           "Downloading Server Files"
+        ]
+      }
+    ],
+    "Server gate installed": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 110,
+        "nearby": [
+          "Not integrated on this server",
+          "Refresh status",
+          "Preload configured",
+          "Live state unknown"
         ]
       }
     ],
@@ -55973,7 +57096,7 @@
     "Server listing issue:": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 289,
+        "line": 291,
         "nearby": [
           "Disabled",
           "Refresh",
@@ -55985,7 +57108,7 @@
     "Server Listing:": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 282,
+        "line": 284,
         "nearby": [
           "Enabled",
           "Disabled",
@@ -56054,7 +57177,7 @@
     "Server Startup": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 329,
+        "line": 331,
         "nearby": [
           "Collapse Server Startup",
           "Expand Server Startup",
@@ -56066,7 +57189,7 @@
     "Server Startup Save Failed": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 224,
+        "line": 226,
         "nearby": [
           "The Battlegroup will start automatically after the Linux host boots.",
           "The Console will start after the Linux host boots, but the Battlegroup will remain stopped until you start it.",
@@ -56078,7 +57201,7 @@
     "Server Startup Saved": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 218,
+        "line": 220,
         "nearby": [
           "Port Change Failed",
           "Saving Server Startup...",
@@ -56704,7 +57827,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 453,
+        "line": 454,
         "nearby": [
           "Updates",
           "Chat",
@@ -56743,7 +57866,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 261,
+        "line": 263,
         "nearby": [
           "Public Listing Claimed",
           "Listing Claim Failed",
@@ -56850,7 +57973,7 @@
     "Settings sections": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 290,
+        "line": 292,
         "nearby": [
           "Refresh",
           "Server listing issue:",
@@ -57649,7 +58772,7 @@
     "Signing you out so you can log back in with the new password.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 150,
+        "line": 152,
         "nearby": [
           "Changing Login Password...",
           "Login Password Changed",
@@ -58343,6 +59466,30 @@
         ]
       }
     ],
+    "Spawn and manage vehicles, refill their water, and use the interactive map for teleport and travel.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 28,
+        "nearby": [
+          "Spawn gear sets and search the full live item catalog by tier, category, quantity and quality.",
+          "Vehicles & Map",
+          "World & Weather",
+          "World flags, time-of-day presets, biome controls and sandstorm / Coriolis tools."
+        ]
+      }
+    ],
+    "Spawn gear sets and search the full live item catalog by tier, category, quantity and quality.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 27,
+        "nearby": [
+          "Vitals, movement and the player cheat flags (god, fly, invisible, infinite ammo/durability and more) with stat sliders.",
+          "Items & Sets",
+          "Vehicles & Map",
+          "Spawn and manage vehicles, refill their water, and use the interactive map for teleport and travel."
+        ]
+      }
+    ],
     "Spawn Vehicle": [
       {
         "file": "console/web/src/features/adminTools/AdminToolsPanel.tsx",
@@ -58379,7 +59526,7 @@
     "Special Character": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 456,
+        "line": 461,
         "nearby": [
           "Uppercase Letter",
           "Number",
@@ -58758,7 +59905,7 @@
     "Start Battlegroup Automatically": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 333,
+        "line": 335,
         "nearby": [
           "Expand Server Startup",
           "Server Startup",
@@ -59196,6 +60343,16 @@
           "Protocol",
           "Details",
           "Run port checks to see listener status."
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 254,
+        "nearby": [
+          "FLS ID",
+          "Character",
+          "No players are authorized yet.",
+          "Unnamed"
         ]
       }
     ],
@@ -60078,12 +61235,12 @@
     "System": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 23,
+        "line": 24,
         "nearby": [
           "API & Integrations",
           "Notifications",
-          "Password Change Failed",
-          "Enter your current login password."
+          "GM Console",
+          "Password Change Failed"
         ]
       }
     ],
@@ -60358,6 +61515,24 @@
           "Nothing is written yet. Press Save to apply, or Discard Changes to undo.",
           "Maps & Sietches"
         ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 189,
+        "nearby": [
+          "Requirements for the target: on the allow-list above, online, and running the client package (with the relay). The game only applies these commands to the player who issues them, so players without the client package cannot receive them. World commands (time, storms, …) run through the chosen player and affect the whole server; commands marked ⚠ ask for confirmation.",
+          "The server gate is not active right now, so commands will be denied until it is.",
+          "No authorized players yet"
+        ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 190,
+        "nearby": [
+          "The server gate is not active right now, so commands will be denied until it is.",
+          "No authorized players yet",
+          "(online)"
+        ]
       }
     ],
     "Task": [
@@ -60463,6 +61638,18 @@
           "Deployment Log",
           "1 warning",
           "{count0} warnings"
+        ]
+      }
+    ],
+    "Telemetry cards, an optional floating HUD, overlay opacity and a live command log.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 33,
+        "nearby": [
+          "Debug flags and utility tools (water, generators, patrol ship detection) plus the classic admin panel fallback.",
+          "Server & Log",
+          "GM Console sections",
+          "GM System Status"
         ]
       }
     ],
@@ -61118,7 +62305,7 @@
     "The Battlegroup will start automatically after the Linux host boots.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 220,
+        "line": 222,
         "nearby": [
           "Saving Server Startup...",
           "Server Startup Saved",
@@ -61175,10 +62362,22 @@
         ]
       }
     ],
+    "The console acts as the game master: pick an authorized player, choose a category and run any command of the in-game GM interface. The command is picked up by that player’s client within a few seconds and runs exactly like the matching button in the GM menu.": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 180,
+        "nearby": [
+          "Apply",
+          "Apply a command to a player or everyone",
+          "Requirements for the target: on the allow-list above, online, and running the client package (with the relay). The game only applies these commands to the player who issues them, so players without the client package cannot receive them. World commands (time, storms, …) run through the chosen player and affect the whole server; commands marked ⚠ ask for confirmation.",
+          "The server gate is not active right now, so commands will be denied until it is."
+        ]
+      }
+    ],
     "The Console always starts with Docker. When this is disabled, the Battlegroup remains stopped after the Linux host boots until you start it manually.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 334,
+        "line": 336,
         "nearby": [
           "Server Startup",
           "Start Battlegroup Automatically",
@@ -61306,7 +62505,7 @@
     "The Console will start after the Linux host boots, but the Battlegroup will remain stopped until you start it.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 221,
+        "line": 223,
         "nearby": [
           "Server Startup Saved",
           "The Battlegroup will start automatically after the Linux host boots.",
@@ -61703,6 +62902,18 @@
         ]
       }
     ],
+    "The GM Ingame Console is an optional, experimental game-master toolkit for a": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 129,
+        "nearby": [
+          "Authorized players",
+          "What this feature unlocks",
+          "Dune: Awakening server. When enabled, an authorized player opens an in-game overlay (the",
+          "GM Interface"
+        ]
+      }
+    ],
     "The group entry is marked purchased.": [
       {
         "file": "console/web/src/features/players/researchTabCards.ts",
@@ -61742,7 +62953,7 @@
     "The login password is managed by": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 384,
+        "line": 386,
         "nearby": [
           "Login Password",
           "Change the password used to sign in to this web console.",
@@ -61884,6 +63095,18 @@
         "nearby": [
           "Next",
           "Last"
+        ]
+      }
+    ],
+    "The nine GM Interface panels": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 150,
+        "nearby": [
+          "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.",
+          "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.",
+          "These are the panels a whitelisted player sees in-game once the feature is active.",
+          "Enlarged GM Interface panel"
         ]
       }
     ],
@@ -62157,6 +63380,41 @@
         "nearby": [
           "Teleport Player",
           "Teleport"
+        ]
+      }
+    ],
+    "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 137,
+        "nearby": [
+          "Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them.",
+          "How access is gated",
+          "What it needs",
+          "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only."
+        ]
+      }
+    ],
+    "The server gate is not active right now, so commands will be denied until it is.": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 188,
+        "nearby": [
+          "The console acts as the game master: pick an authorized player, choose a category and run any command of the in-game GM interface. The command is picked up by that player’s client within a few seconds and runs exactly like the matching button in the GM menu.",
+          "Requirements for the target: on the allow-list above, online, and running the client package (with the relay). The game only applies these commands to the player who issues them, so players without the client package cannot receive them. World commands (time, storms, …) run through the chosen player and affect the whole server; commands marked ⚠ ask for confirmation.",
+          "Target"
+        ]
+      }
+    ],
+    "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 138,
+        "nearby": [
+          "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.",
+          "What it needs",
+          "Reversible",
+          "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed."
         ]
       }
     ],
@@ -62499,6 +63757,18 @@
           "It cannot be unlocked here.",
           "Research {count0} pieces of this card for the character? The character must be offline. This writes to the character's save. Either every piece is written or none is.",
           "Researched 1 piece."
+        ]
+      }
+    ],
+    "These are the panels a whitelisted player sees in-game once the feature is active.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 151,
+        "nearby": [
+          "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.",
+          "The nine GM Interface panels",
+          "Enlarged GM Interface panel",
+          "Player setup"
         ]
       }
     ],
@@ -62892,6 +64162,18 @@
           "This location is from the nearby death record. The game flag has no location.",
           "The game records these flags itself. A flag marks an event for review and is not proof of cheating.",
           "Matching Flags"
+        ]
+      }
+    ],
+    "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 141,
+        "nearby": [
+          "Reversible",
+          "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.",
+          "The nine GM Interface panels",
+          "These are the panels a whitelisted player sees in-game once the feature is active."
         ]
       }
     ],
@@ -63473,6 +64755,18 @@
           "parallel start",
           "GB of its",
           "GB RAM."
+        ]
+      }
+    ],
+    "Toggle": [
+      {
+        "file": "console/web/src/features/experimental/GmCommandConsole.tsx",
+        "line": 95,
+        "nearby": [
+          "On",
+          "Off",
+          "Run",
+          "Apply GM command to everyone"
         ]
       }
     ],
@@ -65004,6 +66298,16 @@
         "nearby": []
       }
     ],
+    "unknown on this server": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 259,
+        "nearby": [
+          "No players are authorized yet.",
+          "Unnamed"
+        ]
+      }
+    ],
     "Unknown Owner": [
       {
         "file": "console/web/src/features/players/PlayerTeleportControls.tsx",
@@ -65140,6 +66444,29 @@
           "Select to unlock the pieces left",
           "Not in the game data yet",
           "Not purchased"
+        ]
+      }
+    ],
+    "Unnamed": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 259,
+        "nearby": [
+          "Status",
+          "No players are authorized yet.",
+          "unknown on this server"
+        ]
+      }
+    ],
+    "Unnamed character": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 248,
+        "nearby": [
+          "Check",
+          "Add",
+          "· already on the allow-list",
+          "No character with this FLS ID has joined this server. You can still add it with “Add”."
         ]
       }
     ],
@@ -65838,7 +67165,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 451,
+        "line": 452,
         "nearby": [
           "Database",
           "Backups",
@@ -66060,7 +67387,7 @@
     "Uppercase Letter": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 454,
+        "line": 459,
         "nearby": [
           "At Least 13 Characters",
           "Lowercase Letter",
@@ -66578,7 +67905,7 @@
       },
       {
         "file": "console/web/src/skins/skinDefaults.ts",
-        "line": 434,
+        "line": 435,
         "nearby": [
           "Live Map",
           "Bases",
@@ -66653,6 +67980,18 @@
         ]
       }
     ],
+    "Vehicles & Map": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 28,
+        "nearby": [
+          "Items & Sets",
+          "Spawn gear sets and search the full live item catalog by tier, category, quantity and quality.",
+          "Spawn and manage vehicles, refill their water, and use the interactive map for teleport and travel.",
+          "World & Weather"
+        ]
+      }
+    ],
     "Vehicles & Travel": [
       {
         "file": "console/web/src/features/maps/modifierTopics.ts",
@@ -66716,7 +68055,7 @@
     "Verify Generated Code": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 315,
+        "line": 317,
         "nearby": [
           "ABCD-EF12-3456",
           "Verifying...",
@@ -66752,7 +68091,7 @@
     "Verifying Listing Claim...": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 231,
+        "line": 233,
         "nearby": [
           "The Console will start after the Linux host boots, but the Battlegroup will remain stopped until you start it.",
           "Server Startup Save Failed",
@@ -66810,7 +68149,7 @@
     "Verifying...": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 315,
+        "line": 317,
         "nearby": [
           "Generated Claim Code",
           "ABCD-EF12-3456",
@@ -67000,6 +68339,18 @@
         ]
       }
     ],
+    "Vitals, movement and the player cheat flags (god, fly, invisible, infinite ammo/durability and more) with stat sliders.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 26,
+        "nearby": [
+          "Opens first: one-click presets from the game's own admin panel - quick gameplay setups, gear sets, healkits and ammo, unlocks, location and Landsraad setups.",
+          "Player",
+          "Items & Sets",
+          "Spawn gear sets and search the full live item catalog by tier, category, quantity and quality."
+        ]
+      }
+    ],
     "Voice Blocked": [
       {
         "file": "console/web/src/features/players/PlayerSummary.tsx",
@@ -67069,7 +68420,7 @@
       },
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 414,
+        "line": 416,
         "nearby": [
           "Collapse Voice Relay",
           "Expand Voice Relay",
@@ -67732,7 +69083,7 @@
     "Web Console Port": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 362,
+        "line": 364,
         "nearby": [
           "Collapse Web Console Port",
           "Expand Web Console Port",
@@ -67744,7 +69095,7 @@
     "Web Console Port Saved": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 175,
+        "line": 177,
         "nearby": [
           "Enter a port number between 1 and 65535.",
           "Saving Web Console Port...",
@@ -67780,7 +69131,7 @@
     "Webhooks": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
-        "line": 420,
+        "line": 422,
         "nearby": [
           "Collapse Webhooks",
           "Expand Webhooks",
@@ -67857,6 +69208,18 @@
         ]
       }
     ],
+    "What it needs": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 138,
+        "nearby": [
+          "How access is gated",
+          "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.",
+          "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.",
+          "Reversible"
+        ]
+      }
+    ],
     "What Should This Host Do?": [
       {
         "file": "console/web/src/components/SetupWizard.tsx",
@@ -67866,6 +69229,18 @@
           "and a server with enough CPU, memory, disk, and open game ports.",
           "Switching later sends you back to this step.",
           "Recommended"
+        ]
+      }
+    ],
+    "What this feature unlocks": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 127,
+        "nearby": [
+          "Build",
+          "Authorized players",
+          "The GM Ingame Console is an optional, experimental game-master toolkit for a",
+          "Dune: Awakening server. When enabled, an authorized player opens an in-game overlay (the"
         ]
       }
     ],
@@ -67995,6 +69370,18 @@
           "Send a setup tip",
           "It's sent every login until the player replies voice off; the message says so. If replies can't be read, it's sent once per player.",
           "Message"
+        ]
+      }
+    ],
+    "Who can use it": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 136,
+        "nearby": [
+          "GM Interface",
+          ") that mirrors the nine panels under In-game panels — letting them manage players, items, vehicles, the world, building, sandworms, spice and debug tools live, without leaving the game.",
+          "Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them.",
+          "How access is gated"
         ]
       }
     ],
@@ -68231,6 +69618,30 @@
         ]
       }
     ],
+    "World & Weather": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 29,
+        "nearby": [
+          "Vehicles & Map",
+          "Spawn and manage vehicles, refill their water, and use the interactive map for teleport and travel.",
+          "World flags, time-of-day presets, biome controls and sandstorm / Coriolis tools.",
+          "Build & AI"
+        ]
+      }
+    ],
+    "World flags, time-of-day presets, biome controls and sandstorm / Coriolis tools.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 29,
+        "nearby": [
+          "Spawn and manage vehicles, refill their water, and use the interactive map for teleport and travel.",
+          "World & Weather",
+          "Build & AI",
+          "Building flags, blueprint spawner, structure moderation and AI / actor spawning."
+        ]
+      }
+    ],
     "World North, fixed at the top": [
       {
         "file": "console/web/src/features/bases/BaseLandClaimTab.tsx",
@@ -68251,6 +69662,18 @@
           "Available",
           "Expansion",
           "Vertical Level"
+        ]
+      }
+    ],
+    "Worm & Spice": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 31,
+        "nearby": [
+          "Build & AI",
+          "Building flags, blueprint spawner, structure moderation and AI / actor spawning.",
+          "Sandworm behaviour controls, spice fields, spice addiction and spice vision.",
+          "Debug & Tools"
         ]
       }
     ],

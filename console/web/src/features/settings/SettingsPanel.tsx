@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bell, ChevronDown, ChevronUp, KeyRound, Plug, Server, Settings2 } from "lucide-react";
+import { Bell, ChevronDown, ChevronUp, Gamepad2, KeyRound, Plug, Server, Settings2 } from "lucide-react";
 import { api, post } from "../../api/client";
 import { SecretInput } from "../../components/SecretInput";
 import { InfoTooltip, KeyValueGrid, StatusPill } from "../../components/common/DisplayPrimitives";
@@ -8,6 +8,7 @@ import { ApiKeysSection } from "./ApiKeysSection";
 import { ExperimentalFeatures } from "./ExperimentalFeatures";
 import { EncryptedApiSection } from "./EncryptedApiSection";
 import { VoiceRelaySection } from "./VoiceRelaySection";
+import { GmIngameConsole } from "../experimental/GmIngameConsole";
 import type { RestartGate } from "../server/restartQueueGuard";
 import { WebhooksSection } from "./WebhooksSection";
 import { ConsoleAccessNotice, type ConsoleAccessStatus } from "./ConsoleAccessNotice";
@@ -20,7 +21,8 @@ const SETTINGS_TABS: PageTab[] = [
   { id: "security", label: "Security", icon: KeyRound, widgets: ["settings.password", "settings.webPort"] },
   { id: "api", label: "API & Integrations", icon: Plug, widgets: ["settings.encryptedApi", "settings.apiKeys", "settings.voiceRelay"] },
   { id: "notifications", label: "Notifications", icon: Bell, widgets: ["settings.webhooks"] },
-  { id: "system", label: "System", icon: Server, widgets: ["settings.runtime"] }
+  { id: "system", label: "System", icon: Server, widgets: ["settings.runtime"] },
+  { id: "gm-console", label: "GM Console", icon: Gamepad2, widgets: ["settings.gmConsole"] }
 ];
 
 type SettingsTaskResult = { status: "running" | "succeeded" | "failed" | "stopped"; title: string; message?: string; details?: string };
@@ -426,6 +428,9 @@ export function SettingsPanel({ onPasswordChanged, publicListingUrl, confirmActi
           <button className="playerAdmin_toggleHeader" aria-label={apiKeysOpen ? "Collapse API Keys" : "Expand API Keys"} onClick={() => setApiKeysOpen(!apiKeysOpen)}>{apiKeysOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}<span>API Keys</span></button>
           {apiKeysOpen && <div className="playerAdmin_toggleBody"><ApiKeysSection confirmAction={confirmAction} /></div>}
         </div>
+      </LayoutWidget>}
+      {shows("settings.gmConsole") && <LayoutWidget id="settings.gmConsole" widgetTitle="GM Console">
+        <GmIngameConsole confirmAction={confirmAction} />
       </LayoutWidget>}
     </LayoutZone>
     </div>
