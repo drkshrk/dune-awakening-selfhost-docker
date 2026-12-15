@@ -86,10 +86,12 @@
     "; the saved value is",
     "A First Online rule already exists.",
     "A Funcom database backup (.backup) is a different thing and cannot be restored here: it holds the game database only, with no configuration and no credentials. Import one from Backups after setup finishes.",
+    "A UE4SS mod with the in-game GM interface. In game, the player presses F8. The package is the same for every player.",
     "A base backup reflects the base as of the map server's last save. The base itself is not changed.",
     "A database safety backup was created before the import.",
     "A database snapshot, not a live view. Adding an item via \"Add Item to Container\" requires the owning map to be safely stopped first; Give, Fill, and deletion do not, but none of these changes are reflected in-game until the Survival server restarts.",
     "A database snapshot, not a live view. Deleting does not require the map to be stopped, but the change is not reflected in-game until the affected map server restarts.",
+    "A desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse.",
     "A full database backup is created before every save.",
     "A full database backup is taken automatically before anything is deleted. Export this backup first if you might want to import it again. The owner must be offline.",
     "A full database backup is taken automatically before the delete runs, straight to the database. A running game server may not reflect the removal in-game until the map server restarts.",
@@ -758,6 +760,7 @@
     "Click a dotted cell to add it. New cells must remain connected edge-to-edge.",
     "Client \"",
     "Client download & setup",
+    "Client package",
     "Client requirement",
     "Client setup instructions (English)",
     "Close",
@@ -1253,6 +1256,7 @@
     "Dune Docker is a free, open-source community project led by RedBlink and built together with contributors from the community. It is unofficial and not affiliated with, endorsed by, or supported by Funcom.",
     "Dune Ops Observability",
     "Dune Postgres",
+    "Dune Pulse",
     "Dune Pulse on GitHub",
     "Dune Server Control",
     "Dune accepted the delivery request, but persistent ownership cannot be verified. The player may need to relog.",
@@ -1284,6 +1288,7 @@
     "ENABLE CARE PACKAGE",
     "ENABLE MEMORY SWAP",
     "Each active map or Sietch runs in its own game-server container. This is the maximum emergency swap each one may use; it is not a limit for the whole physical server.",
+    "Each authorized player uses one of these clients. Both ask this server for GM rights, and the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
     "Each one is written when its map next restarts.",
     "Each package is made for one player on the allow-list below and only works for that player. Do not pass it on.",
     "Each player installs the gme-voice-shim client file in their game folder. It replaces gmesdk.dll, and the server can't send it to them.",
@@ -3885,6 +3890,7 @@
     "The bundled market seed plan is missing. Repair or reinstall the console release.",
     "The character's library holds 1 unlocked customization id.",
     "The client file remembers this the first time it connects. Players can also set relay_pin to this value in gmeshim.ini to lock their client to this relay.",
+    "The client package is not staged on this server yet (see runtime/gm-console/README.md).",
     "The client payload is not staged on this server yet (see the operator README).",
     "The console cannot unlock the pieces left",
     "The console found invalid saved data for this page. Refresh the page and try again.",
@@ -3965,6 +3971,7 @@
     "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.",
     "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart. Each client package is bound to one player.",
     "The server gate is not installed, so there is no GM activity to show.",
+    "The server must run the optional elevation gate, and the player uses Dune Pulse or the client package. BattlEye must be off, so this is for self-hosted servers only.",
     "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.",
     "The server was installed successfully. The full console is ready to open.",
     "The servers run different game database patch levels (source",
@@ -4250,6 +4257,7 @@
     "Use Saved Passphrase",
     "Use a credit name of up to 60 plain-text characters.",
     "Use inherited or game defaults",
+    "Use one client, not both: they both open on F8.",
     "Use only letters, numbers, dots, and hyphens.",
     "Use the default memory limit for this Polar Sink world?",
     "Use this area for player maintenance and high-impact admin actions. Some actions require the player to be online, while database repairs require the player to be offline.",
@@ -5407,7 +5415,7 @@
     "· already on the allow-list": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 269,
+        "line": 329,
         "nearby": [
           "Add",
           "Unnamed character",
@@ -5633,7 +5641,7 @@
     ") that mirrors the nine panels under In-game panels — letting them manage players, items, vehicles, the world, building, sandworms, spice and debug tools live, without leaving the game.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 142,
+        "line": 143,
         "nearby": [
           "Dune: Awakening server. When enabled, an authorized player opens an in-game overlay (the",
           "GM Interface",
@@ -6150,6 +6158,16 @@
           "Loading...",
           "Not Recorded Yet"
         ]
+      },
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 184,
+        "nearby": [
+          "These are the panels a whitelisted player sees in-game once the feature is active.",
+          "Enlarged GM Interface panel",
+          "Player setup",
+          "Each authorized player uses one of these clients. Both ask this server for GM rights, and the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off."
+        ]
       }
     ],
     "0 Players": [
@@ -6463,6 +6481,18 @@
         ]
       }
     ],
+    "A desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 223,
+        "nearby": [
+          "Each authorized player uses one of these clients. Both ask this server for GM rights, and the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
+          "Dune Pulse",
+          "Dune Pulse on GitHub",
+          "No public release yet."
+        ]
+      }
+    ],
     "a download produced, or a bare": [
       {
         "file": "console/web/src/features/backups/BackupsPanel.tsx",
@@ -6683,6 +6713,18 @@
           "Backup Already Exists",
           "Keep Both",
           "Overwrite"
+        ]
+      }
+    ],
+    "A UE4SS mod with the in-game GM interface. In game, the player presses F8. The package is the same for every player.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 231,
+        "nearby": [
+          "No public release yet.",
+          "Client package",
+          "Preparing…",
+          "Download client files"
         ]
       }
     ],
@@ -7412,7 +7454,7 @@
     "Active in live server": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 120,
+        "line": 121,
         "nearby": [
           "Preload configured",
           "Live state unknown",
@@ -7492,7 +7534,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 16,
+        "line": 17,
         "nearby": [
           "Player setup",
           "Authorized players",
@@ -7560,7 +7602,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 264,
+        "line": 324,
         "nearby": [
           "e.g. A1B2C3D4E5F60718",
           "Check",
@@ -7631,9 +7673,9 @@
     "Add anyway": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 219,
+        "line": 279,
         "nearby": [
-          "No public release yet.",
+          "Use one client, not both: they both open on F8.",
           "Add unknown FLS ID",
           "Remove from allow-list",
           "Remove"
@@ -7819,7 +7861,7 @@
     "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 253,
+        "line": 313,
         "nearby": [
           "Kick now",
           "Authorized players (FLS allow-list)",
@@ -7877,10 +7919,10 @@
     "Add unknown FLS ID": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 219,
+        "line": 279,
         "nearby": [
-          "Dune Pulse on GitHub",
-          "No public release yet.",
+          "Client setup instructions (English)",
+          "Use one client, not both: they both open on F8.",
           "Add anyway",
           "Remove from allow-list"
         ]
@@ -10636,7 +10678,7 @@
     "Authorized players": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 15,
+        "line": 16,
         "nearby": [
           "In-game panels",
           "Player setup",
@@ -10646,7 +10688,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 125,
+        "line": 126,
         "nearby": [
           "Not loaded in live server",
           "Build",
@@ -10656,7 +10698,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 275,
+        "line": 335,
         "nearby": [
           "· already on the allow-list",
           "No character with this FLS ID has joined this server. You can still add it with “Add”.",
@@ -10668,24 +10710,12 @@
     "Authorized players (FLS allow-list)": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 252,
+        "line": 312,
         "nearby": [
           "Kick from the server",
           "Kick now",
           "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account.",
           "Player FLS ID"
-        ]
-      }
-    ],
-    "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.": [
-      {
-        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 186,
-        "nearby": [
-          "Enlarged GM Interface panel",
-          "Player setup",
-          "Dune Pulse on GitHub",
-          "No public release yet."
         ]
       }
     ],
@@ -13304,7 +13334,7 @@
     "Build": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 124,
+        "line": 125,
         "nearby": [
           "Active in live server",
           "Not loaded in live server",
@@ -13316,7 +13346,7 @@
     "Build & AI": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 30,
+        "line": 31,
         "nearby": [
           "World & Weather",
           "World flags, time-of-day presets, biome controls and sandstorm / Coriolis tools.",
@@ -13384,7 +13414,7 @@
     "Building flags, blueprint spawner, structure moderation and AI / actor spawning.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 30,
+        "line": 31,
         "nearby": [
           "World flags, time-of-day presets, biome controls and sandstorm / Coriolis tools.",
           "Build & AI",
@@ -14931,7 +14961,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 276,
+        "line": 336,
         "nearby": [
           "Authorized players",
           "FLS ID",
@@ -15286,7 +15316,7 @@
     "Check": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 263,
+        "line": 323,
         "nearby": [
           "Player FLS ID",
           "e.g. A1B2C3D4E5F60718",
@@ -15681,7 +15711,7 @@
     "Checking…": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 107,
+        "line": 108,
         "nearby": [
           "GM Console sections",
           "GM System Status",
@@ -16584,6 +16614,18 @@
         ]
       }
     ],
+    "Client package": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 230,
+        "nearby": [
+          "Dune Pulse on GitHub",
+          "No public release yet.",
+          "A UE4SS mod with the in-game GM interface. In game, the player presses F8. The package is the same for every player.",
+          "Preparing…"
+        ]
+      }
+    ],
     "Client requirement": [
       {
         "file": "console/web/src/features/settings/VoiceRelaySection.tsx",
@@ -16593,6 +16635,18 @@
           "Voice Relay Status",
           "Players need a client file",
           "Each player installs the gme-voice-shim client file in their game folder. It replaces gmesdk.dll, and the server can't send it to them."
+        ]
+      }
+    ],
+    "Client setup instructions (English)": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 244,
+        "nearby": [
+          "files ·",
+          "The client package is not staged on this server yet (see runtime/gm-console/README.md).",
+          "Use one client, not both: they both open on F8.",
+          "Add unknown FLS ID"
         ]
       }
     ],
@@ -20540,7 +20594,7 @@
     "Debug & Tools": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 32,
+        "line": 33,
         "nearby": [
           "Worm & Spice",
           "Sandworm behaviour controls, spice fields, spice addiction and spice vision.",
@@ -20552,7 +20606,7 @@
     "Debug flags and utility tools (water, generators, patrol ship detection) plus the classic admin panel fallback.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 32,
+        "line": 33,
         "nearby": [
           "Sandworm behaviour controls, spice fields, spice addiction and spice vision.",
           "Debug & Tools",
@@ -23306,6 +23360,18 @@
         ]
       }
     ],
+    "Download client files": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 235,
+        "nearby": [
+          "A UE4SS mod with the in-game GM interface. In game, the player presses F8. The package is the same for every player.",
+          "Preparing…",
+          "files ·",
+          "The client package is not staged on this server yet (see runtime/gm-console/README.md)."
+        ]
+      }
+    ],
     "Download client Game.ini for global values": [
       {
         "file": "console/web/src/features/maps/MapsPanel.tsx",
@@ -23702,22 +23768,34 @@
         ]
       }
     ],
+    "Dune Pulse": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 222,
+        "nearby": [
+          "Player setup",
+          "Each authorized player uses one of these clients. Both ask this server for GM rights, and the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
+          "A desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse.",
+          "Dune Pulse on GitHub"
+        ]
+      }
+    ],
     "Dune Pulse on GitHub": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 188,
+        "line": 225,
         "nearby": [
-          "Player setup",
-          "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
+          "Dune Pulse",
+          "A desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse.",
           "No public release yet.",
-          "Add unknown FLS ID"
+          "Client package"
         ]
       }
     ],
     "Dune: Awakening server. When enabled, an authorized player opens an in-game overlay (the": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 141,
+        "line": 142,
         "nearby": [
           "What this feature unlocks",
           "The GM Ingame Console is an optional, experimental game-master toolkit for a",
@@ -23989,7 +24067,7 @@
     "e.g. A1B2C3D4E5F60718": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 257,
+        "line": 317,
         "nearby": [
           "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account.",
           "Player FLS ID",
@@ -24019,6 +24097,18 @@
           "About the per-running-map allowance",
           "GB",
           "Managed Swap"
+        ]
+      }
+    ],
+    "Each authorized player uses one of these clients. Both ask this server for GM rights, and the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 219,
+        "nearby": [
+          "0 B",
+          "Player setup",
+          "Dune Pulse",
+          "A desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse."
         ]
       }
     ],
@@ -24953,12 +25043,12 @@
     "Enlarged GM Interface panel": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 175,
+        "line": 176,
         "nearby": [
           "The nine GM Interface panels",
           "These are the panels a whitelisted player sees in-game once the feature is active.",
-          "Player setup",
-          "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off."
+          "0 B",
+          "Player setup"
         ]
       }
     ],
@@ -26501,6 +26591,18 @@
         ]
       }
     ],
+    "files ·": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 238,
+        "nearby": [
+          "Preparing…",
+          "Download client files",
+          "The client package is not staged on this server yet (see runtime/gm-console/README.md).",
+          "Client setup instructions (English)"
+        ]
+      }
+    ],
     "Files Checklist": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
@@ -27502,7 +27604,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 276,
+        "line": 336,
         "nearby": [
           "No character with this FLS ID has joined this server. You can still add it with “Add”.",
           "Authorized players",
@@ -29120,7 +29222,7 @@
     "GM Console sections": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 85,
+        "line": 86,
         "nearby": [
           "Server & Log",
           "Telemetry cards, an optional floating HUD, overlay opacity and a live command log.",
@@ -29132,7 +29234,7 @@
     "GM Interface": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 142,
+        "line": 143,
         "nearby": [
           "The GM Ingame Console is an optional, experimental game-master toolkit for a",
           "Dune: Awakening server. When enabled, an authorized player opens an in-game overlay (the",
@@ -29144,7 +29246,7 @@
     "GM System Status": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 105,
+        "line": 106,
         "nearby": [
           "Telemetry cards, an optional floating HUD, overlay opacity and a live command log.",
           "GM Console sections",
@@ -30360,7 +30462,7 @@
     "How access is gated": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 148,
+        "line": 149,
         "nearby": [
           "Who can use it",
           "Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them.",
@@ -31210,7 +31312,7 @@
     "In-game panels": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 13,
+        "line": 14,
         "nearby": [
           "Overview",
           "Player setup",
@@ -31644,7 +31746,7 @@
     "Installed but not active on the running server": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 109,
+        "line": 110,
         "nearby": [
           "Checking…",
           "Integrated and active",
@@ -31794,7 +31896,7 @@
     "Integrated and active": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 108,
+        "line": 109,
         "nearby": [
           "GM System Status",
           "Checking…",
@@ -32604,7 +32706,7 @@
     "Items & Sets": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 27,
+        "line": 28,
         "nearby": [
           "Player",
           "Vitals, movement and the player cheat flags (god, fly, invisible, infinite ammo/durability and more) with stat sliders.",
@@ -33082,7 +33184,7 @@
     "Kick from the server": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 241,
+        "line": 301,
         "nearby": [
           "Remove from allow-list",
           "Remove",
@@ -33094,7 +33196,7 @@
     "Kick now": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 241,
+        "line": 301,
         "nearby": [
           "Remove",
           "Kick from the server",
@@ -34201,7 +34303,7 @@
     "Live state unknown": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 120,
+        "line": 121,
         "nearby": [
           "Server gate installed",
           "Preload configured",
@@ -39053,7 +39155,7 @@
     "No character with this FLS ID has joined this server. You can still add it with “Add”.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 270,
+        "line": 330,
         "nearby": [
           "Unnamed character",
           "· already on the allow-list",
@@ -39991,7 +40093,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 277,
+        "line": 337,
         "nearby": [
           "Character",
           "Status",
@@ -40172,12 +40274,12 @@
     "No public release yet.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 189,
+        "line": 226,
         "nearby": [
-          "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
+          "A desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse.",
           "Dune Pulse on GitHub",
-          "Add unknown FLS ID",
-          "Add anyway"
+          "Client package",
+          "A UE4SS mod with the in-game GM interface. In game, the player presses F8. The package is the same for every player."
         ]
       }
     ],
@@ -41042,7 +41144,7 @@
     "Not integrated on this server": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 110,
+        "line": 111,
         "nearby": [
           "Integrated and active",
           "Installed but not active on the running server",
@@ -41054,7 +41156,7 @@
     "Not loaded in live server": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 120,
+        "line": 121,
         "nearby": [
           "Live state unknown",
           "Active in live server",
@@ -41066,7 +41168,7 @@
     "Not loaded on": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 129,
+        "line": 130,
         "nearby": [
           "Build",
           "Authorized players",
@@ -42192,7 +42294,7 @@
     "Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 147,
+        "line": 148,
         "nearby": [
           ") that mirrors the nine panels under In-game panels — letting them manage players, items, vehicles, the world, building, sandworms, spice and debug tools live, without leaving the game.",
           "Who can use it",
@@ -42539,7 +42641,7 @@
     "Opens first: one-click presets from the game's own admin panel - quick gameplay setups, gear sets, healkits and ammo, unlocks, location and Landsraad setups.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 25,
+        "line": 26,
         "nearby": [
           "Activity",
           "Quick Cheats",
@@ -42998,7 +43100,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 12,
+        "line": 13,
         "nearby": [
           "In-game panels",
           "Player setup"
@@ -45003,7 +45105,7 @@
     "Player FLS ID": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 256,
+        "line": 316,
         "nearby": [
           "Authorized players (FLS allow-list)",
           "Add players by their 16-character FLS ID. The console checks the ID against your server and shows the matching character name so you never authorize the wrong account.",
@@ -45140,7 +45242,7 @@
     "Player setup": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 14,
+        "line": 15,
         "nearby": [
           "Overview",
           "In-game panels",
@@ -45150,12 +45252,12 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 185,
+        "line": 218,
         "nearby": [
-          "These are the panels a whitelisted player sees in-game once the feature is active.",
           "Enlarged GM Interface panel",
-          "Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
-          "Dune Pulse on GitHub"
+          "0 B",
+          "Each authorized player uses one of these clients. Both ask this server for GM rights, and the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.",
+          "Dune Pulse"
         ]
       }
     ],
@@ -45766,7 +45868,7 @@
     "Preload configured": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 119,
+        "line": 120,
         "nearby": [
           "Refresh status",
           "Server gate installed",
@@ -45955,6 +46057,18 @@
           "Saving setup settings.",
           "Reading setup details.",
           "Starting deployment."
+        ]
+      }
+    ],
+    "Preparing…": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 235,
+        "nearby": [
+          "Client package",
+          "A UE4SS mod with the in-game GM interface. In game, the player presses F8. The package is the same for every player.",
+          "Download client files",
+          "files ·"
         ]
       }
     ],
@@ -47279,7 +47393,7 @@
     "Quick Cheats": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 25,
+        "line": 26,
         "nearby": [
           "Authorized players",
           "Activity",
@@ -48970,7 +49084,7 @@
     "Refresh status": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 113,
+        "line": 114,
         "nearby": [
           "Installed but not active on the running server",
           "Not integrated on this server",
@@ -49582,7 +49696,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 235,
+        "line": 295,
         "nearby": [
           "Add anyway",
           "Remove from allow-list",
@@ -49615,7 +49729,7 @@
     "Remove from allow-list": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 235,
+        "line": 295,
         "nearby": [
           "Add unknown FLS ID",
           "Add anyway",
@@ -49863,9 +49977,9 @@
     "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 150,
+        "line": 151,
         "nearby": [
-          "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.",
+          "The server must run the optional elevation gate, and the player uses Dune Pulse or the client package. BattlEye must be off, so this is for self-hosted servers only.",
           "Reversible",
           "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.",
           "The nine GM Interface panels"
@@ -52601,10 +52715,10 @@
     "Reversible": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 150,
+        "line": 151,
         "nearby": [
           "What it needs",
-          "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.",
+          "The server must run the optional elevation gate, and the player uses Dune Pulse or the client package. BattlEye must be off, so this is for self-hosted servers only.",
           "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.",
           "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate."
         ]
@@ -53667,7 +53781,7 @@
     "Sandworm behaviour controls, spice fields, spice addiction and spice vision.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 31,
+        "line": 32,
         "nearby": [
           "Building flags, blueprint spawner, structure moderation and AI / actor spawning.",
           "Worm & Spice",
@@ -57027,7 +57141,7 @@
     "Server & Log": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 33,
+        "line": 34,
         "nearby": [
           "Debug & Tools",
           "Debug flags and utility tools (water, generators, patrol ship detection) plus the classic admin panel fallback.",
@@ -57192,7 +57306,7 @@
     "Server gate installed": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 118,
+        "line": 119,
         "nearby": [
           "Not integrated on this server",
           "Refresh status",
@@ -59696,7 +59810,7 @@
     "Spawn and manage vehicles, refill their water, and use the interactive map for teleport and travel.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 28,
+        "line": 29,
         "nearby": [
           "Spawn gear sets and search the full live item catalog by tier, category, quantity and quality.",
           "Vehicles & Map",
@@ -59708,7 +59822,7 @@
     "Spawn gear sets and search the full live item catalog by tier, category, quantity and quality.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 27,
+        "line": 28,
         "nearby": [
           "Vitals, movement and the player cheat flags (god, fly, invisible, infinite ammo/durability and more) with stat sliders.",
           "Items & Sets",
@@ -60586,7 +60700,7 @@
       },
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 276,
+        "line": 336,
         "nearby": [
           "FLS ID",
           "Character",
@@ -61865,7 +61979,7 @@
     "Telemetry cards, an optional floating HUD, overlay opacity and a live command log.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 33,
+        "line": 34,
         "nearby": [
           "Debug flags and utility tools (water, generators, patrol ship detection) plus the classic admin panel fallback.",
           "Server & Log",
@@ -62583,6 +62697,18 @@
         ]
       }
     ],
+    "The client package is not staged on this server yet (see runtime/gm-console/README.md).": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 239,
+        "nearby": [
+          "Download client files",
+          "files ·",
+          "Client setup instructions (English)",
+          "Use one client, not both: they both open on F8."
+        ]
+      }
+    ],
     "The Console always starts with Docker. When this is disabled, the Battlegroup remains stopped after the Linux host boots until you start it manually.": [
       {
         "file": "console/web/src/features/settings/SettingsPanel.tsx",
@@ -63114,7 +63240,7 @@
     "The GM Ingame Console is an optional, experimental game-master toolkit for a": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 140,
+        "line": 141,
         "nearby": [
           "yet: GM commands there are refused until that map restarts.",
           "What this feature unlocks",
@@ -63310,7 +63436,7 @@
     "The nine GM Interface panels": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 161,
+        "line": 162,
         "nearby": [
           "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.",
           "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.",
@@ -63605,12 +63731,12 @@
     "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 148,
+        "line": 149,
         "nearby": [
           "Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them.",
           "How access is gated",
           "What it needs",
-          "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only."
+          "The server must run the optional elevation gate, and the player uses Dune Pulse or the client package. BattlEye must be off, so this is for self-hosted servers only."
         ]
       }
     ],
@@ -63626,10 +63752,10 @@
         ]
       }
     ],
-    "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.": [
+    "The server must run the optional elevation gate, and the player uses Dune Pulse or the client package. BattlEye must be off, so this is for self-hosted servers only.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 149,
+        "line": 150,
         "nearby": [
           "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.",
           "What it needs",
@@ -63983,12 +64109,12 @@
     "These are the panels a whitelisted player sees in-game once the feature is active.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 162,
+        "line": 163,
         "nearby": [
           "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.",
           "The nine GM Interface panels",
           "Enlarged GM Interface panel",
-          "Player setup"
+          "0 B"
         ]
       }
     ],
@@ -64388,7 +64514,7 @@
     "This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 152,
+        "line": 153,
         "nearby": [
           "Reversible",
           "Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.",
@@ -66554,7 +66680,7 @@
     "unknown on this server": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 281,
+        "line": 341,
         "nearby": [
           "No players are authorized yet.",
           "Unnamed"
@@ -66703,7 +66829,7 @@
     "Unnamed": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 281,
+        "line": 341,
         "nearby": [
           "Status",
           "No players are authorized yet.",
@@ -66714,7 +66840,7 @@
     "Unnamed character": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 269,
+        "line": 329,
         "nearby": [
           "Check",
           "Add",
@@ -67744,6 +67870,18 @@
         ]
       }
     ],
+    "Use one client, not both: they both open on F8.": [
+      {
+        "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
+        "line": 250,
+        "nearby": [
+          "The client package is not staged on this server yet (see runtime/gm-console/README.md).",
+          "Client setup instructions (English)",
+          "Add unknown FLS ID",
+          "Add anyway"
+        ]
+      }
+    ],
     "Use only letters, numbers, dots, and hyphens.": [
       {
         "file": "console/web/src/features/server/ServerHostnameSetting.tsx",
@@ -68256,7 +68394,7 @@
     "Vehicles & Map": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 28,
+        "line": 29,
         "nearby": [
           "Items & Sets",
           "Spawn gear sets and search the full live item catalog by tier, category, quantity and quality.",
@@ -68615,7 +68753,7 @@
     "Vitals, movement and the player cheat flags (god, fly, invisible, infinite ammo/durability and more) with stat sliders.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 26,
+        "line": 27,
         "nearby": [
           "Opens first: one-click presets from the game's own admin panel - quick gameplay setups, gear sets, healkits and ammo, unlocks, location and Landsraad setups.",
           "Player",
@@ -69515,11 +69653,11 @@
     "What it needs": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 149,
+        "line": 150,
         "nearby": [
           "How access is gated",
           "The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.",
-          "The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.",
+          "The server must run the optional elevation gate, and the player uses Dune Pulse or the client package. BattlEye must be off, so this is for self-hosted servers only.",
           "Reversible"
         ]
       }
@@ -69539,7 +69677,7 @@
     "What this feature unlocks": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 138,
+        "line": 139,
         "nearby": [
           "Not loaded on",
           "yet: GM commands there are refused until that map restarts.",
@@ -69680,7 +69818,7 @@
     "Who can use it": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 147,
+        "line": 148,
         "nearby": [
           "GM Interface",
           ") that mirrors the nine panels under In-game panels — letting them manage players, items, vehicles, the world, building, sandworms, spice and debug tools live, without leaving the game.",
@@ -69925,7 +70063,7 @@
     "World & Weather": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 29,
+        "line": 30,
         "nearby": [
           "Vehicles & Map",
           "Spawn and manage vehicles, refill their water, and use the interactive map for teleport and travel.",
@@ -69937,7 +70075,7 @@
     "World flags, time-of-day presets, biome controls and sandstorm / Coriolis tools.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 29,
+        "line": 30,
         "nearby": [
           "Spawn and manage vehicles, refill their water, and use the interactive map for teleport and travel.",
           "World & Weather",
@@ -69972,7 +70110,7 @@
     "Worm & Spice": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 31,
+        "line": 32,
         "nearby": [
           "Build & AI",
           "Building flags, blueprint spawner, structure moderation and AI / actor spawning.",
@@ -70102,7 +70240,7 @@
     "yet: GM commands there are refused until that map restarts.": [
       {
         "file": "console/web/src/features/experimental/GmIngameConsole.tsx",
-        "line": 129,
+        "line": 130,
         "nearby": [
           "Authorized players",
           "Not loaded on",

@@ -1,4 +1,4 @@
-import { api, post } from "../../api/client";
+import { api, apiDownload, post } from "../../api/client";
 import { playersApi } from "../../api/players";
 
 export type GmConsoleStatus = {
@@ -28,6 +28,13 @@ export type GmPlayerLookup = {
   name: string | null;
   online: string;
   whitelisted: boolean;
+};
+
+export type GmClientStatus = {
+  ok: boolean;
+  staged: boolean;
+  fileCount: number;
+  bytes: number;
 };
 
 // One line the server gate logged in a map container. "exec" is a command a
@@ -67,6 +74,9 @@ export const gmConsoleApi = {
   status: () => api<GmConsoleStatus>("/api/gm-console/status"),
   whitelist: () => api<{ ok: boolean; entries: GmWhitelistEntry[] }>("/api/gm-console/whitelist"),
   activity: () => api<GmActivity>("/api/gm-console/activity", { cache: "no-store" }),
+  clientStatus: () => api<GmClientStatus>("/api/gm-console/client-status"),
+  clientSetup: () => api<{ ok: boolean; markdown: string }>("/api/gm-console/client-setup"),
+  downloadClient: () => apiDownload("/api/gm-console/client-files.zip"),
   lookup: (fls: string) => api<GmPlayerLookup>(`/api/gm-console/player-lookup?fls=${encodeURIComponent(fls)}`),
   addWhitelist: (fls: string, force = false) =>
     post<{ ok: boolean; added?: boolean; found: boolean; name: string | null; online: string; error?: string }>("/api/gm-console/whitelist", { fls, force }),

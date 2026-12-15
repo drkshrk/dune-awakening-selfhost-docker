@@ -227,11 +227,14 @@ export const ROUTE_ACTIONS = {
   "POST /api/settings/webhooks/test":          "settings:write",
   "GET /api/settings/experimental-tanks":      "settings:read",
   "POST /api/settings/experimental-tanks":     "settings:write",
-  // GM Ingame Console: same owner-only Settings surface. Status, allow-list and
-  // activity are read; allow-list edits are writes.
+  // GM Ingame Console: same owner-only Settings surface. Status, allow-list,
+  // activity and the client download are reads; allow-list edits are writes.
   "GET /api/gm-console/status":                "settings:read",
   "GET /api/gm-console/whitelist":             "settings:read",
   "GET /api/gm-console/activity":              "settings:read",
+  "GET /api/gm-console/client-status":         "settings:read",
+  "GET /api/gm-console/client-setup":          "settings:read",
+  "GET /api/gm-console/client-files.zip":      "settings:read",
   "GET /api/gm-console/player-lookup":         "settings:read",
   "POST /api/gm-console/whitelist":            "settings:write",
   "DELETE /api/gm-console/whitelist":          "settings:write",

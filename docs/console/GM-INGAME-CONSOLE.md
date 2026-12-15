@@ -3,7 +3,8 @@
 An opt-in, FLS-gated game-master toolkit for **self-hosted** Dune: Awakening
 servers, in the Console under **Settings → GM Console**. It changes nothing
 until an operator installs the server gate (`patches/fls-gm-gate/README.md`)
-and authorizes players. Players use it in game through Dune Pulse.
+and authorizes players. Players use it in game through Dune Pulse or the
+client package (a UE4SS mod); each player uses one of them.
 
 ## Sections
 
@@ -12,7 +13,7 @@ and authorizes players. Players use it in game through Dune Pulse.
 | **Status** (always on top) | Whether the server gate is installed, whether `run-server.sh` loads it, whether the live Hagga process has it, and how many players are authorized. |
 | **Overview** | What the in-game GM interface unlocks and how access is gated. |
 | **In-game panels** | The nine panel screenshots of the in-game GM interface. |
-| **Player setup** | Points players to Dune Pulse on GitHub. |
+| **Player setup** | Dune Pulse on GitHub, and the client package as a ZIP with English setup notes. The ZIP is built on demand from files an operator stages in `runtime/gm-console/client-files` (see `runtime/gm-console/README.md`); until then the download is off. Both clients open on F8, so a player uses one. |
 | **Authorized players** | Add players by 16-character FLS ID; the Console checks the ID against the server and shows the character name first. List and remove entries; removing an online player offers to kick them too. |
 | **Activity** | What each authorized player has switched on, and a log of recent GM commands across all maps. |
 
@@ -20,10 +21,11 @@ and authorizes players. Players use it in game through Dune Pulse.
 
 ```
 Web (SettingsPanel → GmIngameConsole)
-  → /api/gm-console/status|whitelist|player-lookup  (api/src/server.js, scopes in api/src/actions.js)
+  → /api/gm-console/status|whitelist|player-lookup|client-*  (api/src/server.js, scopes in api/src/actions.js)
     → dune gm-console … (runtime/scripts/gm-console.sh)
       → status: inspects runtime/container + live process
       → whitelist: edits runtime/container/fls-gm-whitelist.txt + Postgres name check
+      → pack: zips runtime/gm-console/client-files → generated zip
   → /api/gm-console/activity
     → api/src/gmActivity.js: runtime/game/<map>/Saved/Logs/fls-gm-activity.jsonl
       ← one JSON line per event, written by patches/fls-gm-gate
@@ -105,3 +107,6 @@ admin panel buttons or cheats that call their own server functions.
   read-back and day headers were carried over, and refused elevations share
   the strangers' limit. History read from container logs before this was not
   carried over.
+* **Client package beside Dune Pulse:** Player setup offers PR #429's client
+  package (UE4SS mod, ZIP download and setup notes) next to Dune Pulse. The
+  gate is unchanged; it serves both.

@@ -1726,6 +1726,9 @@ async function handleApi(req, res) {
   // --- GM Ingame Console (experimental feature) ---------------------------
   if (path === "/api/gm-console/status" && req.method === "GET") return gmConsoleJson(res, "gmConsoleStatus");
   if (path === "/api/gm-console/whitelist" && req.method === "GET") return gmConsoleJson(res, "gmConsoleWhitelistList");
+  if (path === "/api/gm-console/client-status" && req.method === "GET") return gmConsoleJson(res, "gmConsoleClientStatus");
+  if (path === "/api/gm-console/client-setup" && req.method === "GET") return gmConsoleClientSetupRoute(res);
+  if (path === "/api/gm-console/client-files.zip" && req.method === "GET") return gmConsoleClientDownloadRoute(res);
   if (path === "/api/gm-console/activity" && req.method === "GET") return gmActivityRoute(res);
   if (path === "/api/gm-console/player-lookup" && req.method === "GET") {
     return gmConsoleJson(res, "gmConsolePlayerLookup", { fls: url.searchParams.get("fls") || "" });
@@ -2300,6 +2303,45 @@ async function commandJson(res, operation, payload = {}) {
 async function runGmConsoleJson(args) {
   const result = await runDune(config, args, { redactOutput: false });
   return JSON.parse(String(result.stdout || "").trim() || "{}");
+}
+
+function gmConsoleClientSetupRoute(res) {
+  const file = join(config.repoRoot, "runtime/gm-console/CLIENT-SETUP-EN.md");
+  try {
+    const markdown = readFileSync(file, "utf8");
+    return json(res, 200, { ok: true, markdown });
+  } catch {
+    return json(res, 200, { ok: true, markdown: "" });
+  }
+}
+
+// The client package (UE4SS + the in-game GM interface) is the same for every
+// player; access is decided by the server's whitelist, not by the package.
+async function gmConsoleClientDownloadRoute(res) {
+  let pack;
+  try {
+    pack = await runGmConsoleJson(buildDuneArgs("gmConsolePack"));
+  } catch (err) {
+    return json(res, 503, { ok: false, error: err instanceof Error ? err.message : "Could not build the client archive." });
+  }
+  if (!pack.ok || !pack.path) {
+    return json(res, 404, { ok: false, error: pack.error || "The client payload is not staged on this server yet." });
+  }
+  const zipPath = join(config.repoRoot, pack.path);
+  let stats;
+  try {
+    stats = statSync(zipPath);
+    if (!stats.isFile()) throw new Error("not a file");
+  } catch {
+    return json(res, 404, { ok: false, error: "The client archive could not be found after packing." });
+  }
+  res.writeHead(200, withSecurityHeaders({
+    "Content-Type": "application/zip",
+    "Content-Length": String(stats.size),
+    "Content-Disposition": 'attachment; filename="dune-gm-ingame-console-client.zip"',
+    "Cache-Control": "no-store"
+  }));
+  createReadStream(zipPath).pipe(res);
 }
 
 // GM activity: the gate's activity files in each map's Saved folder, re-read

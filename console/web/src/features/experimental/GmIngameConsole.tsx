@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Activity, CheckCircle2, Download, ExternalLink, Gamepad2, Images, Info, Loader2, Plus, RefreshCw, ShieldAlert, Trash2, UserCheck, Users, XCircle } from "lucide-react";
 import { friendlyApiError } from "../../api/client";
 import { PageTabBar, usePageTabs, type PageTab } from "../../components/common/PageTabs";
-import { gmConsoleApi, isOnline, type GmConsoleStatus, type GmWhitelistEntry, type GmPlayerLookup } from "./gmConsoleApi";
+import { gmConsoleApi, isOnline, type GmClientStatus, type GmConsoleStatus, type GmWhitelistEntry, type GmPlayerLookup } from "./gmConsoleApi";
+import { saveDownload } from "../bases/saveDownload";
 import { GmActivitySection } from "./GmActivity";
 
 const DUNE_PULSE_URL = "https://github.com/DuneDocker-app/dune-pulse";
@@ -146,7 +147,7 @@ function IntroGuide() {
       <div className="gm-guide-grid">
         <article><h5>Who can use it</h5><p>Only accounts whose 16-character Funcom Live Services (FLS) ID is on the server allow-list. Everyone else is unaffected — the overlay does nothing for them.</p></article>
         <article><h5>How access is gated</h5><p>The server checks the player's FLS ID against its own allow-list when they unlock the interface and again on every GM command. Removing a player takes effect with their next command, with no restart.</p></article>
-        <article><h5>What it needs</h5><p>The server must run the optional elevation gate, and the player uses Dune Pulse. BattlEye must be off, so this is for self-hosted servers only.</p></article>
+        <article><h5>What it needs</h5><p>The server must run the optional elevation gate, and the player uses Dune Pulse or the client package. BattlEye must be off, so this is for self-hosted servers only.</p></article>
         <article><h5>Reversible</h5><p>Removing the allow-list entry or the server gate fully disables it. No permanent game files are changed.</p></article>
       </div>
       <p className="gm-warning"><ShieldAlert size={16} aria-hidden /> This grants powerful game-master abilities to the people you authorize. Only add FLS IDs you trust, and only use it on servers you operate.</p>
@@ -179,15 +180,74 @@ function ScreenshotGallery() {
   );
 }
 
+function formatBytes(bytes: number) {
+  if (!bytes) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  return `${(bytes / Math.pow(1024, i)).toFixed(i ? 1 : 0)} ${units[i]}`;
+}
+
+// Two clients reach the same server gate: Dune Pulse, or the UE4SS client
+// package from PR #429. A player uses one, since both open on F8.
 function PlayerSetupSection() {
+  const [clientStatus, setClientStatus] = useState<GmClientStatus | null>(null);
+  const [setupDoc, setSetupDoc] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  const [error, setError] = useState("");
+  const staged = clientStatus?.staged === true;
+
+  useEffect(() => {
+    gmConsoleApi.clientStatus().then(setClientStatus).catch(() => setClientStatus(null));
+    gmConsoleApi.clientSetup().then((r) => setSetupDoc(r.markdown || "")).catch(() => setSetupDoc(""));
+  }, []);
+
+  async function download() {
+    setDownloading(true);
+    setError("");
+    try {
+      await saveDownload(await gmConsoleApi.downloadClient(), "dune-gm-ingame-console-client.zip");
+    } catch (err) {
+      setError(friendlyApiError(err));
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   return (
     <section className="gm-section">
       <h4>Player setup</h4>
-      <p className="muted">Authorized players open the GM interface from Dune Pulse, a desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse and asks this server for GM rights; the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.</p>
-      <div className="gm-download-row">
-        <a className="gm-primary" href={DUNE_PULSE_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden /> Dune Pulse on GitHub</a>
-        <span className="muted">No public release yet.</span>
+      <p className="muted">Each authorized player uses one of these clients. Both ask this server for GM rights, and the server grants them only to FLS IDs under Authorized players. The game must run with BattlEye off.</p>
+      <div className="gm-setup-options">
+        <article className="gm-setup-option">
+          <h5>Dune Pulse</h5>
+          <p className="muted">A desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse.</p>
+          <div className="gm-download-row">
+            <a className="gm-primary" href={DUNE_PULSE_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden /> Dune Pulse on GitHub</a>
+            <span className="muted">No public release yet.</span>
+          </div>
+        </article>
+        <article className="gm-setup-option">
+          <h5>Client package</h5>
+          <p className="muted">A UE4SS mod with the in-game GM interface. In game, the player presses F8. The package is the same for every player.</p>
+          <div className="gm-download-row">
+            <button type="button" className="gm-primary" onClick={() => void download()} disabled={!staged || downloading}>
+              {downloading ? <Loader2 size={16} className="spin" aria-hidden /> : <Download size={16} aria-hidden />}
+              {downloading ? "Preparing…" : "Download client files"}
+            </button>
+            {staged
+              ? <span className="muted">{clientStatus?.fileCount} files · {formatBytes(clientStatus?.bytes || 0)}</span>
+              : <span className="attention-text">The client package is not staged on this server yet (see runtime/gm-console/README.md).</span>}
+          </div>
+          {error && <p role="alert" className="attention-text">{error}</p>}
+          {setupDoc && (
+            <details className="gm-doc">
+              <summary>Client setup instructions (English)</summary>
+              <pre className="gm-doc-body">{setupDoc}</pre>
+            </details>
+          )}
+        </article>
       </div>
+      <p className="attention-text">Use one client, not both: they both open on F8.</p>
     </section>
   );
 }

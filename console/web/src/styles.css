@@ -10393,6 +10393,10 @@ td :where(.service-actions, .action-row, .map-action-buttons) { max-width: 100%;
 /* Download + buttons */
 .gm-primary { display: inline-flex; align-items: center; gap: 8px; }
 .gm-download-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.gm-setup-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.gm-setup-option { display: grid; align-content: start; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.gm-setup-option h5 { margin: 0; color: var(--text-strong); font-size: 15px; }
+.gm-setup-option p { margin: 0; }
 
 /* Whitelist */
 .gm-add-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

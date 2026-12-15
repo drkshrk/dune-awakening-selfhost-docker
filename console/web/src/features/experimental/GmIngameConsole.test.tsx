@@ -13,6 +13,9 @@ vi.mock("./gmConsoleApi", async (importOriginal) => ({
     addWhitelist: vi.fn(),
     removeWhitelist: vi.fn(),
     kick: vi.fn(),
+    clientStatus: vi.fn(),
+    clientSetup: vi.fn(),
+    downloadClient: vi.fn(),
   },
 }));
 
@@ -32,6 +35,8 @@ beforeEach(() => {
   });
   vi.mocked(gmConsoleApi.whitelist).mockResolvedValue({ ok: true, entries: [{ fls: ASTER, found: true, name: "aster-vale", online: "Offline" }] });
   vi.mocked(gmConsoleApi.activity).mockResolvedValue(activity());
+  vi.mocked(gmConsoleApi.clientStatus).mockResolvedValue({ ok: true, staged: true, fileCount: 25, bytes: 23320696 });
+  vi.mocked(gmConsoleApi.clientSetup).mockResolvedValue({ ok: true, markdown: "# GM Ingame Console Client Setup" });
 });
 
 async function openSection(name: string) {
@@ -210,11 +215,36 @@ test("says so when the server gate is not installed", async () => {
   expect(screen.queryByRole("table", { name: "Recent GM commands" })).not.toBeInTheDocument();
 });
 
-test("points players to Dune Pulse on GitHub instead of a client download", async () => {
+test("Player setup offers Dune Pulse and the client package", async () => {
   render(<GmIngameConsole confirmAction={vi.fn().mockResolvedValue(true)} />);
   await openSection("Player setup");
   const link = await screen.findByRole("link", { name: /Dune Pulse on GitHub/ });
   expect(link).toHaveAttribute("href", "https://github.com/DuneDocker-app/dune-pulse");
   expect(link).toHaveAttribute("rel", "noopener noreferrer");
-  expect(screen.queryByRole("button", { name: /Download Client Files/ })).not.toBeInTheDocument();
+  expect(await screen.findByText(/25 files/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Download client files/ })).toBeEnabled();
+  expect(screen.getByText("Client setup instructions (English)")).toBeInTheDocument();
+  expect(screen.getByText("Use one client, not both: they both open on F8.")).toBeInTheDocument();
+});
+
+test("downloads the client package (the same for every player)", async () => {
+  vi.mocked(gmConsoleApi.downloadClient).mockResolvedValue({
+    headers: new Headers({ "content-disposition": 'attachment; filename="x.zip"' }),
+    blob: async () => new Blob(["zip"]),
+  } as unknown as Response);
+  Object.assign(URL, { createObjectURL: vi.fn(() => "blob:x"), revokeObjectURL: vi.fn() });
+  render(<GmIngameConsole confirmAction={vi.fn().mockResolvedValue(true)} />);
+  await openSection("Player setup");
+  await screen.findByText(/25 files/);
+  fireEvent.click(screen.getByRole("button", { name: /Download client files/ }));
+  await waitFor(() => expect(gmConsoleApi.downloadClient).toHaveBeenCalledWith());
+});
+
+test("an unstaged client package keeps the download off and says why", async () => {
+  vi.mocked(gmConsoleApi.clientStatus).mockResolvedValue({ ok: true, staged: false, fileCount: 0, bytes: 0 });
+  render(<GmIngameConsole confirmAction={vi.fn().mockResolvedValue(true)} />);
+  await openSection("Player setup");
+  expect(await screen.findByText(/The client package is not staged on this server yet/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Download client files/ })).toBeDisabled();
+  expect(screen.getByRole("link", { name: /Dune Pulse on GitHub/ })).toBeInTheDocument();
 });

@@ -1,4 +1,8 @@
 // Fictional, public fixtures for Settings -> GM Console.
+// Short stand-in for runtime/gm-console/CLIENT-SETUP-EN.md (the test server
+// does not allow ?raw imports from outside console/web).
+const clientSetup = '# GM Ingame Console \u2014 Client Setup (Windows)\n\n1. Download & unzip the client package.\n2. Copy dwmapi.dll and the ue4ss folder next to DuneSandbox-Win64-Shipping.exe.\n3. Launch the game with -nobattleye and join the server.\n4. Press F8 to open the GM interface.\n';
+
 const ASTER = '5A1E9C37B04D2F18';
 const KESTREL = '7B3D91A0E4C2F856';
 const STRANGER = '0C4F2A9E61D8B357';
@@ -14,6 +18,8 @@ export function gmConsoleData(url: URL): unknown {
     { fls: ASTER, found: true, name: 'Aster Vale', online: 'Online' },
     { fls: KESTREL, found: true, name: 'Kestrel', online: 'Offline' },
   ] };
+  if (path === '/api/gm-console/client-status') return { ok: true, staged: true, fileCount: 26, bytes: 23371606 };
+  if (path === '/api/gm-console/client-setup') return { ok: true, markdown: clientSetup };
   if (path === '/api/gm-console/player-lookup') return { ok: true, fls: (url.searchParams.get('fls') || '').toUpperCase(), found: true, name: 'Aster Vale', online: 'Online', whitelisted: true };
   if (path === '/api/gm-console/activity') return {
     ok: true,
