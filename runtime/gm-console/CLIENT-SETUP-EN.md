@@ -12,8 +12,8 @@ allow-list — without that, pressing the menu key does nothing.
 
 ## 1. Download & unzip
 
-1. The server admin downloads the package with **Download Client Files** in the
-   GM Ingame Console tab and gives you the ZIP. It only works once your FLS ID is
+1. The server admin downloads the package with **Download client files** under
+   Settings → GM Console → Player setup and gives you the ZIP. It only works once your FLS ID is
    on the server's allow-list.
 2. Unzip it into a new, empty folder first (so you can see what is inside):
    `dwmapi.dll` and a `ue4ss\` folder.

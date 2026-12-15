@@ -1,7 +1,35 @@
 // Fictional, public fixtures for Settings -> GM Console.
 // Short stand-in for runtime/gm-console/CLIENT-SETUP-EN.md (the test server
 // does not allow ?raw imports from outside console/web).
-const clientSetup = '# GM Ingame Console \u2014 Client Setup (Windows)\n\n1. Download & unzip the client package.\n2. Copy dwmapi.dll and the ue4ss folder next to DuneSandbox-Win64-Shipping.exe.\n3. Launch the game with -nobattleye and join the server.\n4. Press F8 to open the GM interface.\n';
+const clientSetup = [
+  '# GM Ingame Console \u2014 Client Setup (Windows)',
+  '',
+  'This is the mod package that opens the in-game **GM Interface** on your own PC.',
+  'You only need it if the server admin has added your **FLS ID** to the allow-list.',
+  '',
+  '> It has no effect on official servers.',
+  '',
+  '---',
+  '',
+  '## 1. Download & unzip',
+  '',
+  '1. Unzip the package into a new, empty folder.',
+  '2. You should see `dwmapi.dll` and a `ue4ss\\` folder.',
+  '',
+  '## 2. Launch without BattlEye',
+  '',
+  'In Steam: right-click *Dune: Awakening* \u2192 **Properties \u2192 Launch Options** and add:',
+  '',
+  '```',
+  '-nobattleye',
+  '```',
+  '',
+  '## 3. In the game',
+  '',
+  '1. Join the server and press **F8**.',
+  '   - **Allowed** \u2192 the GM Interface opens.',
+  '   - **Not allowed** \u2192 nothing happens; ask the admin to add your FLS ID.',
+].join('\n');
 
 const ASTER = '5A1E9C37B04D2F18';
 const KESTREL = '7B3D91A0E4C2F856';

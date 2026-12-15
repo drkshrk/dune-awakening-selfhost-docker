@@ -223,7 +223,7 @@ test("Player setup offers Dune Pulse and the client package", async () => {
   expect(link).toHaveAttribute("rel", "noopener noreferrer");
   expect(await screen.findByText(/25 files/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Download client files/ })).toBeEnabled();
-  expect(screen.getByText("Client setup instructions (English)")).toBeInTheDocument();
+  expect(screen.getByText("Client package setup instructions (English)")).toBeInTheDocument();
   expect(screen.getByText("Use one client, not both: they both open on F8.")).toBeInTheDocument();
 });
 

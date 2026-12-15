@@ -4,6 +4,7 @@ import { friendlyApiError } from "../../api/client";
 import { PageTabBar, usePageTabs, type PageTab } from "../../components/common/PageTabs";
 import { gmConsoleApi, isOnline, type GmClientStatus, type GmConsoleStatus, type GmWhitelistEntry, type GmPlayerLookup } from "./gmConsoleApi";
 import { saveDownload } from "../bases/saveDownload";
+import { SetupMarkdown } from "./SetupMarkdown";
 import { GmActivitySection } from "./GmActivity";
 
 const DUNE_PULSE_URL = "https://github.com/DuneDocker-app/dune-pulse";
@@ -239,15 +240,15 @@ function PlayerSetupSection() {
               : <span className="attention-text">The client package is not staged on this server yet (see runtime/gm-console/README.md).</span>}
           </div>
           {error && <p role="alert" className="attention-text">{error}</p>}
-          {setupDoc && (
-            <details className="gm-doc">
-              <summary>Client setup instructions (English)</summary>
-              <pre className="gm-doc-body">{setupDoc}</pre>
-            </details>
-          )}
         </article>
       </div>
       <p className="attention-text">Use one client, not both: they both open on F8.</p>
+      {setupDoc && (
+        <details className="gm-doc">
+          <summary>Client package setup instructions (English)</summary>
+          <SetupMarkdown markdown={setupDoc} />
+        </details>
+      )}
     </section>
   );
 }
