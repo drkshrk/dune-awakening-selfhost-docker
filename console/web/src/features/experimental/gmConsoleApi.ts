@@ -1,4 +1,5 @@
 import { api, post } from "../../api/client";
+import { playersApi } from "../../api/players";
 
 export type GmConsoleStatus = {
   ok: boolean;
@@ -9,6 +10,8 @@ export type GmConsoleStatus = {
   buildId: string | null;
   whitelistCount: number;
   vaultPresent: boolean;
+  // Running maps whose game process has not loaded the gate yet.
+  mapsWithoutGate?: string[];
 };
 
 export type GmWhitelistEntry = {
@@ -35,7 +38,7 @@ export type GmActivityEvent =
   | { type: "exec"; at: string; map: string; fls: string; allowed: boolean; priv: number; cheats: number[]; command: string; result?: "on" | "off" | "unchanged" | "unknown" }
   | { type: "granted"; at: string; map: string; fls: string; priv: number }
   | { type: "denied" | "revoked"; at: string; map: string; fls: string }
-  | { type: "suppressed"; at: string; map: string; fls: null; count: number };
+  | { type: "suppressed"; at: string; map: string; fls: string | null; count: number };
 
 export type GmActivityPlayer = {
   fls: string;
@@ -70,5 +73,7 @@ export const gmConsoleApi = {
   removeWhitelist: (fls: string) =>
     api<{ ok: boolean; removed: boolean }>(`/api/gm-console/whitelist?fls=${encodeURIComponent(fls)}`, { method: "DELETE" }),
   // The Players page's kick route; it accepts the FLS ID as the player id.
-  kick: (fls: string) => post<{ task: unknown }>(`/api/players/${encodeURIComponent(fls)}/kick`),
+  kick: (fls: string) => playersApi.kick(fls),
 };
+
+export const isOnline = (entry: GmWhitelistEntry) => entry.online.toLowerCase() === "online";

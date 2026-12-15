@@ -20,32 +20,48 @@ and authorizes players. Players use it in game through Dune Pulse.
 
 ```
 Web (SettingsPanel → GmIngameConsole)
-  → /api/gm-console/status|whitelist|player-lookup
-      → dune gm-console … (runtime/scripts/gm-console.sh)
+  → /api/gm-console/status|whitelist|player-lookup  (api/src/server.js, scopes in api/src/actions.js)
+    → dune gm-console … (runtime/scripts/gm-console.sh)
+      → status: inspects runtime/container + live process
+      → whitelist: edits runtime/container/fls-gm-whitelist.txt + Postgres name check
   → /api/gm-console/activity
-      → api/src/gmActivity.js: `docker logs` of each dune-server-* container
-        → [FLS-GM-Gate] lines written by patches/fls-gm-gate
+    → api/src/gmActivity.js: runtime/game/<map>/Saved/Logs/fls-gm-activity.jsonl
+      ← one JSON line per event, written by patches/fls-gm-gate
 ```
+
+The elevation gate itself is `patches/fls-gm-gate/`. `runtime/container/run-server.sh`
+loads it whenever `runtime/container/libdune_fls_gm_gate.so` is staged.
 
 ## Activity
 
-The gate logs every command a player sends through `ServerExecRPC`, at the
+The gate records every command a player sends through `ServerExecRPC`, at the
 server's `CanServerExec` check: allowed or refused, the player's FLS ID as the
-server knows it, their GM level and the cheat modes in their controller's
-cheat array. It also logs GM grants, refused elevations and removals.
+server knows it, their GM level and the cheat modes in their controller's cheat
+array. It also records GM grants, refused elevations, removals, the gate's own
+switches and God's state before and after each `God` command. The game checks each command twice; the gate records it once.
+Each player may record 20 commands per 10 seconds (200 for the whole map), so
+one player cannot push other players' entries out. Refused commands from players
+who are not on the allow-list get a much smaller budget (2 per player, 20 per
+map), and so do refused elevations, so ordinary accounts cannot rotate GM
+history away. Dropped entries are
+counted per player.
 
-The console reads these lines from every running map container once a minute
-(and on page load when the last read is over 10 s old), and keeps them in
-`runtime/generated/gm-activity.json` (last 5,000), so they survive a container
-being recreated. The first read of a container covers its last seven days.
+The entries go to `fls-gm-activity.jsonl` in the map's `Saved/Logs` folder
+(`runtime/game/<map>/Saved/Logs`; the game process runs as an unprivileged user
+and owns that folder, while `Saved` itself may belong to root), so
+they survive a container being recreated; the file is rotated at 2 MB, keeping
+`.1` and `.2`. The Console reads these files when the Activity section loads or
+refreshes, reading only what was appended since the last read, and shows the
+newest 5,000 entries. The
+same lines also appear as `[FLS-GM-Gate]` in the map's container log.
 
 For each player, the page shows the state since their latest GM grant:
 
 * **Server** (solid tags): no stamina cost, no power cost, infinite ammo and
   infinite ammo without reload, read from the server at the player's last
-  command, and updated by the gate's own switch lines. God mode too: `God`
+  command and updated by the gate's own switch lines. God mode too: `God`
   takes no argument and flips, so the gate reads the character's
-  `bCanBeDamaged` before and after the command (`GOD FLS=… before=… after=…`).
+  `bCanBeDamaged` before and after the command.
 * **As last set** (dashed tags): Fly, Ghost, Demigod and other switches,
   worked out from the commands sent. God shows here only for a map whose gate
   predates the God read-back. The game can clear these without a command, for
@@ -57,8 +73,8 @@ then the date); hovering a time shows the full timestamp in your time zone.
 Each `God` row says what the gate read: turned on, turned off, no change (the
 command did nothing) or not read (no character).
 
-A removal, a refused command or a new grant (such as after map travel) ends
-the earlier state. An offline player shows nothing active.
+A removal, a refused command or a new grant ends the earlier state. An offline
+player shows nothing active.
 
 **Not seen:** actions that never reach `CanServerExec`, such as the game's own
 admin panel buttons or cheats that call their own server functions.
@@ -74,8 +90,7 @@ admin panel buttons or cheats that call their own server functions.
   (`POST /api/players/<FLS ID>/kick`).
 * The game's admin password is never accepted while the gate is loaded.
 * The endpoints are owner-only Settings scopes, never reachable with an API key
-  or an addon. The gate caps its command lines at 40 per 10 seconds so a
-  client cannot flood a map's log.
+  or an addon.
 
 ## Changes
 
@@ -85,3 +100,8 @@ admin panel buttons or cheats that call their own server functions.
 * **God read-back and day headers:** the gate logs God's before and after
   state, which replaces the inferred God tag; the command list gained day
   headers. Needs a map restart to load the new gate.
+* **PR #429's activity file:** the gate writes `fls-gm-activity.jsonl` instead
+  of the console reading container logs, with per-player log limits; God
+  read-back and day headers were carried over, and refused elevations share
+  the strangers' limit. History read from container logs before this was not
+  carried over.

@@ -1,108 +1,40 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { activityResponse, collectGmActivity, deriveActivity, mergeEvents, parseGateLine, readStore } from "../src/gmActivity.js";
+import { activityResponse, collectGmActivity, deriveActivity, normalizeEvent } from "../src/gmActivity.js";
 
 const FLS = "372E084875362EE5";
 const OTHER = "78304A1B2C3DF856";
-const C = "dune-server-survival-1";
+const MAP = "survival-1";
 
-const line = (at, text) => `${at} [FLS-GM-Gate] ${text}`;
-const exec = (at, cmd, { fls = FLS, allowed = 1, priv = "ff", cheats = "" } = {}) =>
-  parseGateLine(line(at, `EXEC allowed=${allowed} FLS=${fls} priv=0x${priv} cheats=${cheats} cmd=${cmd}`), C);
-const granted = (at, fls = FLS, container = C) =>
-  parseGateLine(line(at, `GRANTED privileges (0xff) for whitelisted FLS=${fls}`), container);
+const exec = (at, command, { fls = FLS, allowed = true, priv = 255, cheats = [] } = {}, map = MAP) =>
+  normalizeEvent({ at, type: "exec", allowed, fls, priv, cheats, command }, map);
+const granted = (at, fls = FLS, map = MAP) => normalizeEvent({ at, type: "granted", fls, priv: 255 }, map);
+const sw = (at, mode, clear, value) => normalizeEvent({ at, type: "switch", fls: FLS, mode, clear, value }, MAP);
 
-test("parses each gate line the page uses", () => {
-  assert.deepEqual(exec("2026-12-13T15:53:00.1Z", "AddItemToInventory Spice 100", { cheats: "3,5" }), {
-    at: "2026-12-13T15:53:00.1Z", map: "survival-1", type: "exec", allowed: true, fls: FLS,
+test("normalizes each event type the gate writes", () => {
+  assert.deepEqual(exec("2026-12-13T15:53:00.100Z", "AddItemToInventory Spice 100", { cheats: [3, 5] }), {
+    at: "2026-12-13T15:53:00.100Z", map: MAP, type: "exec", allowed: true, fls: FLS,
     priv: 255, cheats: [3, 5], command: "AddItemToInventory Spice 100",
   });
   assert.equal(granted("2026-12-13T15:52:00Z").type, "granted");
-  assert.deepEqual(parseGateLine(line("2026-12-13T15:52:00Z", `SWITCH FLS=${FLS} name=SetStaminaConsumption value=1`), "dune-server-deepdesert-1-59"),
-    { at: "2026-12-13T15:52:00Z", map: "deepdesert-1-59", type: "switch", fls: FLS, name: "SetStaminaConsumption", value: true });
-  assert.equal(parseGateLine(line("2026-12-13T15:40:00Z", `DENIED elevation for FLS=${OTHER}`), C).type, "denied");
-  assert.equal(parseGateLine(line("2026-12-13T15:40:00Z", `REVOKED privileges (0xff) for FLS=${FLS}: not on the whitelist`), C).type, "revoked");
-  assert.equal(parseGateLine(line("2026-12-13T15:40:00Z", "EXEC-SUPPRESSED count=12"), C).count, 12);
+  assert.deepEqual(sw("2026-12-13T15:52:00Z", 3, -1, true),
+    { at: "2026-12-13T15:52:00Z", map: MAP, type: "switch", fls: FLS, mode: 3, clear: -1, value: true });
+  assert.equal(normalizeEvent({ at: "2026-12-13T15:40:00Z", type: "denied", fls: OTHER }, MAP).type, "denied");
+  assert.equal(normalizeEvent({ at: "2026-12-13T15:40:00Z", type: "revoked", fls: FLS }, MAP).type, "revoked");
+  assert.deepEqual(normalizeEvent({ at: "2026-12-13T15:40:00Z", type: "suppressed", fls: null, count: 12 }, MAP),
+    { at: "2026-12-13T15:40:00Z", map: MAP, type: "suppressed", fls: null, count: 12 });
 });
 
-const god = (at, before, after, fls = FLS) =>
-  parseGateLine(line(at, `GOD FLS=${fls} before=${before} after=${after}`), C);
-
-test("parses the God read-back, with ? as unknown", () => {
-  assert.deepEqual(god("2026-12-13T18:00:00.000100Z", 0, 1),
-    { at: "2026-12-13T18:00:00.000100Z", map: "survival-1", type: "god", fls: FLS, before: false, after: true });
-  assert.equal(god("2026-12-13T18:00:00Z", "?", "?").after, null);
-});
-
-test("each God command shows what the server read: on, off, no change or unknown", () => {
-  const events = [
-    granted("2026-12-13T18:00:00Z"),
-    exec("2026-12-13T18:01:00.000000Z", "God"), god("2026-12-13T18:01:00.000300Z", 0, 1),
-    exec("2026-12-13T18:02:00.000000Z", "God"), god("2026-12-13T18:02:00.000300Z", 1, 0),
-    exec("2026-12-13T18:03:00.000000Z", "God"), god("2026-12-13T18:03:00.000300Z", 0, 0),
-    exec("2026-12-13T18:04:00.000000Z", "God"), god("2026-12-13T18:04:00.000300Z", "?", "?"),
-    exec("2026-12-13T18:05:00.000000Z", "God"),
-  ];
-  const rows = activityResponse({ events }).events.filter((e) => e.type === "exec").reverse();
-  assert.deepEqual(rows.map((e) => e.result), ["on", "off", "unchanged", "unknown", undefined]);
-  assert.equal(activityResponse({ events }).events.some((e) => e.type === "god"), false);
-});
-
-test("a God read-back replaces the inferred God tag with the server's value", () => {
-  const on = deriveActivity([
-    granted("2026-12-13T18:00:00Z"),
-    exec("2026-12-13T18:01:00.000000Z", "God"), god("2026-12-13T18:01:00.000300Z", 0, 1),
-    exec("2026-12-13T18:02:00Z", "Fly"),
-  ])[0];
-  assert.equal(on.live.god, true);
-  assert.deepEqual(on.lastSet, ["fly"]);
-
-  // The command did nothing: the server says off, though a toggle count says on.
-  const unchanged = deriveActivity([
-    granted("2026-12-13T18:00:00Z"),
-    exec("2026-12-13T18:01:00.000000Z", "God"), god("2026-12-13T18:01:00.000300Z", 0, 0),
-  ])[0];
-  assert.equal(unchanged.live.god, false);
-  assert.deepEqual(unchanged.lastSet, []);
-
-  // An older gate writes no GOD line: the inferred tag stays.
-  const old = deriveActivity([granted("2026-12-13T18:00:00Z"), exec("2026-12-13T18:01:00Z", "God")])[0];
-  assert.equal(old.live.god, null);
-  assert.deepEqual(old.lastSet, ["god"]);
-});
-
-test("ignores other gate lines, other output and untimed lines", () => {
-  assert.equal(parseGateLine(line("2026-12-13T15:40:00Z", "Source=builtin | Build=2201293-0-shipping"), C), null);
-  assert.equal(parseGateLine("2026-12-13T15:40:00Z LogNet: player joined", C), null);
-  assert.equal(parseGateLine(`[FLS-GM-Gate] GRANTED privileges (0xff) for whitelisted FLS=${FLS}`, C), null);
-});
-
-test("merge skips the line repeated at the cursor and keeps order", () => {
-  const store = { cursors: {}, events: [] };
-  mergeEvents(store, C, [granted("2026-12-13T15:52:00Z"), exec("2026-12-13T15:53:00Z", "God")]);
-  mergeEvents(store, C, [exec("2026-12-13T15:53:00Z", "God"), exec("2026-12-13T15:54:00Z", "Fly")]);
-  assert.equal(store.events.length, 3);
-  assert.equal(store.cursors[C], "2026-12-13T15:54:00Z");
-});
-
-test("the game's second check of one command is kept once, a later repeat twice", () => {
-  const store = { cursors: {}, events: [] };
-  mergeEvents(store, C, [
-    granted("2026-12-13T17:38:34.659779340Z"),
-    exec("2026-12-13T17:39:51.003009909Z", "God"),
-    exec("2026-12-13T17:39:51.003030970Z", "God"),
-  ]);
-  assert.equal(store.events.filter((e) => e.type === "exec").length, 1);
-  assert.deepEqual(deriveActivity(store.events)[0].lastSet, ["god"]);
-
-  // Across two reads, and a second press a second later, still counts.
-  mergeEvents(store, C, [exec("2026-12-13T17:39:51.010000000Z", "God")]);
-  mergeEvents(store, C, [exec("2026-12-13T17:39:52.100000000Z", "God"), exec("2026-12-13T17:39:52.100020000Z", "God")]);
-  assert.equal(store.events.filter((e) => e.type === "exec").length, 2);
-  assert.deepEqual(deriveActivity(store.events)[0].lastSet, []);
+test("ignores unknown types, untimed rows and bad ids", () => {
+  assert.equal(normalizeEvent({ at: "2026-12-13T15:40:00Z", type: "other" }, MAP), null);
+  assert.equal(normalizeEvent({ type: "granted", fls: FLS }, MAP), null);
+  assert.equal(normalizeEvent(null, MAP), null);
+  assert.equal(normalizeEvent({ at: "2026-12-13T15:40:00Z", type: "denied", fls: "<script>" }, MAP).fls, null);
+  assert.equal(exec("2026-12-13T15:40:00Z", "x".repeat(500)).command.length, 160);
 });
 
 test("state since the grant: toggles, movement, switches and live cheats", () => {
@@ -115,84 +47,169 @@ test("state since the grant: toggles, movement, switches and live cheats", () =>
     exec("2026-12-13T15:54:10Z", "Demigod 1"),
     exec("2026-12-13T15:54:20Z", "Demigod 0"),
     exec("2026-12-13T15:54:30Z", "InventoryEnableRestrictions 0"),
-    exec("2026-12-13T15:55:00Z", "WeaponInfiniteAmmoReload 1", { cheats: "3" }),
-    parseGateLine(line("2026-12-13T15:55:00Z", `SWITCH FLS=${FLS} name=WeaponInfiniteAmmoReload value=1`), C),
-    exec("2026-12-13T15:56:00Z", "WeaponInfiniteAmmo 1", { cheats: "3,6" }),
-    parseGateLine(line("2026-12-13T15:56:00Z", `SWITCH FLS=${FLS} name=WeaponInfiniteAmmo value=1`), C),
+    exec("2026-12-13T15:55:00Z", "WeaponInfiniteAmmoReload 1", { cheats: [3] }),
+    sw("2026-12-13T15:55:00Z", 6, 5, true),
+    exec("2026-12-13T15:56:00Z", "WeaponInfiniteAmmo 1", { cheats: [3, 6] }),
+    sw("2026-12-13T15:56:00Z", 5, 6, true),
   ];
   const [player] = deriveActivity(events);
   assert.equal(player.elevated, true);
-  assert.equal(player.map, "survival-1");
+  assert.equal(player.map, MAP);
   assert.deepEqual(player.lastSet, ["fly", "god", "noInventoryLimits"]);
-  assert.deepEqual(player.live, { checkedAt: "2026-12-13T15:56:00Z", cheats: [3, 5] });
+  assert.deepEqual(player.live, { checkedAt: "2026-12-13T15:56:00Z", cheats: [3, 5], god: null });
 
   const walked = deriveActivity([...events, exec("2026-12-13T15:57:00Z", "Walk")]);
   assert.deepEqual(walked[0].lastSet, ["god", "noInventoryLimits"]);
 });
 
 test("a revoke, a refused command or a new grant ends the earlier state", () => {
-  const base = [granted("2026-12-13T15:52:00Z"), exec("2026-12-13T15:53:00Z", "God", { cheats: "3" })];
-  const revoked = deriveActivity([...base, parseGateLine(line("2026-12-13T15:54:00Z", `REVOKED privileges (0xff) for FLS=${FLS}: not on the whitelist`), C)]);
+  const base = [granted("2026-12-13T15:52:00Z"), exec("2026-12-13T15:53:00Z", "God", { cheats: [3] })];
+  const revoked = deriveActivity([...base, normalizeEvent({ at: "2026-12-13T15:54:00Z", type: "revoked", fls: FLS }, MAP)]);
   assert.equal(revoked[0].elevated, false);
   assert.deepEqual(revoked[0].lastSet, []);
   assert.equal(revoked[0].live, null);
 
-  const refused = deriveActivity([...base, exec("2026-12-13T15:54:00Z", "Fly", { allowed: 0, priv: "00" })]);
+  const refused = deriveActivity([...base, exec("2026-12-13T15:54:00Z", "Fly", { allowed: false, priv: 0 })]);
   assert.equal(refused[0].elevated, false);
 
-  const travelled = deriveActivity([...base, granted("2026-12-13T16:00:00Z", FLS, "dune-server-deepdesert-1-59")]);
+  const travelled = deriveActivity([...base, granted("2026-12-13T16:00:00Z", FLS, "deepdesert-1-59")]);
   assert.equal(travelled[0].map, "deepdesert-1-59");
   assert.deepEqual(travelled[0].lastSet, []);
   assert.equal(travelled[0].live, null);
 });
 
 test("commands without a grant are logged but give no player state", () => {
-  const store = mergeEvents({ cursors: {}, events: [] }, C, [exec("2026-12-13T15:40:00Z", "God", { fls: OTHER, allowed: 0, priv: "00" })]);
-  const response = activityResponse(store);
+  const response = activityResponse([exec("2026-12-13T15:40:00Z", "God", { fls: OTHER, allowed: false, priv: 0 })]);
   assert.deepEqual(response.players, []);
   assert.equal(response.events.length, 1);
   assert.equal(response.events[0].allowed, false);
 });
 
-test("collect reads only map containers and resumes from each cursor", async () => {
+test("collects every map's activity file, including the rotated one, oldest first", () => {
   const root = mkdtempSync(join(tmpdir(), "gm-activity-"));
   try {
-    const calls = [];
-    const logs = {
-      [C]: [line("2026-12-13T15:52:00Z", `GRANTED privileges (0xff) for whitelisted FLS=${FLS}`), "2026-12-13T15:52:01Z LogNet: noise"],
-    };
-    const docker = async (args, { onLine } = {}) => {
-      calls.push(args);
-      if (args[0] === "ps") return `dune-postgres\n${C}\ndune-director\n`;
-      for (const entry of logs[args.at(-1)] || []) onLine(entry);
-      return "";
-    };
-    await collectGmActivity(root, { docker, now: Date.parse("2026-12-13T16:00:00Z") });
-    assert.deepEqual(calls.filter((a) => a[0] === "logs").map((a) => a.at(-1)), [C]);
-    assert.equal(calls[1][3], "2026-12-06T16:00:00.000Z");
-    assert.equal(readStore(root).events.length, 1);
+    const saved = (map) => { const dir = join(root, "runtime/game", map, "Saved", "Logs"); mkdirSync(dir, { recursive: true }); return dir; };
+    const line = (row) => `${JSON.stringify(row)}\n`;
+    writeFileSync(join(saved("survival-1"), "fls-gm-activity.jsonl.1"), line({ at: "2026-12-13T15:00:00.000Z", type: "granted", fls: FLS, priv: 255 }));
+    writeFileSync(join(saved("survival-1"), "fls-gm-activity.jsonl"),
+      line({ at: "2026-12-13T15:10:00.000Z", type: "exec", allowed: true, fls: FLS, priv: 255, cheats: [], command: "Fly" }) + "not json\n");
+    writeFileSync(join(saved("deepdesert-1-8"), "fls-gm-activity.jsonl"), line({ at: "2026-12-13T15:05:00.000Z", type: "denied", fls: OTHER }));
+    saved("overmap");
 
-    await collectGmActivity(root, { docker, now: Date.parse("2026-12-13T16:01:00Z") });
-    assert.equal(calls.at(-1)[3], "2026-12-13T15:59:55.000Z");
-    assert.equal(readStore(root).events.length, 1);
+    let events = collectGmActivity(root);
+    assert.deepEqual(events.map((e) => [e.map, e.type]), [["survival-1", "granted"], ["deepdesert-1-8", "denied"], ["survival-1", "exec"]]);
+
+    // A changed file is read again; an unchanged one comes from the cache.
+    appendFileSync(join(saved("survival-1"), "fls-gm-activity.jsonl"), line({ at: "2026-12-13T15:20:00.000Z", type: "revoked", fls: FLS }));
+    events = collectGmActivity(root);
+    assert.equal(events.at(-1).type, "revoked");
+    assert.equal(events.length, 4);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("a container with no gate lines still advances its cursor", async () => {
+test("no game folder means no activity", () => {
   const root = mkdtempSync(join(tmpdir(), "gm-activity-"));
   try {
-    const calls = [];
-    const docker = async (args) => {
-      calls.push(args);
-      return args[0] === "ps" ? `${C}\n` : "";
-    };
-    await collectGmActivity(root, { docker, now: Date.parse("2026-12-13T16:00:00Z") });
-    assert.equal(readStore(root).cursors[C], "2026-12-13T15:59:55.000Z");
-    await collectGmActivity(root, { docker, now: Date.parse("2026-12-13T16:01:00Z") });
-    assert.equal(calls.at(-1)[3], "2026-12-13T15:59:55.000Z");
+    assert.deepEqual(collectGmActivity(root), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("reads only what was appended, waits for a line still being written, and follows rotation", () => {
+  const root = mkdtempSync(join(tmpdir(), "gm-activity-"));
+  try {
+    const dir = join(root, "runtime/game/survival-1/Saved/Logs");
+    mkdirSync(dir, { recursive: true });
+    const file = join(dir, "fls-gm-activity.jsonl");
+    const row = (at, type) => JSON.stringify({ at, type, fls: FLS, priv: 255 });
+    writeFileSync(file, `${row("2026-12-13T15:00:00.000Z", "granted")}\n${row("2026-12-13T15:01:00.000Z", "revoked").slice(0, 20)}`);
+    assert.equal(collectGmActivity(root).length, 1, "a half-written line is not read yet");
+    writeFileSync(file, `${row("2026-12-13T15:00:00.000Z", "granted")}\n${row("2026-12-13T15:01:00.000Z", "revoked")}\n`);
+    assert.deepEqual(collectGmActivity(root).map((e) => e.type), ["granted", "revoked"]);
+
+    // Rotation: the old file becomes .1 and a new, smaller file starts.
+    renameSync(file, `${file}.1`);
+    writeFileSync(file, `${row("2026-12-13T15:02:00.000Z", "granted")}\n`);
+    assert.deepEqual(collectGmActivity(root).map((e) => e.at), ["2026-12-13T15:00:00.000Z", "2026-12-13T15:01:00.000Z", "2026-12-13T15:02:00.000Z"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// Lines written by the gate's own activity_write (built and run from
+// patches/fls-gm-gate/fls_gm_gate.c with a test main), including a command with
+// a quote, a backslash and a control character, which the gate replaces.
+const GATE_OUTPUT = [
+  '{"at":"2026-12-14T08:21:08.428Z","type":"exec","allowed":true,"fls":"A1B2C3D4E5F60718","priv":255,"cheats":[3,5],"command":"Say ?hi? ? ok?"}',
+  '{"at":"2026-12-14T08:21:08.429Z","type":"switch","fls":"A1B2C3D4E5F60718","mode":5,"clear":6,"value":true}',
+  '{"at":"2026-12-14T08:21:08.429Z","type":"suppressed","fls":null,"count":3}',
+  '{"at":"2026-12-14T08:21:08.429Z","type":"granted","fls":"A1B2C3D4E5F60718","priv":255}',
+];
+
+test("parses the lines the gate writes", () => {
+  const events = GATE_OUTPUT.map((line) => normalizeEvent(JSON.parse(line), MAP));
+  assert.deepEqual(events.map((e) => e && e.type), ["exec", "switch", "suppressed", "granted"]);
+  assert.equal(events[0].command, "Say ?hi? ? ok?");
+  assert.deepEqual(events[0].cheats, [3, 5]);
+  assert.deepEqual([events[1].mode, events[1].clear, events[1].value], [5, 6, true]);
+  assert.equal(events[2].count, 3);
+});
+
+test("the gate source still writes the fields the console reads", () => {
+  const source = readFileSync(join(fileURLToPath(new URL("../../../", import.meta.url)), "patches/fls-gm-gate/fls_gm_gate.c"), "utf8");
+  for (const field of ['\\"type\\":\\"exec\\"', '\\"allowed\\"', '\\"fls\\"', '\\"priv\\"', '\\"cheats\\"', '\\"command\\"',
+    '\\"type\\":\\"switch\\"', '\\"mode\\"', '\\"clear\\"', '\\"value\\"', '\\"type\\":\\"granted\\"', '\\"type\\":\\"denied\\"',
+    '\\"type\\":\\"revoked\\"', '\\"type\\":\\"suppressed\\"', '\\"count\\"',
+    '\\"type\\":\\"god\\"', '\\"before\\"', '\\"after\\"']) {
+    assert.ok(source.includes(field), `fls_gm_gate.c no longer writes ${field}`);
+  }
+});
+
+const god = (at, before, after, fls = FLS, map = MAP) => normalizeEvent({ at, type: "god", fls, before, after }, map);
+
+test("normalizes the god line, with null for a state that was not read", () => {
+  assert.deepEqual(god("2026-12-13T15:53:00Z", false, true),
+    { at: "2026-12-13T15:53:00Z", map: MAP, type: "god", fls: FLS, before: false, after: true });
+  assert.equal(god("2026-12-13T15:53:00Z", null, "yes").after, null);
+});
+
+test("each allowed God row gets the result the gate read", () => {
+  const events = [
+    granted("2026-12-13T15:52:00Z"),
+    exec("2026-12-13T15:53:00.000Z", "God"),
+    god("2026-12-13T15:53:00.001Z", false, true),
+    exec("2026-12-13T15:53:10.000Z", "God"),
+    god("2026-12-13T15:53:10.001Z", true, false),
+    exec("2026-12-13T15:53:20.000Z", "god "),
+    god("2026-12-13T15:53:20.001Z", false, false),
+    exec("2026-12-13T15:53:30.000Z", "God"),
+    god("2026-12-13T15:53:30.001Z", null, null),
+    exec("2026-12-13T15:53:40.000Z", "God"),
+    exec("2026-12-13T15:53:50.000Z", "God", { allowed: false, priv: 0 }),
+  ];
+  const { events: rows } = activityResponse(events);
+  assert.deepEqual(rows.filter((e) => e.type === "exec").reverse().map((e) => e.result),
+    ["on", "off", "unchanged", "unknown", undefined, undefined]);
+  assert.equal(rows.some((e) => e.type === "god"), false);
+});
+
+test("the server's God state replaces the inferred one and survives a switch", () => {
+  const events = [
+    granted("2026-12-13T15:52:00Z"),
+    exec("2026-12-13T15:53:00.000Z", "God"),
+    god("2026-12-13T15:53:00.001Z", false, true),
+    exec("2026-12-13T15:54:00Z", "SetStaminaConsumption 1"),
+    sw("2026-12-13T15:54:00Z", 3, -1, true),
+  ];
+  const [player] = deriveActivity(events);
+  assert.equal(player.live.god, true);
+  assert.deepEqual(player.live.cheats, [3]);
+  assert.deepEqual(player.lastSet, []);
+  // Without a god line (an older gate) God stays inferred.
+  const [old] = deriveActivity(events.filter((e) => e.type !== "god"));
+  assert.equal(old.live.god, null);
+  assert.deepEqual(old.lastSet, ["god"]);
 });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Activity, CheckCircle2, Download, ExternalLink, Gamepad2, Images, Info, Loader2, Plus, RefreshCw, ShieldAlert, Trash2, UserCheck, Users, XCircle } from "lucide-react";
 import { friendlyApiError } from "../../api/client";
 import { PageTabBar, usePageTabs, type PageTab } from "../../components/common/PageTabs";
-import { gmConsoleApi, type GmConsoleStatus, type GmWhitelistEntry, type GmPlayerLookup } from "./gmConsoleApi";
+import { gmConsoleApi, isOnline, type GmConsoleStatus, type GmWhitelistEntry, type GmPlayerLookup } from "./gmConsoleApi";
 import { GmActivitySection } from "./GmActivity";
 
 const DUNE_PULSE_URL = "https://github.com/DuneDocker-app/dune-pulse";
@@ -62,9 +62,17 @@ export function GmIngameConsole({ confirmAction }: { confirmAction: Confirm }) {
     }
   }, []);
 
+  // The activity poll only needs the allow-list (it carries online status).
+  const refreshWhitelist = useCallback(async () => {
+    const w = await gmConsoleApi.whitelist();
+    setWhitelist(w.entries || []);
+  }, []);
+
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
-    const timer = window.setInterval(() => { void gmConsoleApi.status().then(setStatus).catch(() => {}); }, 10000);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void gmConsoleApi.status().then(setStatus).catch(() => {});
+    }, 10000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -80,7 +88,7 @@ export function GmIngameConsole({ confirmAction }: { confirmAction: Confirm }) {
           {shows("gm.panels") && <ScreenshotGallery />}
           {shows("gm.playerSetup") && <PlayerSetupSection />}
           {shows("gm.players") && <WhitelistManager whitelist={whitelist} onChanged={() => void refresh()} confirmAction={confirmAction} />}
-          {shows("gm.activity") && <GmActivitySection whitelist={whitelist} onRefreshPlayers={refresh} />}
+          {shows("gm.activity") && <GmActivitySection whitelist={whitelist} onRefreshPlayers={refreshWhitelist} />}
         </div>
       </div>
     </div>
@@ -116,6 +124,9 @@ function StatusCard({ status, loading, onRefresh }: { status: GmConsoleStatus | 
           <div><dt>Build</dt><dd>{status.buildId || "—"}</dd></div>
           <div><dt>Authorized players</dt><dd>{status.whitelistCount}</dd></div>
         </dl>
+      )}
+      {(status?.mapsWithoutGate?.length ?? 0) > 0 && (
+        <p className="attention-text" role="status">Not loaded on {status?.mapsWithoutGate?.join(", ")} yet: GM commands there are refused until that map restarts.</p>
       )}
     </section>
   );
@@ -226,7 +237,7 @@ function WhitelistManager({ whitelist, onChanged, confirmAction }: { whitelist: 
     try {
       await gmConsoleApi.removeWhitelist(entry.fls);
       onChanged();
-      const online = entry.online.toLowerCase() === "online";
+      const online = isOnline(entry);
       if (online && await confirmAction(`${label} is online. Switches already on, such as God mode or Fly, stay on until they log out. Kick them now?`, { title: "Kick from the server", confirmLabel: "Kick now", cancelLabel: "Keep online", danger: true })) {
         await gmConsoleApi.kick(entry.fls);
         setNotice(`Kick sent for ${label}.`);
@@ -268,7 +279,7 @@ function WhitelistManager({ whitelist, onChanged, confirmAction }: { whitelist: 
           <div className="gm-wl-row" role="row" key={entry.fls}>
             <span className="gm-mono">{entry.fls}</span>
             <span>{entry.found ? (entry.name || "Unnamed") : <em className="muted">unknown on this server</em>}</span>
-            <span className={`gm-online ${entry.online.toLowerCase() === "online" ? "on" : "off"}`}>{entry.found ? entry.online : "—"}</span>
+            <span className={`gm-online ${isOnline(entry) ? "on" : "off"}`}>{entry.found ? entry.online : "—"}</span>
             <span><button type="button" className="gm-icon-danger" onClick={() => void remove(entry)} disabled={busy} aria-label={`Remove ${entry.fls}`}><Trash2 size={15} aria-hidden /></button></span>
           </div>
         ))}

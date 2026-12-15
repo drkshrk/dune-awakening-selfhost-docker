@@ -3,7 +3,8 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { GmIngameConsole } from "./GmIngameConsole";
 import { gmConsoleApi, type GmActivity } from "./gmConsoleApi";
 
-vi.mock("./gmConsoleApi", () => ({
+vi.mock("./gmConsoleApi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./gmConsoleApi")>()),
   gmConsoleApi: {
     status: vi.fn(),
     whitelist: vi.fn(),
@@ -85,7 +86,7 @@ async function removeAster(confirmAction: Parameters<typeof GmIngameConsole>[0][
 test("removing an online player offers a kick and sends it", async () => {
   vi.mocked(gmConsoleApi.whitelist).mockResolvedValue({ ok: true, entries: [{ fls: ASTER, found: true, name: "aster-vale", online: "Online" }] });
   vi.mocked(gmConsoleApi.removeWhitelist).mockResolvedValue({ ok: true, removed: true });
-  vi.mocked(gmConsoleApi.kick).mockResolvedValue({ task: {} });
+  vi.mocked(gmConsoleApi.kick).mockResolvedValue({ task: {} } as Awaited<ReturnType<typeof gmConsoleApi.kick>>);
   const confirmAction = vi.fn().mockResolvedValue(true);
   await removeAster(confirmAction);
   await waitFor(() => expect(gmConsoleApi.kick).toHaveBeenCalledWith(ASTER));

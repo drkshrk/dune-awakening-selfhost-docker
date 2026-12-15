@@ -36,7 +36,7 @@ import { buildingUnlockStatus, buildingUnlockStatusOf, customizationGrantGroups,
 import { buildBroadcastCommand, buildShutdownBroadcastCommand, publishCarePackageWhisper, publishServerCommand } from "./rmq.js";
 import { clearCarePackageHistory, enableCarePackage, ensureCarePackageServerPersona, grantEligibleCarePackages, grantCarePackage, retryCarePackageGrant, runCarePackageAutoScan, maintainCarePackageHistory, saveCarePackageConfig, carePackageCapabilities, carePackageConfig, carePackageEligiblePlayers, carePackageHistory } from "./carePackage.js";
 import { readJsonBody, readMultipartForm, readRawBody, streamRequestToFile } from "./httpSafety.js";
-import { activityResponse, collectGmActivity, gateInstalled, readStore as readGmActivityStore } from "./gmActivity.js";
+import { activityResponse, collectGmActivity, gateInstalled } from "./gmActivity.js";
 import { buildMapStatusResponse, buildMapsListResponse, buildServerStatusResponse, parseBackupAutoStatus, parseBackupListRows, parseSystemBackupAutoStatus } from "./statusParsers.js";
 import { assertInstalledAddonPermission, fetchCommunityAddons, installCommunityAddon, installedAddonContentPath, listInstalledAddons, removeInstalledAddon, setInstalledAddonEnabled, syncInstalledAddonLifecycle, updateCommunityAddon } from "./addons.js";
 import { ADDON_TEST_PREVIEW_PATH, createAddonTesting, TEST_ADDON_ACTIONS } from "./services/addonTesting.js";
@@ -115,7 +115,7 @@ import { saveMarketBotSettings } from "./services/marketBotSettings.js";
 import { loadMarketSeedPlan } from "./addonSeedJob.js";
 import { readMarketItemOverrides, saveMarketItemOverrides, readUnsafeTemplateIds, readVendorOnlyTemplateIds, readContentByTemplate, marketContentPackStatus, listBotItemCatalogPickerItems, getOverrideRow, isRowEnabled, newItemKey } from "./services/marketItemOverrides.js";
 import { autoRefillPublicState, clampAutoRefillNextRun, createAutoRefillScheduler, setBaseAutoRefill } from "./services/autoRefill.js";
-import { autoRefillWaterPublicState, clampAutoRefillWaterNextRun, createAutoRefillWaterScheduler, setBaseAutoRefillWater } from "./services/autoRefillWater.js";
+import { autoRefillWaterPublicState, clampAutoRefillWaterNextRun, createAutoRefillWaterScheduler, readAutoRefillWaterState, setBaseAutoRefillWater, setCargoAutoRefillWater } from "./services/autoRefillWater.js";
 import { autoRefillSettingsView, saveAutoRefillSettings } from "./services/autoRefillSettings.js";
 import { calculateAlwaysOnHostMemorySafety } from "./services/hostMemorySafety.js";
 import { parseEffectiveGuildMemberLimit } from "./services/guildSettings.js";
@@ -489,7 +489,6 @@ runBackgroundTick("Combat history", () => combatHistory.tick());
 setInterval(() => { void combatHistory.tick(); }, 30_000).unref?.();
 setInterval(() => { void chatHistory.tick(); }, 5000).unref?.();
 setInterval(() => { runBackgroundTick("Voice replies", voiceRepliesTick); }, 5000).unref?.();
-setInterval(() => { runBackgroundTick("GM activity", refreshGmActivity); }, 60_000).unref?.();
 
 // Reconcile periodically because a Funcom database migration can recreate the
 // fulfilled-orders table and thereby remove third-party triggers. The service
@@ -1323,7 +1322,8 @@ async function handleApi(req, res) {
   if (path.match(/^\/api\/bases\/[^/]+\/refill-generators$/) && req.method === "POST") return baseRefillGeneratorsRoute(req, res, path);
   if (path.match(/^\/api\/bases\/[^/]+\/queued-refill$/) && req.method === "DELETE") return baseCancelQueuedRefillRoute(req, res, path);
   if (path.match(/^\/api\/bases\/[^/]+\/auto-refill$/) && req.method === "POST") return baseAutoRefillToggleRoute(req, res, path);
-  if (path.match(/^\/api\/bases\/[^/]+\/water$/) && req.method === "GET") return baseWaterRoute(res, path);
+  if (path.match(/^\/api\/bases\/[^/]+\/water$/) && req.method === "GET") return baseWaterRoute(req, res, path);
+  if (path.match(/^\/api\/bases\/[^/]+\/water-cargo\/[^/]+$/) && req.method === "POST") return waterCargoMutationRoute(req, res, path);
   if (path.match(/^\/api\/bases\/[^/]+\/inventory$/) && req.method === "GET") return baseInventoryRoute(res, path);
   if (path.match(/^\/api\/bases\/[^/]+\/appearance$/) && req.method === "GET") return appearanceRoute(res, path, "base");
   if (path.match(/^\/api\/bases\/[^/]+\/containers\/[^/]+$/) && req.method === "GET") return baseContainerSlotsRoute(res, path);
@@ -1354,12 +1354,14 @@ async function handleApi(req, res) {
     pageSize: url.searchParams.get("pageSize") || 50,
     sortColumn: url.searchParams.get("sortColumn") || "name",
     sortDirection: url.searchParams.get("sortDirection") || "asc",
-    status: url.searchParams.get("status") || "all"
+    status: url.searchParams.get("status") || "all",
+    canEditAugments: principalMay(req, "vehicles:augment")
   }));
   if (path === "/api/vehicles/pending-deletes") return pendingVehicleDeletesRoute(res);
   if (path === "/api/vehicles/permission-candidates") return vehiclePermissionCandidatesRoute(res, url);
   if (path.match(/^\/api\/vehicles\/[^/]+\/permissions$/) && req.method === "GET") return vehiclePermissionsRoute(res, path);
   if (path.match(/^\/api\/vehicles\/[^/]+\/permissions$/) && req.method === "PUT") return vehicleSetPermissionsRoute(req, res, path);
+  if (path.match(/^\/api\/vehicles\/[^/]+\/modules\/[^/]+\/augments$/) && req.method === "PUT") return vehiclePsuAugmentRoute(req, res, path);
   if (path.match(/^\/api\/vehicles\/[^/]+\/system-custodian$/) && req.method === "POST") return vehicleSystemCustodianRoute(req, res, path);
   if (path.match(/^\/api\/vehicles\/[^/]+\/storage$/) && req.method === "GET") return vehicleStorageRoute(res, path);
   if (path.match(/^\/api\/vehicles\/[^/]+\/appearance$/) && req.method === "GET") return appearanceRoute(res, path, "vehicle");
@@ -1472,6 +1474,7 @@ async function handleApi(req, res) {
   if (path.match(/^\/api\/players\/[^/]+\/specializations\/keystones\/grant-all$/) && req.method === "POST") return playerDbMutation(req, res, path, "players.specializations.keystones.grant-all", "GRANT ALL KEYSTONES", (playerId) => duneDb.grantAllSpecializationKeystones(db, playerId));
   if (path.match(/^\/api\/players\/[^/]+\/specializations\/keystones\/reset-all$/) && req.method === "POST") return playerDbMutation(req, res, path, "players.specializations.keystones.reset-all", "RESET ALL KEYSTONES", (playerId) => duneDb.resetAllSpecializationKeystones(db, playerId));
   if (path.match(/^\/api\/players\/[^/]+\/crafting-recipes\/unlock$/) && req.method === "POST") return playerDbMutation(req, res, path, "players.crafting-recipes.unlock", "UNLOCK CRAFTING RECIPE", (playerId, body) => duneDb.unlockCraftingRecipe(db, playerId, body));
+  if (path.match(/^\/api\/players\/[^/]+\/crafting-recipes\/repair-research$/) && req.method === "POST") return recipeResearchRepairRoute(req, res, path);
   if (path.match(/^\/api\/players\/[^/]+\/research-items\/unlock$/) && req.method === "POST") return playerDbMutation(req, res, path, "players.research-items.unlock", "UNLOCK RESEARCH ITEM", (playerId, body) => duneDb.unlockResearchItem(db, playerId, body));
   if (path.match(/^\/api\/players\/[^/]+\/research-items\/unlock-group$/) && req.method === "POST") return playerDbMutation(req, res, path, "players.research-items.unlock-group", "UNLOCK RESEARCH GROUP", (playerId, body) => duneDb.unlockResearchGroup(db, playerId, body));
   if (path.match(/^\/api\/players\/[^/]+\/journey\/complete$/) && req.method === "POST") return playerDbMutation(req, res, path, "players.journey.complete", "COMPLETE JOURNEY NODE", (playerId, body) => editPlayerJourney(playerId, body, duneDb.completeJourneyNode));
@@ -1491,6 +1494,7 @@ async function handleApi(req, res) {
   if (path.match(/^\/api\/players\/[^/]+\/augment-item$/) && req.method === "POST") return playerDbMutation(req, res, path, "players.augment-item", "APPLY AUGMENTS", (playerId, body) => duneDb.augmentInventoryItem(db, playerId, body.itemId, { augments: body.augments, augmentQuality: body.augmentQuality }));
   if (path.match(/^\/api\/players\/[^/]+\/inventory\/[^/]+$/) && req.method === "DELETE") return inventoryDeleteRoute(req, res, path);
   if (path.match(/^\/api\/players\/[^/]+\/inventory\/[^/]+$/) && req.method === "PATCH") return inventoryUpdateRoute(req, res, path);
+  if (path.match(/^\/api\/players\/[^/]+\/crafting-recipes\/repair-research$/) && req.method === "GET") return dbPlayerRoute(res, path, duneDb.inspectRecipeResearchRepairs);
   if (path.match(/^\/api\/players\/[^/]+\/crafting-recipes$/)) return dbPlayerRoute(res, path, duneDb.playerCraftingRecipes);
   if (path.match(/^\/api\/players\/[^/]+\/research-items$/)) return dbPlayerRoute(res, path, duneDb.playerResearchItems);
   if (path.match(/^\/api\/players\/[^/]+\/building-unlocks$/) && req.method === "GET") return buildingUnlocksRoute(res, path);
@@ -2298,41 +2302,20 @@ async function runGmConsoleJson(args) {
   return JSON.parse(String(result.stdout || "").trim() || "{}");
 }
 
-// GM activity is read from the map containers' logs every minute while the
-// gate is installed, so lines are kept before a container is recreated. A page
-// load refreshes it when the last read is more than 10 s old.
-let gmActivityRun = null;
-let gmActivityAt = 0;
-
-function refreshGmActivity() {
-  if (config.mockMode || !gateInstalled(config.repoRoot)) return Promise.resolve(null);
-  if (!gmActivityRun) {
-    gmActivityRun = collectGmActivity(config.repoRoot).finally(() => {
-      gmActivityAt = Date.now();
-      gmActivityRun = null;
-    });
-  }
-  return gmActivityRun;
-}
-
-async function gmActivityRoute(res) {
+// GM activity: the gate's activity files in each map's Saved folder, re-read
+// only when a file changed.
+function gmActivityRoute(res) {
   const installed = !config.mockMode && gateInstalled(config.repoRoot);
+  let events = [];
   let error = null;
-  if (installed && Date.now() - gmActivityAt > 10_000) {
+  if (installed) {
     try {
-      await refreshGmActivity();
+      events = collectGmActivity(config.repoRoot);
     } catch {
-      error = "The map servers' logs could not be read.";
+      error = "The GM activity files could not be read.";
     }
   }
-  const store = installed ? readGmActivityStore(config.repoRoot) : { cursors: {}, events: [] };
-  return json(res, 200, {
-    ok: true,
-    installed,
-    collectedAt: gmActivityAt ? new Date(gmActivityAt).toISOString() : null,
-    error,
-    ...activityResponse(store),
-  });
+  return json(res, 200, { ok: true, installed, collectedAt: new Date().toISOString(), error, ...activityResponse(events) });
 }
 
 async function gmConsoleJson(res, operation, payload = {}, req = null, auditAction = null) {
@@ -5117,6 +5100,20 @@ async function playerLandsraadQuestRepairRoute(req, res, path) {
   }, { playerId });
 }
 
+// #434: recipes learned through an older console exist in the recipe library only. The preview (GET, read only) lists them; this
+// writes their research entries. A character with nothing to repair costs no backup. The offline check runs before the backup
+// is spent and again inside the write.
+async function recipeResearchRepairRoute(req, res, path) {
+  const playerId = decodeURIComponent(path.split("/")[3]);
+  return directDbMutation(req, res, "players.crafting-recipes.repair-research", "REPAIR RECIPE RESEARCH", async () => {
+    const diagnosis = await duneDb.inspectRecipeResearchRepairs(db, playerId, { forWrite: true });
+    if (!diagnosis.repairCount) return { ...diagnosis, dryRun: false };
+    await runDune(config, buildDuneArgs("backupCreate"), { env: { DB_BACKUP_ORIGIN: "restore-safety" } });
+    const result = await duneDb.repairRecipeResearch(db, playerId);
+    return { ...result, backupCreated: true };
+  }, { playerId });
+}
+
 function vehicleRepairRestartCommands(target) {
   if (target.partitionMap === "Survival_1") {
     const payload = { partitionId: target.partitionId };
@@ -5149,6 +5146,72 @@ async function restartVehicleRepairTargets(targets) {
     }
   }
   return failures;
+}
+
+const vehicleAugmentPartitions = new Set();
+
+async function vehiclePsuAugmentRoute(req, res, path) {
+  const [, , , vehiclePart, , modulePart] = path.split("/");
+  const vehicleId = Number(vehiclePart);
+  const moduleId = Number(modulePart);
+  if (![vehicleId, moduleId].every((id) => Number.isSafeInteger(id) && id > 0)) {
+    return json(res, 400, { error: "Invalid vehicle or module ID." });
+  }
+  return directDbMutation(req, res, "vehicles.augment-psu", "EDIT VEHICLE AUGMENTS", async (body) => {
+    if (vehicleDeletePending(vehicleId)) throw new Error(VEHICLE_DELETE_PENDING_MESSAGE);
+    const target = await duneDb.inspectVehiclePsuAugments(db, vehicleId, moduleId, body);
+    if (!target.changed) return { ok: true, changed: false };
+    if (!target.partitionMap) throw new Error("The vehicle's managed map could not be resolved.");
+    const partition = target.partitionId;
+    if (vehicleAugmentPartitions.has(partition)) throw new Error("Another vehicle augment edit is in progress on this map.");
+    vehicleAugmentPartitions.add(partition);
+    try {
+      await runDune(config, buildDuneArgs("backupCreate"), { env: { DB_BACKUP_ORIGIN: "restore-safety" } });
+      const current = await duneDb.inspectVehiclePsuAugments(db, vehicleId, moduleId, body);
+      if (vehicleDeletePending(vehicleId)) throw new Error(VEHICLE_DELETE_PENDING_MESSAGE);
+      if (current.partitionId !== partition || current.partitionMap !== target.partitionMap ||
+          current.ownerId !== target.ownerId || current.templateId !== target.templateId) {
+        throw new Error("The vehicle changed during the backup. Re-open the editor and try again.");
+      }
+      if (!current.changed) return { ok: true, changed: false, backupCreated: true };
+      let stopped = false;
+      let restartNeeded = false;
+      let operationError = null;
+      let result;
+      try {
+        if (current.connected) {
+          try {
+            await runVehicleRepairRestartCommand(vehicleRepairRestartCommands(current).stop);
+            stopped = true;
+            restartNeeded = true;
+          } catch (error) {
+            // A stop can fail after the process has disconnected. Recover the
+            // original map in that case, but do not write after a failed stop.
+            const observed = await duneDb.observeRefillPartitions(db).catch(() => null);
+            restartNeeded = observed?.disconnected.has(partition) === true;
+            throw error;
+          }
+        }
+        if (vehicleDeletePending(vehicleId)) throw new Error(VEHICLE_DELETE_PENDING_MESSAGE);
+        result = await duneDb.updateVehiclePsuAugments(db, vehicleId, moduleId, body, target, { stoppedByOperation: stopped });
+      } catch (error) {
+        operationError = error;
+      }
+      const restartFailures = await restartVehicleRepairTargets(restartNeeded ? [current] : []);
+      if (operationError) {
+        if (restartFailures.length) throw new Error(`${operationError.message} Map restart failed: ${restartFailures.join("; ")}`);
+        throw operationError;
+      }
+      return {
+        ...result,
+        backupCreated: true,
+        mapRestarted: stopped && !restartFailures.length,
+        restartFailures
+      };
+    } finally {
+      vehicleAugmentPartitions.delete(partition);
+    }
+  }, { vehicleId, moduleId });
 }
 
 async function playerVehicleDecayRepairRoute(req, res, path) {
@@ -6047,7 +6110,7 @@ async function baseAutoRefillToggleRoute(req, res, path) {
   }
 }
 
-async function baseWaterRoute(res, path) {
+async function baseWaterRoute(req, res, path) {
   const baseId = Number(decodeURIComponent(path.split("/")[3]));
   // Same reasoning as baseInventoryRoute: match intParam so bad input stays a
   // 400 and the catch is left to genuine failures.
@@ -6059,10 +6122,66 @@ async function baseWaterRoute(res, path) {
     // supported:false, the same capability shape listBases and baseInventory
     // use -- so an error status here means only a real failure, and the tab's
     // Retry always has something it could fix.
-    return json(res, 200, await duneDb.baseWater(db, baseId));
+    const water = await duneDb.baseWater(db, baseId);
+    if (!water.supported || config.mockMode) return json(res, 200, water);
+    try {
+      const rows = await duneDb.baseWaterCargo(db, baseId);
+      if (!rows.length) return json(res, 200, water);
+      const queued = new Set(duneDb.listQueuedWaterRefills(config.repoRoot).map((entry) => entry.vehicleId));
+      const enabled = readAutoRefillWaterState(config.repoRoot).cargo || {};
+      const canManage = principalMay(req, "vehicles:mutate") && !baseDeletePending(baseId);
+      return json(res, 200, {
+        ...water,
+        waterCargo: rows.map((row) => ({
+          ...row,
+          canManage: canManage && !vehicleDeletePending(row.vehicleId),
+          queued: queued.has(row.vehicleId),
+          autoRefillEnabled: Boolean(enabled[row.vehicleId]),
+          stalled: Boolean(enabled[row.vehicleId]?.stalledAt)
+        }))
+      });
+    } catch (error) {
+      return json(res, 200, { ...water, waterCargoError: redact(error?.message || "Water cargo could not be read.") });
+    }
   } catch (error) {
     return json(res, 500, { supported: false, error: redact(error?.message || "Unexpected error."), reason: redact(error?.message || "Unexpected error.") });
   }
+}
+
+async function waterCargoMutationRoute(req, res, path) {
+  const [, , , basePart, , vehiclePart] = path.split("/");
+  const baseId = Number(basePart);
+  const vehicleId = Number(vehiclePart);
+  if (![baseId, vehicleId].every((id) => Number.isSafeInteger(id) && id > 0)) {
+    return json(res, 400, { error: "Invalid water cargo target." });
+  }
+  return directDbMutation(req, res, "vehicles.water-cargo", null, async (body) => {
+    const cargo = (await duneDb.baseWaterCargo(db, baseId)).find((row) => row.vehicleId === vehicleId);
+    if (!cargo) throw new Error("That water cargo container is unavailable at this base.");
+    const pending = duneDb.listQueuedWaterRefills(config.repoRoot).find((row) => row.vehicleId === vehicleId);
+    if (body.operation === "cancel") {
+      if (!pending) throw new Error("That vehicle has no queued water refill.");
+      return duneDb.cancelQueuedWaterRefill(config.repoRoot, pending.baseId, vehicleId);
+    }
+    if (body.operation === "auto-refill" && body.enabled === false) {
+      return setCargoAutoRefillWater(config.repoRoot, baseId, vehicleId, false);
+    }
+    if (baseDeletePending(baseId) || vehicleDeletePending(vehicleId)) {
+      throw new Error("Water cargo cannot be refilled while this base or vehicle has a delete queued.");
+    }
+    if (body.operation === "auto-refill" && body.enabled === true) {
+      const result = setCargoAutoRefillWater(config.repoRoot, baseId, vehicleId, true);
+      if (result.newlyEnabled) await autoRefillWaterScheduler.scanNow(baseId, { vehicleId }).catch(() => {});
+      return result;
+    }
+    if (body.operation !== "refill") throw new Error("Unsupported water cargo operation.");
+    if (pending) return { ok: true, queued: true, ...pending };
+    const target = await duneDb.vehicleWriteTarget(db, vehicleId);
+    if (!target.queueSupported) throw new Error("Water cargo refill needs map status support.");
+    if (target.writeSafeNow) return duneDb.refillBaseWaterCargo(db, baseId, vehicleId);
+    const entry = duneDb.queueWaterRefill(config.repoRoot, { baseId, vehicleId, map: target.map, partitionId: target.partitionId });
+    return { ok: true, queued: true, ...entry };
+  }, { baseId, vehicleId });
 }
 
 // Read-only, so no directDbMutation wrapper and no confirmation phrase.
@@ -6496,12 +6615,13 @@ async function baseCancelQueuedWaterRefillRoute(req, res, path) {
 
 // Mirrors pendingGeneratorRefillsRoute.
 async function pendingWaterRefillsRoute(res) {
-  const pending = duneDb.listQueuedWaterRefills(config.repoRoot);
-  const targets = pending.length
+  const entries = duneDb.listQueuedWaterRefills(config.repoRoot);
+  const pending = entries.filter((entry) => !entry.vehicleId);
+  const targets = entries.length
     ? await duneDb.partitionRestartTargets(db).catch(() => new Map())
     : new Map();
   const byTarget = new Map();
-  for (const entry of pending) {
+  for (const entry of entries) {
     const map = entry.map || "Unknown";
     const key = `${map}|${entry.partitionId}`;
     const target = targets.get(entry.partitionId);
@@ -6517,7 +6637,7 @@ async function pendingWaterRefillsRoute(res) {
   }
   return json(res, 200, {
     supported: true,
-    total: pending.length,
+    total: entries.length,
     pending,
     byTarget: [...byTarget.values()].sort((a, b) => a.map.localeCompare(b.map) || a.partitionId - b.partitionId)
   });
@@ -7143,13 +7263,19 @@ async function appearanceRoute(res, path, kind) {
   }
 }
 
+// GET /api/players/{playerId}/customizations. 400 only for a malformed id; an unknown player is 404 and a database or
+// server fault is 503 or 5xx, the way the sibling player routes answer (dbJson).
 async function customizationGrantsRoute(res, path) {
-  const playerId = decodeURIComponent(path.split("/")[3]);
+  let playerId;
   try {
-    return json(res, 200, await customizationsListAnswer(() => duneDb.playerCustomizationGrantState(db, playerId), config.repoRoot));
-  } catch (error) {
-    return json(res, 400, { error: redact(error?.message || "Unexpected error.") });
+    playerId = decodeURIComponent(path.split("/")[3]);
+  } catch {
+    return json(res, 400, { error: "Invalid player id." });
   }
+  if (!/^[1-9]\d{0,15}$/.test(playerId) || !Number.isSafeInteger(Number(playerId))) {
+    return json(res, 400, { error: "Invalid player id." });
+  }
+  return dbJson(res, () => customizationsListAnswer(() => duneDb.playerCustomizationGrantState(db, playerId), config.repoRoot));
 }
 
 async function customizationGrantRoute(req, res, path) {

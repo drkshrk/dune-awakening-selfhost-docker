@@ -1,28 +1,17 @@
-// GM activity: what allow-listed players ran and have switched on, read from
-// the FLS GM gate's lines in each map container's log (patches/fls-gm-gate).
-// The gate logs every ServerExecRPC command with the player's server-side FLS
-// id, so nothing here trusts the client. Map containers are recreated on
-// updates and their logs go with them, so parsed events are kept in
-// runtime/generated/gm-activity.json.
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+// GM activity (adapted from drkshrk's dune2 build): what allow-listed players
+// ran and have switched on. The FLS GM gate (patches/fls-gm-gate) appends one
+// JSON object per event to fls-gm-activity.jsonl in each map's Saved/Logs folder
+// (runtime/game/<map>/Saved/Logs; the game process owns Logs), with
+// the player's server-side FLS id, so nothing here trusts the client and the
+// lines survive a container being recreated.
+import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
+import { join } from "node:path";
 
-const STORE_FILE = "runtime/generated/gm-activity.json";
+const GAME_DIR = "runtime/game";
+const ACTIVITY_FILE = "fls-gm-activity.jsonl";
 const GATE_FILE = "runtime/container/libdune_fls_gm_gate.so";
 const MAX_EVENTS = 5000;
-const FIRST_READ_WINDOW_MS = 7 * 24 * 3600 * 1000;
-const MAP_CONTAINER = /^dune-server-[a-z0-9-]+$/i;
-const GATE_TAG = "[FLS-GM-Gate] ";
-
-// The gate's own switch commands, by the cheat mode each sets in the
-// controller's cheat array.
-const GATE_CHEAT_NAMES = {
-  3: "SetStaminaConsumption",
-  4: "SetPowerConsumption",
-  5: "WeaponInfiniteAmmo",
-  6: "WeaponInfiniteAmmoReload",
-};
+const EVENT_TYPES = new Set(["exec", "switch", "god", "granted", "denied", "revoked", "suppressed"]);
 
 // Commands whose state the page infers from the command itself ("as last set").
 // on/off take the first argument (0/false = off); a toggle flips; fly and ghost
@@ -41,169 +30,95 @@ const INVERTED_SWITCHES = {
 const TOGGLE_COMMANDS = { god: "god" };
 const MOVEMENT_COMMANDS = { fly: "fly", ghost: "ghost" };
 
-export function mapLabel(container) {
-  return String(container).replace(/^dune-server-/i, "");
-}
-
-// Parses one `docker logs --timestamps` line. Returns null for anything that is
-// not a gate line the page uses.
-export function parseGateLine(line, container) {
-  const raw = String(line || "").replace(/\r$/, "");
-  const space = raw.indexOf(" ");
-  if (space < 0) return null;
-  const at = raw.slice(0, space);
-  const tagAt = raw.indexOf(GATE_TAG, space);
-  if (tagAt < 0 || Number.isNaN(Date.parse(at))) return null;
-  const text = raw.slice(tagAt + GATE_TAG.length);
-  const base = { at, map: mapLabel(container) };
-  let m = text.match(/^EXEC allowed=([01]) FLS=([0-9A-F?]{1,64}) priv=0x([0-9a-f]{2}) cheats=([0-9,]*) cmd=(.*)$/i);
-  if (m) {
-    return {
-      ...base,
-      type: "exec",
-      allowed: m[1] === "1",
-      fls: m[2].toUpperCase(),
-      priv: Number.parseInt(m[3], 16),
-      cheats: m[4] ? m[4].split(",").filter(Boolean).map(Number) : [],
-      command: m[5].slice(0, 160),
-    };
-  }
-  m = text.match(/^SWITCH FLS=([0-9A-F?]{1,64}) name=([A-Za-z]+) value=([01])$/i);
-  if (m) return { ...base, type: "switch", fls: m[1].toUpperCase(), name: m[2], value: m[3] === "1" };
-  m = text.match(/^GOD FLS=([0-9A-F?]{1,64}) before=([01?]) after=([01?])$/i);
-  if (m) {
-    const state = (value) => (value === "?" ? null : value === "1");
-    return { ...base, type: "god", fls: m[1].toUpperCase(), before: state(m[2]), after: state(m[3]) };
-  }
-  m = text.match(/^GRANTED privileges \(0x([0-9a-f]{2})\) for whitelisted FLS=([0-9A-F]{1,64})$/i);
-  if (m) return { ...base, type: "granted", fls: m[2].toUpperCase(), priv: Number.parseInt(m[1], 16) };
-  m = text.match(/^DENIED elevation for FLS=([0-9A-F]{1,64})$/i);
-  if (m) return { ...base, type: "denied", fls: m[1].toUpperCase() };
-  m = text.match(/^REVOKED privileges \(0x[0-9a-f]{2}\) for FLS=([0-9A-F?]{1,64}): /i);
-  if (m) return { ...base, type: "revoked", fls: m[1].toUpperCase() };
-  m = text.match(/^EXEC-SUPPRESSED count=(\d+)$/);
-  if (m) return { ...base, type: "suppressed", fls: null, count: Number(m[1]) };
-  return null;
-}
-
-function eventKey(event) {
-  return `${event.map}|${event.at}|${event.type}|${event.fls}|${event.command || event.name || ""}`;
-}
-
-export function readStore(repoRoot) {
-  try {
-    const parsed = JSON.parse(readFileSync(join(repoRoot, STORE_FILE), "utf8"));
-    return {
-      cursors: parsed && typeof parsed.cursors === "object" && parsed.cursors ? parsed.cursors : {},
-      events: Array.isArray(parsed?.events) ? parsed.events : [],
-    };
-  } catch {
-    return { cursors: {}, events: [] };
-  }
-}
-
-function writeStore(repoRoot, store) {
-  const file = join(repoRoot, STORE_FILE);
-  mkdirSync(dirname(file), { recursive: true });
-  const tmp = `${file}.tmp`;
-  writeFileSync(tmp, JSON.stringify(store), { mode: 0o600 });
-  renameSync(tmp, file);
-}
-
-// The game runs CanServerExec twice for one command (measured on 2201293:
-// two gate lines 21 µs apart, one LogPlayerController COMMAND line), so an
-// identical command from the same player within this window is one command.
-// Counted twice, a toggle such as God would read as off.
-const REPEAT_CHECK_MS = 50;
-
-function execKey(event) {
-  return `${event.map}|${event.fls}|${event.allowed}|${event.command}`;
-}
-
-// Adds new events to the store, oldest first, skipping ones already kept
-// (`docker logs --since` repeats the line at the cursor itself) and the
-// game's second check of the same command.
-export function mergeEvents(store, container, events) {
-  const known = new Set(store.events.map(eventKey));
-  const lastExec = new Map();
-  for (const event of store.events) if (event.type === "exec") lastExec.set(execKey(event), Date.parse(event.at));
-  let cursor = store.cursors[container] || "";
-  for (const event of events) {
-    if (known.has(eventKey(event))) continue;
-    if (event.type === "exec") {
-      const at = Date.parse(event.at);
-      const previous = lastExec.get(execKey(event));
-      lastExec.set(execKey(event), at);
-      if (previous !== undefined && at >= previous && at - previous <= REPEAT_CHECK_MS) continue;
-    }
-    known.add(eventKey(event));
-    store.events.push(event);
-    if (event.at > cursor) cursor = event.at;
-  }
-  if (cursor) store.cursors[container] = cursor;
-  store.events.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
-  if (store.events.length > MAX_EVENTS) store.events.splice(0, store.events.length - MAX_EVENTS);
-  return store;
-}
-
-function runDocker(args, { onLine, timeoutMs = 20000 } = {}) {
-  return new Promise((resolve, reject) => {
-    const child = spawn("docker", args, { shell: false });
-    const timer = setTimeout(() => child.kill("SIGTERM"), timeoutMs);
-    let stdout = "";
-    const buffers = { stdout: "", stderr: "" };
-    const feed = (stream, chunk) => {
-      const text = buffers[stream] + chunk.toString();
-      const lines = text.split("\n");
-      buffers[stream] = lines.pop();
-      for (const line of lines) onLine ? onLine(line) : (stdout += `${line}\n`);
-    };
-    child.stdout.on("data", (chunk) => feed("stdout", chunk));
-    child.stderr.on("data", (chunk) => feed("stderr", chunk));
-    child.on("error", reject);
-    child.on("close", (code, signal) => {
-      clearTimeout(timer);
-      for (const rest of Object.values(buffers)) if (rest) onLine ? onLine(rest) : (stdout += rest);
-      if (code === 0 || signal === "SIGTERM") resolve(stdout);
-      else reject(new Error(`docker ${args[0]} failed with exit ${code}`));
-    });
-  });
-}
-
 export function gateInstalled(repoRoot) {
   return existsSync(join(repoRoot, GATE_FILE));
 }
 
-// Reads new gate lines from every running map container into the store.
-export async function collectGmActivity(repoRoot, { docker = runDocker, now = Date.now() } = {}) {
-  const names = String(await docker(["ps", "--format", "{{.Names}}"]))
-    .split(/\r?\n/).map((name) => name.trim()).filter((name) => MAP_CONTAINER.test(name));
-  const store = readStore(repoRoot);
-  for (const container of names) {
-    const since = store.cursors[container] || new Date(now - FIRST_READ_WINDOW_MS).toISOString();
-    const events = [];
-    try {
-      await docker(["logs", "--timestamps", "--since", since, container], {
-        onLine: (line) => {
-          if (!line.includes(GATE_TAG)) return;
-          const event = parseGateLine(line, container);
-          if (event) events.push(event);
-        },
-      });
-    } catch {
-      continue;
-    }
-    mergeEvents(store, container, events);
-    // Advance past a read with no gate lines too, or each minute would re-read
-    // the whole first window. The margin covers lines still being written;
-    // mergeEvents drops the repeats.
-    const readUpTo = new Date(now - 5000).toISOString();
-    if (!store.cursors[container] || Date.parse(store.cursors[container]) < Date.parse(readUpTo)) {
-      store.cursors[container] = readUpTo;
-    }
+const text = (value, max = 160) => String(value ?? "").slice(0, max);
+const flsOf = (value) => (typeof value === "string" && /^[0-9A-F?]{1,64}$/i.test(value) ? value.toUpperCase() : null);
+
+// Turns one parsed line into an event the page uses, or null.
+export function normalizeEvent(row, map) {
+  if (!row || typeof row !== "object" || !EVENT_TYPES.has(row.type) || Number.isNaN(Date.parse(row.at))) return null;
+  const event = { at: String(row.at), map, type: row.type, fls: flsOf(row.fls) };
+  if (row.type === "exec") {
+    return {
+      ...event,
+      allowed: row.allowed === true,
+      priv: Number.isInteger(row.priv) ? row.priv : 0,
+      cheats: Array.isArray(row.cheats) ? row.cheats.filter(Number.isInteger) : [],
+      command: text(row.command),
+    };
   }
-  writeStore(repoRoot, store);
-  return store;
+  if (row.type === "switch") {
+    return { ...event, mode: Number(row.mode) || 0, clear: Number.isInteger(row.clear) ? row.clear : -1, value: row.value === true };
+  }
+  if (row.type === "god") {
+    // God's state read on the character before and after a God command; null
+    // when there was no character to read.
+    const state = (value) => (typeof value === "boolean" ? value : null);
+    return { ...event, before: state(row.before), after: state(row.after) };
+  }
+  if (row.type === "granted") return { ...event, priv: Number.isInteger(row.priv) ? row.priv : 0 };
+  if (row.type === "suppressed") return { ...event, count: Number(row.count) || 0 };
+  return event;
+}
+
+// Parsed rows per file. A file that only grew is read from where the last read
+// stopped; a new file (another inode, as after a rotation) or one that shrank
+// is read again from the start.
+const fileCache = new Map();
+
+function readFrom(file, offset, size) {
+  const length = size - offset;
+  if (length <= 0) return "";
+  const buffer = Buffer.alloc(length);
+  const fd = openSync(file, "r");
+  try {
+    readSync(fd, buffer, 0, length, offset);
+  } finally {
+    closeSync(fd);
+  }
+  return buffer.toString("utf8");
+}
+
+function readActivityFile(file, map) {
+  let stats;
+  try { stats = statSync(file); } catch { fileCache.delete(file); return []; }
+  let entry = fileCache.get(file);
+  if (!entry || entry.ino !== stats.ino || stats.size < entry.offset) {
+    entry = { ino: stats.ino, offset: 0, events: [] };
+    fileCache.set(file, entry);
+  }
+  if (stats.size === entry.offset) return entry.events;
+  const chunk = readFrom(file, entry.offset, stats.size);
+  // Only whole lines: a line the gate is still writing is read next time.
+  const end = chunk.lastIndexOf("\n");
+  if (end < 0) return entry.events;
+  for (const line of chunk.slice(0, end).split("\n")) {
+    if (!line.trim()) continue;
+    let row;
+    try { row = JSON.parse(line); } catch { continue; }
+    const event = normalizeEvent(row, map);
+    if (event) entry.events.push(event);
+  }
+  entry.offset += Buffer.byteLength(chunk.slice(0, end + 1), "utf8");
+  if (entry.events.length > MAX_EVENTS) entry.events.splice(0, entry.events.length - MAX_EVENTS);
+  return entry.events;
+}
+
+// All maps' events, oldest first (the newest MAX_EVENTS).
+export function collectGmActivity(repoRoot) {
+  const gameDir = join(repoRoot, GAME_DIR);
+  let maps = [];
+  try { maps = readdirSync(gameDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name); } catch {}
+  const events = [];
+  for (const map of maps) {
+    const saved = join(gameDir, map, "Saved", "Logs");
+    for (const name of [`${ACTIVITY_FILE}.2`, `${ACTIVITY_FILE}.1`, ACTIVITY_FILE]) events.push(...readActivityFile(join(saved, name), map));
+  }
+  events.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  return events.slice(-MAX_EVENTS);
 }
 
 function applyCommand(state, event) {
@@ -224,6 +139,10 @@ function applyCommand(state, event) {
   }
 }
 
+function endGm(player, at) {
+  Object.assign(player, { elevated: false, endedAt: at, live: null, lastSet: {} });
+}
+
 // Per player, the state since their latest GM grant. "live" comes from the
 // server's own cheat array, read at the player's last command; "lastSet" is
 // inferred from the commands since the grant and can miss resets the game
@@ -242,28 +161,26 @@ export function deriveActivity(events) {
     const player = players.get(event.fls);
     if (!player) continue;
     if (event.type === "revoked") {
-      Object.assign(player, { elevated: false, endedAt: event.at, live: null, lastSet: {} });
+      endGm(player, event.at);
     } else if (event.type === "exec" && event.map === player.map) {
       player.lastCommandAt = event.at;
       if (!event.allowed || event.priv === 0) {
-        Object.assign(player, { elevated: false, endedAt: event.at, live: null, lastSet: {} });
+        endGm(player, event.at);
         continue;
       }
       player.elevated = true;
       player.live = { checkedAt: event.at, cheats: [...event.cheats], god: player.live?.god ?? null };
       applyCommand(player.lastSet, event);
     } else if (event.type === "god" && event.map === player.map && player.live && event.after !== null) {
-      // Read from the character on the server, so it replaces the inferred toggle.
+      // The server's own God state replaces the one inferred from the command.
       player.live = { ...player.live, checkedAt: event.at, god: event.after };
       delete player.lastSet.god;
-    } else if (event.type === "switch" && event.map === player.map && player.live) {
-      const mode = Number(Object.keys(GATE_CHEAT_NAMES).find((m) => GATE_CHEAT_NAMES[m] === event.name));
-      if (!mode) continue;
+    } else if (event.type === "switch" && event.map === player.map && player.live && event.mode) {
+      // The gate reports which mode it set and which one it cleared with it.
       const cheats = new Set(player.live.cheats);
-      if (event.value) cheats.add(mode); else cheats.delete(mode);
-      if (event.value && mode === 5) cheats.delete(6);
-      if (event.value && mode === 6) cheats.delete(5);
-      player.live = { checkedAt: event.at, cheats: [...cheats].sort((a, b) => a - b) };
+      if (event.value) cheats.add(event.mode); else cheats.delete(event.mode);
+      if (event.value && event.clear >= 0) cheats.delete(event.clear);
+      player.live = { ...player.live, checkedAt: event.at, cheats: [...cheats].sort((a, b) => a - b) };
     }
   }
   return [...players.values()].map((player) => ({
@@ -272,18 +189,18 @@ export function deriveActivity(events) {
   }));
 }
 
-// The gate writes its GOD line right after the command's EXEC line.
+// The gate writes its god line right after the command's exec line.
 const GOD_RESULT_WINDOW_MS = 2000;
 
 function godResult(god) {
-  if (!god || god.after === null) return "unknown";
+  if (god.after === null) return "unknown";
   if (god.before === god.after) return "unchanged";
   return god.after ? "on" : "off";
 }
 
 // Gives each allowed God command the result the gate read on the character:
 // on, off, unchanged (the command did nothing) or unknown (no character).
-// Commands from a gate without the GOD line keep no result.
+// Commands from a gate without the god line keep no result.
 function withGodResults(events) {
   const gods = events.filter((event) => event.type === "god");
   if (gods.length === 0) return events;
@@ -299,8 +216,7 @@ function withGodResults(events) {
   });
 }
 
-export function activityResponse(store, { limit = 200 } = {}) {
-  const recent = withGodResults(store.events)
-    .filter((event) => event.type !== "switch" && event.type !== "god").slice(-limit).reverse();
-  return { players: deriveActivity(store.events), events: recent };
+export function activityResponse(events, { limit = 200 } = {}) {
+  const recent = withGodResults(events).filter((event) => event.type !== "switch" && event.type !== "god").slice(-limit).reverse();
+  return { players: deriveActivity(events), events: recent };
 }

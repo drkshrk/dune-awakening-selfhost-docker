@@ -10,7 +10,7 @@
 #     so admins never add the wrong account                 (whitelist ...)
 #   * resolves a single FLS id to its character/online state (player-lookup)
 #
-# GM activity (commands and switches) is read from the map logs by the console
+# GM activity (commands and switches) is read from the gate's activity files by the console
 # API (console/api/src/gmActivity.js), not by this script.
 #
 # All output is JSON on stdout (one object) so the Node API can parse it.
@@ -38,11 +38,11 @@ fail_json() {
   exit 0
 }
 
-is_valid_fls() { printf '%s' "$1" | grep -Eiq '^[0-9A-Fa-f]{16}$'; }
+is_valid_fls() { [[ "$1" =~ ^[0-9A-Fa-f]{16}$ ]]; }
 
 normalize_fls() { printf '%s' "$1" | tr '[:lower:]' '[:upper:]' | tr -d '[:space:]'; }
 
-postgres_running() { docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$POSTGRES_CONTAINER"; }
+postgres_running() { grep -qx "$POSTGRES_CONTAINER" <<< "$(docker ps --format '{{.Names}}' 2>/dev/null)"; }
 
 # Validates and normalizes an FLS id argument into $FLS, or fails the command.
 require_fls() {
@@ -120,7 +120,9 @@ cmd_status() {
   local so_present=false ld_preload_line=false live_loaded=unknown build_id="" wl_count=0 vault=false
   [ -s "$SO_FILE" ] && so_present=true
   [ -d "$VAULT_DIR" ] && vault=true
-  if [ -f "$RUN_SERVER_SH" ] && grep -q "libdune_fls_gm_gate.so" "$RUN_SERVER_SH"; then
+  # run-server.sh always carries the guarded line; it only loads something once
+  # the .so is staged.
+  if [ "$so_present" = true ] && [ -f "$RUN_SERVER_SH" ] && grep -q "libdune_fls_gm_gate.so" "$RUN_SERVER_SH"; then
     ld_preload_line=true
   fi
   if [ -f "$OFFSETS_FILE" ]; then
@@ -131,29 +133,47 @@ cmd_status() {
     wl_count="$(grep -Ec '^[[:space:]]*[0-9A-Fa-f]{16}[[:space:]]*$' "$WHITELIST_FILE" 2>/dev/null || true)"
     wl_count="${wl_count:-0}"
   fi
-  # Confirm the preload is actually loaded by the live survival process.
-  if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$SURVIVAL_CONTAINER"; then
-    local probe
+  # Confirm the preload is actually loaded by the live game processes, on every
+  # running map (each map server loads it at its own start).
+  probe_map() {
     # Scan every DuneSandboxServer process for the preload rather than trusting
     # a single pid file: the launch wrapper chain means server_pid may point at
     # a helper that did not inherit LD_PRELOAD even while the game binary has it.
-    probe="$(docker exec "$SURVIVAL_CONTAINER" sh -c '
-      found=notloaded
+    docker exec "$1" sh -c '
+      found=none
       for c in /proc/[0-9]*/cmdline; do
         tr "\0" " " < "$c" 2>/dev/null | grep -q "DuneSandboxServer" || continue
+        found=notloaded
         pid="$(printf "%s" "$c" | cut -d/ -f3)"
         if tr "\0" "\n" < "/proc/$pid/environ" 2>/dev/null | grep -Fq "libdune_fls_gm_gate.so"; then
           found=loaded; break
         fi
       done
-      echo "$found"' 2>/dev/null || echo unknown)"
-    live_loaded="$probe"
+      echo "$found"' 2>/dev/null || echo unknown
+  }
+  local maps_without="" probe_dir probe map result
+  probe_dir="$(mktemp -d)"
+  if [ "$so_present" = true ]; then
+    # The gateway runs the server binary too but hosts no players.
+    for map in $(docker ps --format '{{.Names}}' 2>/dev/null | grep -E '^dune-server-[A-Za-z0-9-]+$' | grep -vx 'dune-server-gateway' || true); do
+      probe_map "$map" > "$probe_dir/$map" &
+    done
+    wait
+    for probe in "$probe_dir"/*; do
+      [ -e "$probe" ] || continue
+      map="${probe##*/}"
+      result="$(cat "$probe")"
+      # "none": no game server process in this container (e.g. the gateway).
+      [ "$map" = "$SURVIVAL_CONTAINER" ] && live_loaded="$([ "$result" = none ] && echo notloaded || echo "$result")"
+      [ "$result" = notloaded ] && maps_without="${maps_without}${maps_without:+,}${map#dune-server-}"
+    done
   fi
+  rm -rf "$probe_dir"
   local active=false
   { [ "$so_present" = true ] && [ "$ld_preload_line" = true ] && [ "$live_loaded" = "loaded" ]; } && active=true
-  python3 - "$so_present" "$ld_preload_line" "$live_loaded" "$build_id" "$wl_count" "$vault" "$active" <<'PY'
+  python3 - "$so_present" "$ld_preload_line" "$live_loaded" "$build_id" "$wl_count" "$vault" "$active" "$maps_without" <<'PY'
 import json, sys
-so, ld, live, build, wl, vault, active = sys.argv[1:8]
+so, ld, live, build, wl, vault, active, without = sys.argv[1:9]
 print(json.dumps({
   "ok": True,
   "installed": so == "true",
@@ -163,6 +183,9 @@ print(json.dumps({
   "buildId": build or None,
   "whitelistCount": int(wl),
   "vaultPresent": vault == "true",
+  # Running maps whose game process has not loaded the gate (not restarted
+  # since it was staged); GM commands there are refused.
+  "mapsWithoutGate": [m for m in without.split(",") if m],
 }, separators=(",", ":")))
 PY
 }
@@ -176,7 +199,7 @@ cmd_player_lookup() {
   rows="$(players_for_fls "$FLS")" || rc=$?
   [ "$rc" -eq 2 ] && fail_json "The player database is not reachable right now."
   local whitelisted=false
-  whitelist_entries | grep -qx "$FLS" && whitelisted=true
+  grep -qx "$FLS" <<< "$(whitelist_entries)" && whitelisted=true
   printf '%s\n' "$rows" | players_json "$FLS" -- ok=true "whitelisted=$whitelisted"
 }
 
