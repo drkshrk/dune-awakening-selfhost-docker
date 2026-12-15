@@ -25,7 +25,7 @@ Web (SettingsPanel → GmIngameConsole)
     → dune gm-console … (runtime/scripts/gm-console.sh)
       → status: inspects runtime/container + live process
       → whitelist: edits runtime/container/fls-gm-whitelist.txt + Postgres name check
-      → pack: zips runtime/gm-console/client-files → generated zip
+      → pack: zips runtime/gm-console/client-files + CLIENT-SETUP-EN.md → generated zip
   → /api/gm-console/activity
     → api/src/gmActivity.js: runtime/game/<map>/Saved/Logs/fls-gm-activity.jsonl
       ← one JSON line per event, written by patches/fls-gm-gate
@@ -110,3 +110,6 @@ admin panel buttons or cheats that call their own server functions.
 * **Client package beside Dune Pulse:** Player setup offers PR #429's client
   package (UE4SS mod, ZIP download and setup notes) next to Dune Pulse. The
   gate is unchanged; it serves both.
+* **Setup notes in the ZIP:** `pack` adds `CLIENT-SETUP-EN.md` at the ZIP's
+  root, and an edit to the notes rebuilds the ZIP. Player setup shows the
+  notes formatted rather than as raw markdown.

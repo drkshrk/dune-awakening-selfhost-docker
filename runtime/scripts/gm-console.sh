@@ -30,6 +30,7 @@ VAULT_DIR="/opt/dune-fls-gm-gate"
 # Operator-populated client payload + generated download archive.
 CLIENT_DIR="runtime/gm-console/client-files"
 CLIENT_ZIP="runtime/generated/gm-console-client-files.zip"
+CLIENT_SETUP_DOC="runtime/gm-console/CLIENT-SETUP-EN.md"
 
 # ----------------------------------------------------------------------------
 # helpers
@@ -292,10 +293,15 @@ PY
 cmd_pack() {
   [ -d "$CLIENT_DIR" ] || fail_json "No client payload is staged at $CLIENT_DIR."
   mkdir -p "$(dirname "$CLIENT_ZIP")"
-  python3 - "$CLIENT_DIR" "$CLIENT_ZIP" <<'PY'
+  python3 - "$CLIENT_DIR" "$CLIENT_ZIP" "$CLIENT_SETUP_DOC" <<'PY'
 import json, os, sys, zipfile
-src, out = sys.argv[1], sys.argv[2]
+src, out, notes = sys.argv[1], sys.argv[2], sys.argv[3]
 newest = 0.0; files = []
+# The setup notes ride along at the ZIP's root; editing them rebuilds it too.
+if os.path.isfile(notes):
+    newest = os.stat(notes).st_mtime
+else:
+    notes = None
 for root, _dirs, fnames in os.walk(src):
     # A removed file only changes its folder's mtime; count folders too so the
     # archive is rebuilt then as well.
@@ -318,6 +324,8 @@ tmp = out + ".tmp"
 with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
     for p in sorted(files):
         z.write(p, os.path.relpath(p, src))
+    if notes and os.path.basename(notes) not in {os.path.relpath(p, src) for p in files}:
+        z.write(notes, os.path.basename(notes))
 os.chmod(tmp, 0o600)
 os.replace(tmp, out)
 print(json.dumps({"ok": True, "rebuilt": True, "path": out, "bytes": os.path.getsize(out), "fileCount": len(files)}, separators=(",", ":")))
