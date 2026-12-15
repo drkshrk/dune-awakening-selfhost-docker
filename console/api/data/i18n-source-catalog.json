@@ -2263,6 +2263,8 @@
     "Multipliers",
     "N/A",
     "NPC Broker",
+    "NPC Deaths",
+    "NPC Deaths (Prior 24h)",
     "Name",
     "Name Required",
     "Name for Credits (Optional)",
@@ -2327,6 +2329,7 @@
     "No Matching Phrases",
     "No Matching Restarts",
     "No Messages Found",
+    "No NPC deaths have been recorded yet.",
     "No NPC listings to remove; no backup was taken.",
     "No Owner set",
     "No Partitions Available",
@@ -2635,6 +2638,7 @@
     "Parallel Map Warmup",
     "Parallel Starts",
     "Partial",
+    "Partial History",
     "Partition",
     "Partition Status",
     "Partitions",
@@ -2901,6 +2905,7 @@
     "Recent GM commands",
     "Recent Kills",
     "Recent Kills Rows",
+    "Recent NPC Deaths",
     "Recent Runs",
     "Recent Sessions",
     "Recipe",
@@ -4309,6 +4314,7 @@
     "Vertical expansion grows equally upward and downward.",
     "Victim",
     "Vietnamese",
+    "View Combat History",
     "View Commit",
     "View Contents",
     "View Details",
@@ -5973,7 +5979,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 541,
+        "line": 557,
         "nearby": [
           "Currently Active",
           "Unavailable",
@@ -6017,7 +6023,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 542,
+        "line": 558,
         "nearby": [
           "Unavailable",
           "{count0}h {count1}m",
@@ -6195,7 +6201,7 @@
     "1 Month": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 426,
+        "line": 440,
         "nearby": [
           "2 Weeks",
           "3 Weeks",
@@ -6277,7 +6283,7 @@
     "1 Week": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 423,
+        "line": 437,
         "nearby": [
           "Never",
           "Weeks",
@@ -6322,7 +6328,7 @@
     "2 Months": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 427,
+        "line": 441,
         "nearby": [
           "3 Weeks",
           "1 Month",
@@ -6334,7 +6340,7 @@
     "2 Weeks": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 424,
+        "line": 438,
         "nearby": [
           "Weeks",
           "1 Week",
@@ -6370,7 +6376,7 @@
     "3 Weeks": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 425,
+        "line": 439,
         "nearby": [
           "1 Week",
           "2 Weeks",
@@ -6789,7 +6795,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 131,
+        "line": 133,
         "nearby": [
           "Auto-refill state could not be read.",
           "Retry",
@@ -6978,7 +6984,7 @@
     "About This History": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 84,
+        "line": 100,
         "nearby": [
           "Latest First",
           "Kills Shown",
@@ -7145,7 +7151,7 @@
     "Action completed after creating a database backup.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1467,
+        "line": 1472,
         "nearby": [
           "Unset",
           "Action completed.",
@@ -7156,7 +7162,7 @@
     "Action completed.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1459,
+        "line": 1464,
         "nearby": [
           "Loading Settings",
           "Unset",
@@ -7165,7 +7171,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1468,
+        "line": 1473,
         "nearby": [
           "Action completed after creating a database backup.",
           "Not Installed"
@@ -7478,7 +7484,7 @@
     "Active Players": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 40,
+        "line": 43,
         "nearby": [
           "Deleted Characters",
           "PvP"
@@ -8337,7 +8343,7 @@
     "Admin Adjustments in Interval": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 569,
+        "line": 587,
         "nearby": [
           "Also Server Total",
           "Console Transfer in Interval",
@@ -8359,7 +8365,7 @@
     "Admin Password": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 841,
+        "line": 843,
         "nearby": [
           "Dune Docker Console logo",
           "Beyond the Dunes, Every Choice Shapes the Future",
@@ -8543,7 +8549,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 557,
+        "line": 575,
         "nearby": [
           "Compared Samples",
           "Before",
@@ -8555,7 +8561,7 @@
     "After Import": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 414,
+        "line": 432,
         "nearby": [
           "Source",
           "Before Import",
@@ -8602,7 +8608,7 @@
     "Alert Threshold": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 549,
+        "line": 567,
         "nearby": [
           "Hourly Solari Credit wallet snapshots cover seven days. A change measures the net difference between samples.",
           "Wallet Alerts",
@@ -8686,7 +8692,7 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 53,
+        "line": 54,
         "nearby": [
           "Top 20",
           "Top 50",
@@ -8696,7 +8702,7 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 74,
+        "line": 90,
         "nearby": [
           "Show",
           "Recent Kills Rows",
@@ -8771,7 +8777,7 @@
     "All Characters": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 216,
+        "line": 219,
         "nearby": [
           "Search",
           "Character",
@@ -8849,7 +8855,7 @@
     "All Flag Types": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 230,
+        "line": 233,
         "nearby": [
           "All Severities",
           "Flag Type",
@@ -8940,7 +8946,7 @@
     "All Players": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 408,
+        "line": 422,
         "nearby": [
           "Filter",
           "Status filtering isn't available on this database version",
@@ -9077,7 +9083,7 @@
     "All Severities": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 226,
+        "line": 229,
         "nearby": [
           "All Characters",
           "Severity",
@@ -9291,7 +9297,7 @@
     "Also Server Total": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 562,
+        "line": 580,
         "nearby": [
           "Context",
           "Server Total",
@@ -10498,7 +10504,7 @@
     "Augment Rolls": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 364,
+        "line": 382,
         "nearby": [
           "Carried Solari Coins",
           "Augmented Items",
@@ -10522,7 +10528,7 @@
     "Augmented Items": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 359,
+        "line": 377,
         "nearby": [
           "No Snapshot",
           "Carried Solari Coins",
@@ -10856,7 +10862,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 139,
+        "line": 141,
         "nearby": [
           "Retry",
           "About Auto-Refill",
@@ -10868,7 +10874,7 @@
     "Auto-Refill Cargo": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 210,
+        "line": 212,
         "nearby": [
           "Water Volume",
           "Water Fill",
@@ -10880,7 +10886,7 @@
     "Auto-refill paused. Turn it off and on to resume.": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 217,
+        "line": 219,
         "nearby": [
           "Fill Cargo",
           "Refill queued until the map stops."
@@ -10941,7 +10947,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 128,
+        "line": 130,
         "nearby": [
           "Loading water storage…",
           "Retry",
@@ -11221,7 +11227,16 @@
     "Available history from": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 86,
+        "line": 87,
+        "nearby": [
+          "Unknown Map",
+          "No NPC deaths have been recorded yet.",
+          "Recent Kills"
+        ]
+      },
+      {
+        "file": "console/web/src/features/players/CombatPanel.tsx",
+        "line": 102,
         "nearby": [
           "About This History",
           "Recording since",
@@ -11281,7 +11296,7 @@
     "Average Completed Session": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 588,
+        "line": 606,
         "nearby": [
           "Observed Logins",
           "Peak Online",
@@ -11783,7 +11798,7 @@
     "Banned": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 411,
+        "line": 425,
         "nearby": [
           "Online",
           "Offline",
@@ -11845,7 +11860,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 397,
+        "line": 415,
         "nearby": [
           "Character",
           "Characters",
@@ -12541,7 +12556,7 @@
     "Battlegroup Restarted Successfully": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 779,
+        "line": 781,
         "nearby": [
           "Documentation",
           "Battlegroup Stopped",
@@ -12587,7 +12602,7 @@
     "Battlegroup Started Successfully": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 785,
+        "line": 787,
         "nearby": [
           "Battlegroup Stopped",
           "Battlegroup Restarted Successfully",
@@ -12633,7 +12648,7 @@
     "Battlegroup Stopped": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 773,
+        "line": 775,
         "nearby": [
           "Base Builder",
           "Documentation",
@@ -12681,7 +12696,7 @@
     "Before": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 557,
+        "line": 575,
         "nearby": [
           "Wallet",
           "Compared Samples",
@@ -12693,7 +12708,7 @@
     "Before Import": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 413,
+        "line": 431,
         "nearby": [
           "Items Copied",
           "Source",
@@ -12777,7 +12792,7 @@
     "Beyond the Dunes, Every Choice Shapes the Future": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 840,
+        "line": 842,
         "nearby": [
           "Dune Docker Console",
           "Dune Docker Console logo",
@@ -12864,7 +12879,7 @@
     "Blood Fill": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 169,
+        "line": 171,
         "nearby": [
           "Water Fill",
           "Blood Volume",
@@ -12876,7 +12891,7 @@
     "Blood Volume": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 167,
+        "line": 169,
         "nearby": [
           "Water Volume",
           "Water Fill",
@@ -14062,7 +14077,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 213,
+        "line": 215,
         "nearby": [
           "Water Fill",
           "Auto-Refill Cargo",
@@ -14400,7 +14415,7 @@
     "Carried Solari Coins": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 358,
+        "line": 376,
         "nearby": [
           "Older Flags",
           "No Snapshot",
@@ -14536,7 +14551,7 @@
     "Cause": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 309,
+        "line": 315,
         "nearby": [
           "Death Coordinates",
           "Unavailable",
@@ -14558,7 +14573,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 558,
+        "line": 576,
         "nearby": [
           "Before",
           "After",
@@ -14580,7 +14595,7 @@
     "Change After Admin Adjustments": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 570,
+        "line": 588,
         "nearby": [
           "Console Transfer in Interval",
           "Admin Adjustments in Interval",
@@ -14892,7 +14907,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 215,
+        "line": 218,
         "nearby": [
           "Character Search",
           "Search",
@@ -14902,7 +14917,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 298,
+        "line": 304,
         "nearby": [
           "Flag Details",
           "Close dialog",
@@ -14912,7 +14927,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 324,
+        "line": 342,
         "nearby": [
           "Cheat Flags",
           "Recorded",
@@ -14922,7 +14937,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 396,
+        "line": 414,
         "nearby": [
           "Check Roll Data",
           "Showing the first 50 augmented items.",
@@ -14932,7 +14947,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 447,
+        "line": 465,
         "nearby": [
           "The game stores a count per character. Transfer dates and origin are unavailable from this counter.",
           "Game Transfer Counts",
@@ -14942,7 +14957,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 599,
+        "line": 617,
         "nearby": [
           "Recent Sessions",
           "First Seen",
@@ -15017,7 +15032,7 @@
     "Character or Base Reference": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 439,
+        "line": 457,
         "nearby": [
           "Recorded",
           "Entry",
@@ -15029,7 +15044,7 @@
     "Character Progress": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 606,
+        "line": 624,
         "nearby": [
           "Status",
           "Online",
@@ -15039,7 +15054,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 609,
+        "line": 627,
         "nearby": [
           "XP, level, and net Solari Credit changes come from hourly samples over the last seven days.",
           "No progress samples for this character yet.",
@@ -15051,7 +15066,7 @@
     "Character Search": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 212,
+        "line": 215,
         "nearby": [
           "Refresh Activity",
           "Server Activity",
@@ -15135,7 +15150,7 @@
     "Characters": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 396,
+        "line": 414,
         "nearby": [
           "Showing the first 50 augmented items.",
           "Character",
@@ -15304,7 +15319,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 324,
+        "line": 342,
         "nearby": [
           "Matching Flags",
           "No cheat flags match these filters.",
@@ -15430,7 +15445,7 @@
     "Check Roll Data": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 368,
+        "line": 386,
         "nearby": [
           "Augmented Items",
           "Augment Rolls",
@@ -16018,7 +16033,7 @@
     "Choose how many rows to show in each panel. All includes every available recorded entry.": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 88,
+        "line": 104,
         "nearby": [
           "Available history from",
           "Includes available game history. Self-deaths do not affect PvP K/D. Events removed by the game before collection cannot be recovered.",
@@ -16099,7 +16114,7 @@
     "Claimed Listing": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1246,
+        "line": 1248,
         "nearby": [
           "Community links",
           "Open Public Server Listing",
@@ -16795,7 +16810,7 @@
     "Close dialog": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 291,
+        "line": 297,
         "nearby": [
           "Flag Details",
           "Character",
@@ -16804,7 +16819,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 508,
+        "line": 526,
         "nearby": [
           "Exchange Activity in Interval",
           "Server Total",
@@ -16879,7 +16894,7 @@
     "Close navigation": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1177,
+        "line": 1179,
         "nearby": [
           "Open Home",
           "QA Preview",
@@ -17378,7 +17393,7 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 42,
+        "line": 43,
         "nearby": [
           "PvP",
           "Player kills, deaths and K/D."
@@ -17459,7 +17474,7 @@
     "Combat Summary": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 52,
+        "line": 53,
         "nearby": [
           "Player kills, deaths and K/D.",
           "Refresh",
@@ -17469,7 +17484,7 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 53,
+        "line": 54,
         "nearby": [
           "Leaderboard",
           "Your PvP Statistics",
@@ -17632,7 +17647,7 @@
     "Community links": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1239,
+        "line": 1241,
         "nearby": [
           "Report Issues",
           "Get Help",
@@ -17667,7 +17682,7 @@
     "Compared Samples": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 557,
+        "line": 575,
         "nearby": [
           "Wallet Alerts",
           "Wallet",
@@ -17757,7 +17772,7 @@
     "Completed Console imports show source and destination snapshots. Augment rolls are shown as stored values for review.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 430,
+        "line": 448,
         "nearby": [
           "Previous",
           "Next",
@@ -18179,7 +18194,7 @@
     "Console Language": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1250,
+        "line": 1252,
         "nearby": [
           "Claimed Listing",
           "Unclaimed Listing",
@@ -18188,7 +18203,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1251,
+        "line": 1253,
         "nearby": [
           "Unclaimed Listing",
           "Join Discord"
@@ -18244,7 +18259,7 @@
     "Console Transfer in Interval": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 567,
+        "line": 585,
         "nearby": [
           "Server Total",
           "Also Server Total",
@@ -18555,7 +18570,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 155,
+        "line": 157,
         "nearby": [
           "refills that did not raise the water. Refill manually to check why, or turn auto-refill off and on to resume.",
           "No water storage at this base.",
@@ -18623,7 +18638,7 @@
     "Context": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 324,
+        "line": 342,
         "nearby": [
           "Flag Type",
           "Severity",
@@ -18633,7 +18648,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 558,
+        "line": 576,
         "nearby": [
           "After",
           "Change",
@@ -19487,7 +19502,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 408,
+        "line": 426,
         "nearby": [
           "Retry",
           "Loading Transfer Receipt…",
@@ -19805,7 +19820,7 @@
     "Currently Active": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 531,
+        "line": 547,
         "nearby": [
           "Next",
           "Last",
@@ -20089,7 +20104,7 @@
     "Daily Sessions": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 591,
+        "line": 609,
         "nearby": [
           "Average Completed Session",
           "Observed sessions cover the last 30 days. Short map handoffs are grouped into one session. Time between missing samples is excluded.",
@@ -20101,7 +20116,7 @@
     "Damage Type": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 310,
+        "line": 316,
         "nearby": [
           "Cause",
           "Unknown",
@@ -20449,7 +20464,7 @@
     "Day (UTC)": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 586,
+        "line": 604,
         "nearby": [
           "View Transactions",
           "Source Unverified",
@@ -20570,7 +20585,7 @@
     "Death Coordinates": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 306,
+        "line": 312,
         "nearby": [
           "Unknown Map",
           "Partition",
@@ -20582,7 +20597,7 @@
     "Death Recorded": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 303,
+        "line": 309,
         "nearby": [
           "Nearby Death",
           "Matched Death Record",
@@ -21564,7 +21579,7 @@
     "Deleted Characters": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 41,
+        "line": 44,
         "nearby": [
           "Active Players",
           "PvP",
@@ -22192,7 +22207,7 @@
     "Died Where Death Is Disabled": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 258,
+        "line": 261,
         "nearby": [
           "Fell Under the Map",
           "Forced Respawn",
@@ -23674,7 +23689,7 @@
     "Dune Docker Console": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 838,
+        "line": 840,
         "nearby": [
           "Battlegroup Restarted Successfully",
           "Battlegroup Started Successfully",
@@ -23684,7 +23699,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 855,
+        "line": 857,
         "nearby": [
           "Your browser login session expired.",
           "Sign in again to continue.",
@@ -23694,7 +23709,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 897,
+        "line": 899,
         "nearby": [
           "Update setup values and redeploy your Dune server.",
           "Run and manage your self-hosted Dune server from the browser.",
@@ -23726,7 +23741,7 @@
     "Dune Docker Console logo": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 839,
+        "line": 841,
         "nearby": [
           "Battlegroup Started Successfully",
           "Dune Docker Console",
@@ -23829,7 +23844,7 @@
     "Dungeon Runs": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 43,
+        "line": 46,
         "nearby": [
           "Deleted Characters",
           "PvP",
@@ -23941,7 +23956,7 @@
     "Duplicated Exchange Order": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 252,
+        "line": 255,
         "nearby": [
           "Item Duplicated on Vehicle Restore",
           "Item Duplicated by Suicide After Travel",
@@ -25227,7 +25242,7 @@
     "Entry": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 439,
+        "line": 457,
         "nearby": [
           "Transfer Ledger",
           "Recorded",
@@ -25661,7 +25676,7 @@
     "Exchange Activity in Interval": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 504,
+        "line": 522,
         "nearby": [
           "Sampled",
           "Solari Credit",
@@ -25670,7 +25685,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 507,
+        "line": 525,
         "nearby": [
           "Solari Credit",
           "Close dialog",
@@ -25679,7 +25694,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 573,
+        "line": 591,
         "nearby": [
           "Admin Adjustments in Interval",
           "Change After Admin Adjustments",
@@ -26086,7 +26101,7 @@
     "Experimental": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 150,
+        "line": 153,
         "nearby": [
           "Scrip",
           "Server Activity",
@@ -26546,7 +26561,7 @@
     "Fell Under the Map": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 256,
+        "line": 259,
         "nearby": [
           "Negative Solari Balance",
           "Item Action While Saving Was Off",
@@ -26684,7 +26699,7 @@
     "Fill Cargo": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 214,
+        "line": 216,
         "nearby": [
           "Auto-Refill Cargo",
           "Cancel Queued Refill",
@@ -26749,7 +26764,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 406,
+        "line": 420,
         "nearby": [
           "Players",
           "Players view",
@@ -27283,7 +27298,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 487,
+        "line": 501,
         "nearby": [
           "of",
           "Rows",
@@ -27392,7 +27407,7 @@
     "First Seen": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 599,
+        "line": 617,
         "nearby": [
           "Recent Sessions",
           "Character",
@@ -27542,7 +27557,7 @@
     "Flag Details": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 287,
+        "line": 293,
         "nearby": [
           "Died Where Death Is Disabled",
           "Player Died",
@@ -27551,7 +27566,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 290,
+        "line": 296,
         "nearby": [
           "Player Died",
           "Close dialog",
@@ -27562,7 +27577,7 @@
     "Flag Type": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 229,
+        "line": 232,
         "nearby": [
           "Severity",
           "All Severities",
@@ -27572,7 +27587,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 324,
+        "line": 342,
         "nearby": [
           "Recorded",
           "Character",
@@ -27936,7 +27951,7 @@
     "Forced Respawn": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 257,
+        "line": 260,
         "nearby": [
           "Item Action While Saving Was Off",
           "Fell Under the Map",
@@ -28347,12 +28362,12 @@
     "Game Death Events": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 311,
+        "line": 317,
         "nearby": [
           "Damage Type",
           "Source",
           "Retained Combat History",
-          "This location is from the nearby death record. The game flag has no location."
+          "NPC Deaths (Prior 24h)"
         ]
       }
     ],
@@ -28463,7 +28478,7 @@
     "Game Transfer Counts": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 444,
+        "line": 462,
         "nearby": [
           "Entry",
           "Character or Base Reference",
@@ -28472,7 +28487,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 447,
+        "line": 465,
         "nearby": [
           "The game stores a count per character. Transfer dates and origin are unavailable from this counter.",
           "Character",
@@ -28854,7 +28869,7 @@
     "Get Help": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1220,
+        "line": 1222,
         "nearby": [
           "Requests",
           "Report Issues",
@@ -30136,7 +30151,7 @@
     "Hide Inactive Players After": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 415,
+        "line": 429,
         "nearby": [
           "Offline",
           "Banned",
@@ -30148,7 +30163,7 @@
     "High": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 246,
+        "line": 249,
         "nearby": [
           "Info",
           "Review",
@@ -30160,7 +30175,7 @@
     "High Only": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 245,
+        "line": 248,
         "nearby": [
           "Loading Server Activity…",
           "Review and Higher",
@@ -30416,7 +30431,7 @@
     "Hourly Solari Credit wallet snapshots cover seven days. A change measures the net difference between samples.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 544,
+        "line": 562,
         "nearby": [
           "Close dialog",
           "Server Total",
@@ -30450,7 +30465,7 @@
     "House Credit": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 140,
+        "line": 143,
         "nearby": [
           "Cheat Flags",
           "Solari Credit",
@@ -31124,7 +31139,7 @@
     "Imported Base": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 418,
+        "line": 436,
         "nearby": [
           "After Import",
           "Imported Bases",
@@ -31136,7 +31151,7 @@
     "Imported Bases": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 417,
+        "line": 435,
         "nearby": [
           "Before Import",
           "After Import",
@@ -31431,7 +31446,7 @@
     "Includes available game history. Self-deaths do not affect PvP K/D. Events removed by the game before collection cannot be recovered.": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 87,
+        "line": 103,
         "nearby": [
           "Recording since",
           "Available history from",
@@ -31501,7 +31516,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 246,
+        "line": 249,
         "nearby": [
           "Review and Higher",
           "High Only",
@@ -32326,7 +32341,7 @@
     "Item Action While Saving Was Off": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 255,
+        "line": 258,
         "nearby": [
           "Negative Solari on the Exchange",
           "Negative Solari Balance",
@@ -32349,7 +32364,7 @@
     "Item Duplicated by Suicide After Travel": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 251,
+        "line": 254,
         "nearby": [
           "Item Duplicated on Vehicle Store",
           "Item Duplicated on Vehicle Restore",
@@ -32361,7 +32376,7 @@
     "Item Duplicated on Vehicle Restore": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 250,
+        "line": 253,
         "nearby": [
           "High",
           "Item Duplicated on Vehicle Store",
@@ -32373,7 +32388,7 @@
     "Item Duplicated on Vehicle Store": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 249,
+        "line": 252,
         "nearby": [
           "Review",
           "High",
@@ -32718,7 +32733,7 @@
     "Items Copied": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 409,
+        "line": 427,
         "nearby": [
           "Synced",
           "Merged",
@@ -32812,7 +32827,7 @@
     "Join Discord": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1261,
+        "line": 1263,
         "nearby": [
           "Console Language",
           "Support Project"
@@ -32937,12 +32952,12 @@
     "K/D": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 58,
+        "line": 59,
         "nearby": [
           "Kills",
           "PvP Deaths",
           "Self-Deaths",
-          "Other Deaths"
+          "NPC Deaths"
         ]
       }
     ],
@@ -33239,7 +33254,7 @@
     "killed": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 77,
+        "line": 93,
         "nearby": [
           "Recent Kills Rows",
           "All",
@@ -33251,7 +33266,7 @@
     "Kills": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 56,
+        "line": 57,
         "nearby": [
           "Top 50",
           "All",
@@ -33263,7 +33278,7 @@
     "Kills Shown": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 80,
+        "line": 96,
         "nearby": [
           "No PvP kills have been recorded yet.",
           "Latest First",
@@ -33520,7 +33535,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 491,
+        "line": 505,
         "nearby": [
           "of",
           "Next",
@@ -33696,7 +33711,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 599,
+        "line": 617,
         "nearby": [
           "Character",
           "First Seen",
@@ -33740,7 +33755,7 @@
     "Latest Balance": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 470,
+        "line": 488,
         "nearby": [
           "Recorded Transfers",
           "Wallet history starts with the first successful sample.",
@@ -33752,7 +33767,7 @@
     "Latest First": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 80,
+        "line": 96,
         "nearby": [
           "No Recent Kills",
           "No PvP kills have been recorded yet.",
@@ -33764,7 +33779,7 @@
     "Latest Flags": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 348,
+        "line": 366,
         "nearby": [
           "No Matching Death Record",
           "No Details Recorded",
@@ -33788,7 +33803,7 @@
     "Latest Transfers": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 433,
+        "line": 451,
         "nearby": [
           "Completed Console imports show source and destination snapshots. Augment rolls are shown as stored values for review.",
           "No detailed transfer receipts yet.",
@@ -33854,7 +33869,7 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 52,
+        "line": 53,
         "nearby": [
           "Refresh",
           "Combat Summary",
@@ -33863,7 +33878,7 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 53,
+        "line": 54,
         "nearby": [
           "Your PvP Statistics",
           "Combat Summary",
@@ -33875,7 +33890,7 @@
     "Leaderboard Rows": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 53,
+        "line": 54,
         "nearby": [
           "Leaderboard",
           "Show",
@@ -33958,7 +33973,7 @@
     "Less than 1m": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 543,
+        "line": 559,
         "nearby": [
           "{count0}h {count1}m",
           "{count0}m"
@@ -33980,7 +33995,7 @@
     "Level": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 610,
+        "line": 628,
         "nearby": [
           "Character Progress",
           "Sampled",
@@ -34424,7 +34439,7 @@
     "Loading Addons": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1130,
+        "line": 1132,
         "nearby": [
           "Loading Maps",
           "Loading Care Package",
@@ -34434,7 +34449,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1302,
+        "line": 1307,
         "nearby": [
           "Loading Maps",
           "Loading Care Package",
@@ -34446,7 +34461,7 @@
     "Loading Admin Tools": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1012,
+        "line": 1014,
         "nearby": [
           "Dune Docker Console",
           "Loading Settings",
@@ -34456,7 +34471,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1297,
+        "line": 1299,
         "nearby": [
           "Loading Market Board",
           "Loading Landsraad",
@@ -34480,7 +34495,7 @@
     "Loading Backups": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1021,
+        "line": 1023,
         "nearby": [
           "Loading Settings",
           "Loading Admin Tools",
@@ -34490,7 +34505,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1306,
+        "line": 1311,
         "nearby": [
           "Loading Database",
           "Loading Storage",
@@ -34550,7 +34565,7 @@
     "Loading Bases": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1090,
+        "line": 1092,
         "nearby": [
           "Loading Player Details",
           "Loading Guilds",
@@ -34560,7 +34575,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1293,
+        "line": 1295,
         "nearby": [
           "Loading Player Details",
           "Loading Guilds",
@@ -34626,7 +34641,7 @@
     "Loading Care Package": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1127,
+        "line": 1129,
         "nearby": [
           "Loading Live Map",
           "Loading Maps",
@@ -34636,7 +34651,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1301,
+        "line": 1306,
         "nearby": [
           "Loading Live Map",
           "Loading Maps",
@@ -34648,7 +34663,7 @@
     "Loading Chat": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1136,
+        "line": 1138,
         "nearby": [
           "Loading Addons",
           "Loading Logs",
@@ -34658,7 +34673,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1326,
+        "line": 1331,
         "nearby": [
           "Loading Backups",
           "Loading Logs",
@@ -34694,7 +34709,7 @@
     "Loading Combat History": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 93,
+        "line": 109,
         "nearby": [
           "Choose how many rows to show in each panel. All includes every available recorded entry.",
           "Updated"
@@ -34728,7 +34743,7 @@
     "Loading Console": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 856,
+        "line": 858,
         "nearby": [
           "Sign in again to continue.",
           "Dune Docker Console",
@@ -34764,7 +34779,7 @@
     "Loading Database": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1052,
+        "line": 1054,
         "nearby": [
           "Loading Admin Tools",
           "Loading Backups",
@@ -34774,7 +34789,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1304,
+        "line": 1309,
         "nearby": [
           "Loading Addons",
           "Loading Language",
@@ -34872,7 +34887,7 @@
     "Loading Guilds": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1087,
+        "line": 1089,
         "nearby": [
           "Loading Players",
           "Loading Player Details",
@@ -34882,7 +34897,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1292,
+        "line": 1294,
         "nearby": [
           "Loading Players",
           "Loading Player Details",
@@ -34929,7 +34944,7 @@
     "Loading Landsraad": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1099,
+        "line": 1101,
         "nearby": [
           "Loading Vehicles",
           "Loading Market Board",
@@ -34939,7 +34954,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1296,
+        "line": 1298,
         "nearby": [
           "Loading Vehicles",
           "Loading Market Board",
@@ -34963,7 +34978,7 @@
     "Loading Language": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1303,
+        "line": 1308,
         "nearby": [
           "Loading Care Package",
           "Loading Addons",
@@ -34997,7 +35012,7 @@
     "Loading Live Map": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1103,
+        "line": 1105,
         "nearby": [
           "Loading Market Board",
           "Loading Landsraad",
@@ -35007,7 +35022,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1299,
+        "line": 1304,
         "nearby": [
           "Loading Admin Tools",
           "Loading Server Activity",
@@ -35019,7 +35034,7 @@
     "Loading Logs": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1133,
+        "line": 1135,
         "nearby": [
           "Loading Care Package",
           "Loading Addons",
@@ -35029,7 +35044,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1325,
+        "line": 1330,
         "nearby": [
           "Loading Storage",
           "Loading Backups",
@@ -35065,7 +35080,7 @@
     "Loading Maps": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1124,
+        "line": 1126,
         "nearby": [
           "Loading Landsraad",
           "Loading Live Map",
@@ -35075,7 +35090,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1300,
+        "line": 1305,
         "nearby": [
           "Loading Server Activity",
           "Loading Live Map",
@@ -35097,7 +35112,7 @@
     "Loading Market Board": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1096,
+        "line": 1098,
         "nearby": [
           "Loading Bases",
           "Loading Vehicles",
@@ -35107,7 +35122,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1295,
+        "line": 1297,
         "nearby": [
           "Loading Bases",
           "Loading Vehicles",
@@ -35196,7 +35211,7 @@
     "Loading Player Details": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1071,
+        "line": 1073,
         "nearby": [
           "Loading Database",
           "Loading Players",
@@ -35206,7 +35221,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1291,
+        "line": 1293,
         "nearby": [
           "Loading Services",
           "Loading Players",
@@ -35218,7 +35233,7 @@
     "Loading Players": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1060,
+        "line": 1062,
         "nearby": [
           "Loading Backups",
           "Loading Database",
@@ -35228,7 +35243,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1291,
+        "line": 1293,
         "nearby": [
           "Support Project",
           "Loading Services",
@@ -35288,7 +35303,7 @@
     "Loading Server Activity": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1298,
+        "line": 1300,
         "nearby": [
           "Loading Landsraad",
           "Loading Admin Tools",
@@ -35300,7 +35315,7 @@
     "Loading Server Activity…": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 235,
+        "line": 238,
         "nearby": [
           "Flag Type",
           "All Flag Types",
@@ -35312,7 +35327,7 @@
     "Loading Services": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1290,
+        "line": 1292,
         "nearby": [
           "Support Project",
           "Loading Players",
@@ -35335,7 +35350,7 @@
     "Loading Settings": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 998,
+        "line": 1000,
         "nearby": [
           "Run and manage your self-hosted Dune server from the browser.",
           "Dune Docker Console",
@@ -35345,7 +35360,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1341,
+        "line": 1346,
         "nearby": [
           "Loading Chat",
           "Loading Updates",
@@ -35392,7 +35407,7 @@
     "Loading Storage": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1305,
+        "line": 1310,
         "nearby": [
           "Loading Language",
           "Loading Database",
@@ -35437,7 +35452,7 @@
     "Loading Transfer Receipt…": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 404,
+        "line": 422,
         "nearby": [
           "Bases",
           "Retry",
@@ -35461,7 +35476,7 @@
     "Loading Updates": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1140,
+        "line": 1142,
         "nearby": [
           "Loading Logs",
           "Loading Chat",
@@ -35471,7 +35486,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1327,
+        "line": 1332,
         "nearby": [
           "Loading Logs",
           "Loading Chat",
@@ -35483,7 +35498,7 @@
     "Loading Vehicles": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1093,
+        "line": 1095,
         "nearby": [
           "Loading Guilds",
           "Loading Bases",
@@ -35493,7 +35508,7 @@
       },
       {
         "file": "console/web/src/App.tsx",
-        "line": 1294,
+        "line": 1296,
         "nearby": [
           "Loading Guilds",
           "Loading Bases",
@@ -35537,7 +35552,7 @@
     "Loading water storage…": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 106,
+        "line": 108,
         "nearby": [
           "Retry",
           "Auto-refill state could not be read."
@@ -36308,7 +36323,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 305,
+        "line": 311,
         "nearby": [
           "Death Recorded",
           "Victim",
@@ -36930,7 +36945,7 @@
     "Matched Death Record": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 301,
+        "line": 307,
         "nearby": [
           "Recorded",
           "Nearby Death",
@@ -36965,7 +36980,7 @@
     "Matching Flags": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 322,
+        "line": 340,
         "nearby": [
           "This game database has no cheat log.",
           "The game records these flags itself. A flag marks an event for review and is not proof of cheating.",
@@ -37465,7 +37480,7 @@
     "Merged": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 408,
+        "line": 426,
         "nearby": [
           "Created",
           "Synced",
@@ -38220,7 +38235,7 @@
     "Nearby Death": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 301,
+        "line": 307,
         "nearby": [
           "Character",
           "Recorded",
@@ -38407,7 +38422,7 @@
     "Negative Solari Balance": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 254,
+        "line": 257,
         "nearby": [
           "Duplicated Exchange Order",
           "Negative Solari on the Exchange",
@@ -38419,7 +38434,7 @@
     "Negative Solari on the Exchange": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 253,
+        "line": 256,
         "nearby": [
           "Item Duplicated by Suicide After Travel",
           "Duplicated Exchange Order",
@@ -38485,7 +38500,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 421,
+        "line": 435,
         "nearby": [
           "Banned",
           "Hide Inactive Players After",
@@ -38735,7 +38750,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 422,
+        "line": 440,
         "nearby": [
           "Solari Coins in Export",
           "Previous",
@@ -38810,7 +38825,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 490,
+        "line": 504,
         "nearby": [
           "Page",
           "of",
@@ -38966,7 +38981,7 @@
     "No banned players were found.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 327,
+        "line": 340,
         "nearby": [
           "No players are currently online.",
           "No offline players were found.",
@@ -39179,7 +39194,7 @@
     "No cheat flags match these filters.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 323,
+        "line": 341,
         "nearby": [
           "The game records these flags itself. A flag marks an event for review and is not proof of cheating.",
           "Matching Flags",
@@ -39213,7 +39228,7 @@
     "No combat events have been recorded yet.": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 70,
+        "line": 76,
         "nearby": [
           "Unclassified Deaths",
           "No Combat Recorded",
@@ -39225,7 +39240,7 @@
     "No Combat Recorded": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 70,
+        "line": 76,
         "nearby": [
           "Other Deaths",
           "Unclassified Deaths",
@@ -39380,7 +39395,7 @@
     "No detailed transfer receipts yet.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 431,
+        "line": 449,
         "nearby": [
           "Next",
           "Completed Console imports show source and destination snapshots. Augment rolls are shown as stored values for review.",
@@ -39392,7 +39407,7 @@
     "No Details Recorded": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 343,
+        "line": 361,
         "nearby": [
           "View Details",
           "No Matching Death Record",
@@ -39680,7 +39695,7 @@
     "No Matching Death Record": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 343,
+        "line": 361,
         "nearby": [
           "Unknown Character",
           "View Details",
@@ -39886,6 +39901,18 @@
         ]
       }
     ],
+    "No NPC deaths have been recorded yet.": [
+      {
+        "file": "console/web/src/features/players/CombatPanel.tsx",
+        "line": 86,
+        "nearby": [
+          "Recent NPC Deaths",
+          "Unknown Map",
+          "Available history from",
+          "Recent Kills"
+        ]
+      }
+    ],
     "No NPC listings to remove; no backup was taken.": [
       {
         "file": "console/web/src/features/exchange/MarketBotOverlay.tsx",
@@ -39901,7 +39928,7 @@
     "No offline players were found.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 325,
+        "line": 338,
         "nearby": [
           "Dungeon Runs",
           "No players are currently online.",
@@ -40105,7 +40132,7 @@
     "No players are currently online.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 323,
+        "line": 336,
         "nearby": [
           "PvP",
           "Dungeon Runs",
@@ -40141,7 +40168,7 @@
     "No players have been found yet.": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 328,
+        "line": 341,
         "nearby": [
           "No offline players were found.",
           "No banned players were found.",
@@ -40251,7 +40278,7 @@
     "No progress samples for this character yet.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 608,
+        "line": 626,
         "nearby": [
           "Character Progress",
           "XP, level, and net Solari Credit changes come from hourly samples over the last seven days.",
@@ -40286,7 +40313,7 @@
     "No PvP kills have been recorded yet.": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 79,
+        "line": 95,
         "nearby": [
           "Unknown Map",
           "No Recent Kills",
@@ -40334,7 +40361,7 @@
     "No Recent Kills": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 79,
+        "line": 95,
         "nearby": [
           "killed",
           "Unknown Map",
@@ -40509,7 +40536,7 @@
     "No Snapshot": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 355,
+        "line": 373,
         "nearby": [
           "Latest Flags",
           "Older Flags",
@@ -40704,7 +40731,7 @@
     "No wallet changes meet the alert threshold.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 555,
+        "line": 573,
         "nearby": [
           "Save Threshold",
           "Set to 0 to disable wallet alerts.",
@@ -40716,7 +40743,7 @@
     "No water storage at this base.": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 148,
+        "line": 150,
         "nearby": [
           "Paused after",
           "refills that did not raise the water. Refill manually to check why, or turn auto-refill off and on to resume.",
@@ -41046,7 +41073,7 @@
     "Not Installed": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1474,
+        "line": 1479,
         "nearby": [
           "Action completed after creating a database backup.",
           "Action completed."
@@ -41468,6 +41495,30 @@
         ]
       }
     ],
+    "NPC Deaths": [
+      {
+        "file": "console/web/src/features/players/CombatPanel.tsx",
+        "line": 63,
+        "nearby": [
+          "K/D",
+          "Self-Deaths",
+          "Other Deaths",
+          "Unclassified Deaths"
+        ]
+      }
+    ],
+    "NPC Deaths (Prior 24h)": [
+      {
+        "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
+        "line": 319,
+        "nearby": [
+          "Game Death Events",
+          "Retained Combat History",
+          "recorded",
+          "Partial History"
+        ]
+      }
+    ],
     "Null": [
       {
         "file": "console/web/src/features/database/DatabaseSchemaBrowser.tsx",
@@ -41522,7 +41573,7 @@
     "Observed Logins": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 586,
+        "line": 604,
         "nearby": [
           "Source Unverified",
           "Day (UTC)",
@@ -41534,7 +41585,7 @@
     "Observed sessions cover the last 30 days. Short map handoffs are grouped into one session. Time between missing samples is excluded.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 590,
+        "line": 608,
         "nearby": [
           "Peak Online",
           "Average Completed Session",
@@ -41546,7 +41597,7 @@
     "Observed Time": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 599,
+        "line": 617,
         "nearby": [
           "First Seen",
           "Last Seen",
@@ -41875,7 +41926,7 @@
     "Offline": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 410,
+        "line": 424,
         "nearby": [
           "All Players",
           "Online",
@@ -41942,7 +41993,7 @@
     "Older Flags": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 349,
+        "line": 367,
         "nearby": [
           "No Details Recorded",
           "Latest Flags",
@@ -41954,7 +42005,7 @@
     "Older Transfers": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 434,
+        "line": 452,
         "nearby": [
           "No detailed transfer receipts yet.",
           "Latest Transfers",
@@ -42239,7 +42290,7 @@
     "Online": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 602,
+        "line": 620,
         "nearby": [
           "Observed Time",
           "Status",
@@ -42249,7 +42300,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 409,
+        "line": 423,
         "nearby": [
           "Status filtering isn't available on this database version",
           "All Players",
@@ -42451,7 +42502,7 @@
     "Open Home": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1166,
+        "line": 1168,
         "nearby": [
           "Loading Chat",
           "Loading Updates",
@@ -42523,7 +42574,7 @@
     "Open navigation": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1177,
+        "line": 1179,
         "nearby": [
           "QA Preview",
           "Close navigation",
@@ -42547,7 +42598,7 @@
     "Open Public Server Listing": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1245,
+        "line": 1247,
         "nearby": [
           "Get Help",
           "Community links",
@@ -42857,10 +42908,10 @@
     "Other Deaths": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 60,
+        "line": 64,
         "nearby": [
-          "K/D",
           "Self-Deaths",
+          "NPC Deaths",
           "Unclassified Deaths",
           "No Combat Recorded"
         ]
@@ -43609,7 +43660,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 489,
+        "line": 503,
         "nearby": [
           "First",
           "Previous",
@@ -43696,6 +43747,18 @@
         ]
       }
     ],
+    "Partial History": [
+      {
+        "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
+        "line": 320,
+        "nearby": [
+          "NPC Deaths (Prior 24h)",
+          "recorded",
+          "This location is from the nearby death record. The game flag has no location.",
+          "View Combat History"
+        ]
+      }
+    ],
     "Partition": [
       {
         "file": "console/web/src/features/server/ServerPanels.tsx",
@@ -43709,7 +43772,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 305,
+        "line": 311,
         "nearby": [
           "Map",
           "Unknown Map",
@@ -44283,7 +44346,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 144,
+        "line": 146,
         "nearby": [
           "ON",
           "OFF",
@@ -44295,7 +44358,7 @@
     "Peak Online": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 587,
+        "line": 605,
         "nearby": [
           "Day (UTC)",
           "Observed Logins",
@@ -44801,7 +44864,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 418,
+        "line": 436,
         "nearby": [
           "Imported Bases",
           "Imported Base",
@@ -45094,7 +45157,7 @@
     "Player Died": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 259,
+        "line": 262,
         "nearby": [
           "Forced Respawn",
           "Died Where Death Is Disabled",
@@ -45117,7 +45180,7 @@
     "Player kills, deaths and K/D.": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 42,
+        "line": 43,
         "nearby": [
           "Combat",
           "PvP",
@@ -45403,7 +45466,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 373,
+        "line": 387,
         "nearby": [
           "No banned players were found.",
           "No players have been found yet.",
@@ -45412,7 +45475,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 395,
+        "line": 409,
         "nearby": [
           "Players view",
           "Filter"
@@ -45514,18 +45577,18 @@
     "Players Shown": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 71,
+        "line": 77,
         "nearby": [
           "No combat events have been recorded yet.",
           "Ranked by kills",
-          "Recent Kills"
+          "Recent NPC Deaths"
         ]
       }
     ],
     "Players view": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 376,
+        "line": 390,
         "nearby": [
           "No players have been found yet.",
           "Players"
@@ -45533,7 +45596,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 398,
+        "line": 412,
         "nearby": [
           "Players",
           "Filter",
@@ -46241,7 +46304,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 421,
+        "line": 439,
         "nearby": [
           "Placement",
           "Solari Coins in Export",
@@ -46311,7 +46374,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 488,
+        "line": 502,
         "nearby": [
           "Rows",
           "First",
@@ -46910,7 +46973,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 42,
+        "line": 45,
         "nearby": [
           "Active Players",
           "Deleted Characters",
@@ -46920,14 +46983,14 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 40,
+        "line": 41,
         "nearby": [
           "Combat"
         ]
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 42,
+        "line": 43,
         "nearby": [
           "Combat",
           "Player kills, deaths and K/D.",
@@ -46938,7 +47001,7 @@
     "PvP Deaths": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 57,
+        "line": 58,
         "nearby": [
           "All",
           "Kills",
@@ -46950,7 +47013,7 @@
     "QA Preview": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1170,
+        "line": 1172,
         "nearby": [
           "Loading Updates",
           "Open Home",
@@ -47582,12 +47645,12 @@
     "Ranked by kills": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 71,
+        "line": 77,
         "nearby": [
           "No Combat Recorded",
           "No combat events have been recorded yet.",
           "Players Shown",
-          "Recent Kills"
+          "Recent NPC Deaths"
         ]
       }
     ],
@@ -47985,18 +48048,18 @@
     "Recent Kills": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 73,
+        "line": 89,
         "nearby": [
-          "Ranked by kills",
-          "Players Shown",
+          "No NPC deaths have been recorded yet.",
+          "Available history from",
           "Show"
         ]
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 74,
+        "line": 90,
         "nearby": [
-          "Players Shown",
+          "Available history from",
           "Show",
           "Recent Kills Rows"
         ]
@@ -48005,12 +48068,32 @@
     "Recent Kills Rows": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 74,
+        "line": 90,
         "nearby": [
           "Recent Kills",
           "Show",
           "All",
           "killed"
+        ]
+      }
+    ],
+    "Recent NPC Deaths": [
+      {
+        "file": "console/web/src/features/players/CombatPanel.tsx",
+        "line": 79,
+        "nearby": [
+          "Ranked by kills",
+          "Players Shown",
+          "Unknown Map"
+        ]
+      },
+      {
+        "file": "console/web/src/features/players/CombatPanel.tsx",
+        "line": 80,
+        "nearby": [
+          "Players Shown",
+          "Unknown Map",
+          "No NPC deaths have been recorded yet."
         ]
       }
     ],
@@ -48028,7 +48111,7 @@
     "Recent Sessions": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 597,
+        "line": 615,
         "nearby": [
           "Daily Sessions",
           "Session history starts with the first successful sample.",
@@ -48037,7 +48120,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 598,
+        "line": 616,
         "nearby": [
           "Session history starts with the first successful sample.",
           "Character",
@@ -48138,10 +48221,22 @@
         ]
       }
     ],
+    "recorded": [
+      {
+        "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
+        "line": 320,
+        "nearby": [
+          "Retained Combat History",
+          "NPC Deaths (Prior 24h)",
+          "Partial History",
+          "This location is from the nearby death record. The game flag has no location."
+        ]
+      }
+    ],
     "Recorded": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 299,
+        "line": 305,
         "nearby": [
           "Close dialog",
           "Character",
@@ -48151,7 +48246,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 324,
+        "line": 342,
         "nearby": [
           "No cheat flags match these filters.",
           "Cheat Flags",
@@ -48161,7 +48256,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 439,
+        "line": 457,
         "nearby": [
           "Transfer Ledger",
           "Entry",
@@ -48214,7 +48309,7 @@
     "Recorded Order Value": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 574,
+        "line": 592,
         "nearby": [
           "Change After Admin Adjustments",
           "Exchange Activity in Interval",
@@ -48238,7 +48333,7 @@
     "Recorded Transfers": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 447,
+        "line": 465,
         "nearby": [
           "Game Transfer Counts",
           "Character",
@@ -48262,7 +48357,7 @@
     "Recording since": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 85,
+        "line": 101,
         "nearby": [
           "Kills Shown",
           "About This History",
@@ -48410,7 +48505,7 @@
     "Redeploy": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 891,
+        "line": 893,
         "nearby": [
           "Dune Docker Console",
           "Loading Console",
@@ -48637,7 +48732,7 @@
     "Refill queued until the map stops.": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 216,
+        "line": 218,
         "nearby": [
           "Cancel Queued Refill",
           "Fill Cargo",
@@ -48739,7 +48834,7 @@
     "refills that did not raise the water. Refill manually to check why, or turn auto-refill off and on to resume.": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 144,
+        "line": 146,
         "nearby": [
           "OFF",
           "Paused after",
@@ -48884,7 +48979,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 430,
+        "line": 444,
         "nearby": [
           "1 Month",
           "2 Months",
@@ -48908,7 +49003,7 @@
     "Refresh Activity": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 151,
+        "line": 154,
         "nearby": [
           "Server Activity",
           "Experimental"
@@ -48916,7 +49011,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 152,
+        "line": 155,
         "nearby": [
           "Server Activity",
           "Character Search"
@@ -50456,7 +50551,7 @@
     "Report Issues": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1219,
+        "line": 1221,
         "nearby": [
           "Open navigation",
           "Requests",
@@ -50486,7 +50581,7 @@
     "Requests": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1218,
+        "line": 1220,
         "nearby": [
           "Close navigation",
           "Open navigation",
@@ -52463,12 +52558,12 @@
     "Retained Combat History": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 311,
+        "line": 317,
         "nearby": [
           "Source",
           "Game Death Events",
-          "This location is from the nearby death record. The game flag has no location.",
-          "This game database has no cheat log."
+          "NPC Deaths (Prior 24h)",
+          "recorded"
         ]
       }
     ],
@@ -52497,7 +52592,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 403,
+        "line": 421,
         "nearby": [
           "Base",
           "Bases",
@@ -52575,7 +52670,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 110,
+        "line": 112,
         "nearby": [
           "Loading water storage…",
           "Auto-refill state could not be read."
@@ -52583,7 +52678,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 128,
+        "line": 130,
         "nearby": [
           "Auto-refill state could not be read.",
           "About Auto-Refill",
@@ -52592,7 +52687,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 182,
+        "line": 184,
         "nearby": [
           "Blood Volume",
           "Blood Fill",
@@ -52759,7 +52854,7 @@
     "Review": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 246,
+        "line": 249,
         "nearby": [
           "High Only",
           "Info",
@@ -52812,7 +52907,7 @@
     "Review and Higher": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 245,
+        "line": 248,
         "nearby": [
           "All Flag Types",
           "Loading Server Activity…",
@@ -53153,7 +53248,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 482,
+        "line": 496,
         "nearby": [
           "Showing",
           "of",
@@ -53253,7 +53348,7 @@
     "Run and manage your self-hosted Dune server from the browser.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 896,
+        "line": 898,
         "nearby": [
           "Redeploy",
           "Update setup values and redeploy your Dune server.",
@@ -53696,7 +53791,7 @@
     "Sampled": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 471,
+        "line": 489,
         "nearby": [
           "Wallet history starts with the first successful sample.",
           "Latest Balance",
@@ -53706,7 +53801,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 486,
+        "line": 504,
         "nearby": [
           "Wallet Samples",
           "Solari Credit",
@@ -53715,7 +53810,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 610,
+        "line": 628,
         "nearby": [
           "No progress samples for this character yet.",
           "Character Progress",
@@ -54484,7 +54579,7 @@
     "Save Threshold": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 551,
+        "line": 569,
         "nearby": [
           "Wallet Alerts",
           "Alert Threshold",
@@ -54701,7 +54796,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 140,
+        "line": 142,
         "nearby": [
           "About Auto-Refill",
           "Auto-Refill",
@@ -55515,7 +55610,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 141,
+        "line": 144,
         "nearby": [
           "Solari Credit",
           "House Credit",
@@ -55556,7 +55651,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 213,
+        "line": 216,
         "nearby": [
           "Server Activity",
           "Character Search",
@@ -55646,7 +55741,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 446,
+        "line": 460,
         "nearby": [
           "Refresh",
           "Search Character, FLS ID, Account ID, or Actor ID",
@@ -55771,7 +55866,7 @@
     "Search Character, FLS ID, Account ID, or Actor ID": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 444,
+        "line": 458,
         "nearby": [
           "2 Months",
           "Refresh",
@@ -56847,12 +56942,12 @@
     "Self-Deaths": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 60,
+        "line": 62,
         "nearby": [
           "PvP Deaths",
           "K/D",
-          "Other Deaths",
-          "Unclassified Deaths"
+          "NPC Deaths",
+          "Other Deaths"
         ]
       }
     ],
@@ -57173,7 +57268,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 150,
+        "line": 153,
         "nearby": [
           "House Credit",
           "Scrip",
@@ -57183,7 +57278,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 155,
+        "line": 158,
         "nearby": [
           "Refresh Activity",
           "Character Search",
@@ -57614,7 +57709,7 @@
     "Server Total": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 510,
+        "line": 528,
         "nearby": [
           "Exchange Activity in Interval",
           "Close dialog",
@@ -57624,7 +57719,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 561,
+        "line": 579,
         "nearby": [
           "Change",
           "Context",
@@ -57840,7 +57935,7 @@
     "Session history starts with the first successful sample.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 595,
+        "line": 613,
         "nearby": [
           "Observed sessions cover the last 30 days. Short map handoffs are grouped into one session. Time between missing samples is excluded.",
           "Daily Sessions",
@@ -58042,7 +58137,7 @@
     "Set to 0 to disable wallet alerts.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 552,
+        "line": 570,
         "nearby": [
           "Alert Threshold",
           "Save Threshold",
@@ -58362,7 +58457,7 @@
     "Severity": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 225,
+        "line": 228,
         "nearby": [
           "Character",
           "All Characters",
@@ -58372,7 +58467,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 324,
+        "line": 342,
         "nearby": [
           "Character",
           "Flag Type",
@@ -58460,7 +58555,7 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 53,
+        "line": 54,
         "nearby": [
           "Combat Summary",
           "Leaderboard",
@@ -58470,7 +58565,7 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 74,
+        "line": 90,
         "nearby": [
           "Recent Kills",
           "Recent Kills Rows",
@@ -58674,7 +58769,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 479,
+        "line": 493,
         "nearby": [
           "Search",
           "Clear",
@@ -58786,7 +58881,7 @@
     "Showing the first 50 augmented items.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 372,
+        "line": 390,
         "nearby": [
           "Augment Rolls",
           "Check Roll Data",
@@ -59065,7 +59160,7 @@
     "Sign In": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 842,
+        "line": 844,
         "nearby": [
           "Beyond the Dunes, Every Choice Shapes the Future",
           "Admin Password",
@@ -59077,7 +59172,7 @@
     "Sign in again to continue.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 844,
+        "line": 846,
         "nearby": [
           "Sign In",
           "Your browser login session expired.",
@@ -59515,7 +59610,7 @@
     "Solari": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 574,
+        "line": 592,
         "nearby": [
           "Exchange Activity in Interval",
           "Recorded Order Value",
@@ -59549,7 +59644,7 @@
     "Solari Coins in Export": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 418,
+        "line": 436,
         "nearby": [
           "Imported Base",
           "Placement",
@@ -59571,7 +59666,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 139,
+        "line": 142,
         "nearby": [
           "Sessions",
           "Cheat Flags",
@@ -59581,7 +59676,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 480,
+        "line": 498,
         "nearby": [
           "Sampled",
           "Solari Credit history",
@@ -59590,7 +59685,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 486,
+        "line": 504,
         "nearby": [
           "Wallet Samples",
           "Sampled",
@@ -59599,7 +59694,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 611,
+        "line": 629,
         "nearby": [
           "XP",
           "XP Change",
@@ -59620,7 +59715,7 @@
     "Solari Credit history": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 473,
+        "line": 491,
         "nearby": [
           "Latest Balance",
           "Sampled",
@@ -59733,7 +59828,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 311,
+        "line": 317,
         "nearby": [
           "Unknown",
           "Damage Type",
@@ -59743,7 +59838,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 412,
+        "line": 430,
         "nearby": [
           "Merged",
           "Items Copied",
@@ -59787,7 +59882,7 @@
     "Source Unverified": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 577,
+        "line": 595,
         "nearby": [
           "Solari",
           "View Transactions",
@@ -60650,7 +60745,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 599,
+        "line": 617,
         "nearby": [
           "Last Seen",
           "Observed Time",
@@ -60712,7 +60807,7 @@
     "Status filtering isn't available on this database version": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 407,
+        "line": 421,
         "nearby": [
           "Players view",
           "Filter",
@@ -61368,7 +61463,7 @@
     "Support Project": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1262,
+        "line": 1264,
         "nearby": [
           "Join Discord",
           "Loading Services"
@@ -61576,7 +61671,7 @@
     "Synced": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 408,
+        "line": 426,
         "nearby": [
           "Loading Transfer Receipt…",
           "Created",
@@ -63133,9 +63228,9 @@
     "The game records these flags itself. A flag marks an event for review and is not proof of cheating.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 321,
+        "line": 339,
         "nearby": [
-          "This location is from the nearby death record. The game flag has no location.",
+          "View Combat History",
           "This game database has no cheat log.",
           "Matching Flags",
           "No cheat flags match these filters."
@@ -63169,7 +63264,7 @@
     "The game stores a count per character. Transfer dates and origin are unavailable from this counter.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 446,
+        "line": 464,
         "nearby": [
           "Character or Base Reference",
           "Game Transfer Counts",
@@ -64502,10 +64597,10 @@
     "This game database has no cheat log.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 319,
+        "line": 337,
         "nearby": [
-          "Retained Combat History",
           "This location is from the nearby death record. The game flag has no location.",
+          "View Combat History",
           "The game records these flags itself. A flag marks an event for review and is not proof of cheating.",
           "Matching Flags"
         ]
@@ -64661,12 +64756,12 @@
     "This location is from the nearby death record. The game flag has no location.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 313,
+        "line": 323,
         "nearby": [
-          "Game Death Events",
-          "Retained Combat History",
-          "This game database has no cheat log.",
-          "The game records these flags itself. A flag marks an event for review and is not proof of cheating."
+          "recorded",
+          "Partial History",
+          "View Combat History",
+          "This game database has no cheat log."
         ]
       }
     ],
@@ -65233,7 +65328,7 @@
     "Top 10": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 53,
+        "line": 54,
         "nearby": [
           "Show",
           "Leaderboard Rows",
@@ -65245,7 +65340,7 @@
     "Top 20": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 53,
+        "line": 54,
         "nearby": [
           "Leaderboard Rows",
           "Top 10",
@@ -65257,7 +65352,7 @@
     "Top 50": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 53,
+        "line": 54,
         "nearby": [
           "Top 10",
           "Top 20",
@@ -65545,7 +65640,7 @@
     "Transfer Ledger": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 436,
+        "line": 454,
         "nearby": [
           "Latest Transfers",
           "Older Transfers",
@@ -65554,7 +65649,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 438,
+        "line": 456,
         "nearby": [
           "Older Transfers",
           "Recorded",
@@ -66197,7 +66292,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 308,
+        "line": 314,
         "nearby": [
           "Partition",
           "Death Coordinates",
@@ -66216,7 +66311,7 @@
       },
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 533,
+        "line": 549,
         "nearby": [
           "Last",
           "Currently Active",
@@ -66321,7 +66416,7 @@
     "Unclaimed Listing": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1246,
+        "line": 1248,
         "nearby": [
           "Open Public Server Listing",
           "Claimed Listing",
@@ -66332,9 +66427,9 @@
     "Unclassified Deaths": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 60,
+        "line": 65,
         "nearby": [
-          "Self-Deaths",
+          "NPC Deaths",
           "Other Deaths",
           "No Combat Recorded",
           "No combat events have been recorded yet."
@@ -66580,7 +66675,7 @@
     "Unknown Character": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 333,
+        "line": 351,
         "nearby": [
           "Severity",
           "Context",
@@ -66623,7 +66718,7 @@
     "Unknown Map": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 305,
+        "line": 311,
         "nearby": [
           "Victim",
           "Map",
@@ -66633,7 +66728,16 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 78,
+        "line": 83,
+        "nearby": [
+          "Recent NPC Deaths",
+          "No NPC deaths have been recorded yet.",
+          "Available history from"
+        ]
+      },
+      {
+        "file": "console/web/src/features/players/CombatPanel.tsx",
+        "line": 94,
         "nearby": [
           "All",
           "killed",
@@ -67092,7 +67196,7 @@
     "Unset": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 1423,
+        "line": 1428,
         "nearby": [
           "Loading Updates",
           "Loading Settings",
@@ -67433,7 +67537,7 @@
     "Update setup values and redeploy your Dune server.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 893,
+        "line": 895,
         "nearby": [
           "Loading Console",
           "Redeploy",
@@ -67491,7 +67595,7 @@
       },
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 90,
+        "line": 106,
         "nearby": [
           "Includes available game history. Self-deaths do not affect PvP K/D. Events removed by the game before collection cannot be recovered.",
           "Choose how many rows to show in each panel. All includes every available recorded entry.",
@@ -68243,7 +68347,7 @@
     "Vehicle Water Cargo": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 184,
+        "line": 186,
         "nearby": [
           "Blood Fill",
           "Retry",
@@ -68252,7 +68356,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 185,
+        "line": 187,
         "nearby": [
           "Retry",
           "Water Volume",
@@ -68637,12 +68741,24 @@
     "Victim": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 304,
+        "line": 310,
         "nearby": [
           "Matched Death Record",
           "Death Recorded",
           "Map",
           "Unknown Map"
+        ]
+      }
+    ],
+    "View Combat History": [
+      {
+        "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
+        "line": 328,
+        "nearby": [
+          "Partial History",
+          "This location is from the nearby death record. The game flag has no location.",
+          "This game database has no cheat log.",
+          "The game records these flags itself. A flag marks an event for review and is not proof of cheating."
         ]
       }
     ],
@@ -68693,7 +68809,7 @@
     "View Details": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 340,
+        "line": 358,
         "nearby": [
           "Context",
           "Unknown Character",
@@ -68717,7 +68833,7 @@
     "View Transactions": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 575,
+        "line": 593,
         "nearby": [
           "Recorded Order Value",
           "Solari",
@@ -69143,7 +69259,7 @@
     "Wallet": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 557,
+        "line": 575,
         "nearby": [
           "No wallet changes meet the alert threshold.",
           "Wallet Alerts",
@@ -69155,7 +69271,7 @@
     "Wallet Alerts": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 547,
+        "line": 565,
         "nearby": [
           "Server Total",
           "Hourly Solari Credit wallet snapshots cover seven days. A change measures the net difference between samples.",
@@ -69165,7 +69281,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 556,
+        "line": 574,
         "nearby": [
           "Set to 0 to disable wallet alerts.",
           "No wallet changes meet the alert threshold.",
@@ -69177,7 +69293,7 @@
     "Wallet Change": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 611,
+        "line": 629,
         "nearby": [
           "XP Change",
           "Solari Credit"
@@ -69187,7 +69303,7 @@
     "Wallet history starts with the first successful sample.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 455,
+        "line": 473,
         "nearby": [
           "Character",
           "Recorded Transfers",
@@ -69199,7 +69315,7 @@
     "Wallet Samples": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 484,
+        "line": 502,
         "nearby": [
           "Solari Credit history",
           "Solari Credit",
@@ -69208,7 +69324,7 @@
       },
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 486,
+        "line": 504,
         "nearby": [
           "Solari Credit",
           "Sampled"
@@ -69400,7 +69516,7 @@
     "Water Fill": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 159,
+        "line": 161,
         "nearby": [
           "Containers",
           "Water Volume",
@@ -69410,7 +69526,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 194,
+        "line": 196,
         "nearby": [
           "Vehicle Water Cargo",
           "Water Volume",
@@ -69470,7 +69586,7 @@
     "Water Volume": [
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 157,
+        "line": 159,
         "nearby": [
           "No water storage at this base.",
           "Containers",
@@ -69480,7 +69596,7 @@
       },
       {
         "file": "console/web/src/features/bases/BaseWaterTab.tsx",
-        "line": 192,
+        "line": 194,
         "nearby": [
           "Vehicle Water Cargo",
           "Water Fill",
@@ -69585,7 +69701,7 @@
     "Weeks": [
       {
         "file": "console/web/src/features/players/PlayersPanel.tsx",
-        "line": 422,
+        "line": 436,
         "nearby": [
           "Hide Inactive Players After",
           "Never",
@@ -70134,7 +70250,7 @@
     "XP": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 610,
+        "line": 628,
         "nearby": [
           "Sampled",
           "Level",
@@ -70176,7 +70292,7 @@
     "XP Change": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 610,
+        "line": 628,
         "nearby": [
           "Level",
           "XP",
@@ -70188,7 +70304,7 @@
     "XP, level, and net Solari Credit changes come from hourly samples over the last seven days.": [
       {
         "file": "console/web/src/features/serverActivity/ServerActivityPanel.tsx",
-        "line": 607,
+        "line": 625,
         "nearby": [
           "Online",
           "Character Progress",
@@ -70276,7 +70392,7 @@
     "Your browser login session expired.": [
       {
         "file": "console/web/src/App.tsx",
-        "line": 844,
+        "line": 846,
         "nearby": [
           "Admin Password",
           "Sign In",
@@ -70334,7 +70450,7 @@
     "Your PvP Statistics": [
       {
         "file": "console/web/src/features/players/CombatPanel.tsx",
-        "line": 53,
+        "line": 54,
         "nearby": [
           "Combat Summary",
           "Leaderboard"
