@@ -239,15 +239,15 @@ function PlayerSetupSection() {
               : <span className="attention-text">The client package is not staged on this server yet (see runtime/gm-console/README.md).</span>}
           </div>
           {error && <p role="alert" className="attention-text">{error}</p>}
+          {setupDoc && (
+            <details className="gm-doc">
+              <summary>Client package setup instructions (English)</summary>
+              <SetupMarkdown markdown={setupDoc} />
+            </details>
+          )}
         </article>
       </div>
       <p className="attention-text">Use one client, not both: they both open on F8.</p>
-      {setupDoc && (
-        <details className="gm-doc">
-          <summary>Client package setup instructions (English)</summary>
-          <SetupMarkdown markdown={setupDoc} />
-        </details>
-      )}
     </section>
   );
 }

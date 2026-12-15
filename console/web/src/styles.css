@@ -10401,6 +10401,8 @@ td :where(.service-actions, .action-row, .map-action-buttons) { max-width: 100%;
 .gm-setup-option { display: grid; align-content: start; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
 .gm-setup-option h5 { margin: 0; color: var(--text-strong); font-size: 15px; }
 .gm-setup-option p { margin: 0; }
+/* Open setup notes need room: stack the cards full width while they're open. */
+.gm-setup-options:has(.gm-doc[open]) > .gm-setup-option { grid-column: 1 / -1; }
 .gm-doc { border: 1px solid var(--border); border-radius: 10px; background: var(--panel-muted); padding: 8px 12px; }
 .gm-doc summary { cursor: pointer; font-weight: 600; color: var(--text-strong); }
 .gm-markdown { margin-top: 8px; max-width: 860px; font-size: 13px; line-height: 1.55; color: var(--muted-warm); }
