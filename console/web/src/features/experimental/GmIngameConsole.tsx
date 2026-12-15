@@ -224,7 +224,6 @@ function PlayerSetupSection() {
           <p className="muted">A desktop companion app for Dune: Awakening. In game, the player presses F8 in Dune Pulse.</p>
           <div className="gm-download-row">
             <a className="gm-primary" href={DUNE_PULSE_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden /> Dune Pulse on GitHub</a>
-            <span className="muted">No public release yet.</span>
           </div>
         </article>
         <article className="gm-setup-option">
