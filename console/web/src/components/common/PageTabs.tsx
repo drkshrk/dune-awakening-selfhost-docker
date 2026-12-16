@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { moveOptionFocus } from "./accessibility";
 import type { LucideIcon } from "lucide-react";
 import { useSkinConfig } from "../../skins/useSkinConfig";
 
@@ -44,8 +45,8 @@ export function PageTabBar({ tabs, active, onSelect, label, idPrefix, panelId, v
   // A side menu for long sections; it turns back into a row on narrow screens.
   vertical?: boolean;
 }) {
-  return <nav className={vertical ? "page-tabs vertical" : "page-tabs"} role="tablist" aria-label={label} aria-orientation={vertical ? "vertical" : undefined}>
-    {tabs.map(({ id, label: tabLabel, icon: Icon }) => <button type="button" key={id} role="tab" id={`${idPrefix}-${id}`}
+  return <nav className={vertical ? "page-tabs vertical" : "page-tabs"} role="tablist" aria-label={label} aria-orientation={vertical ? "vertical" : undefined} onKeyDown={moveOptionFocus}>
+    {tabs.map(({ id, label: tabLabel, icon: Icon }) => <button type="button" key={id} role="tab" tabIndex={active === id ? 0 : -1} id={`${idPrefix}-${id}`}
       aria-selected={active === id} aria-controls={panelId} className={active === id ? "active" : ""}
       onClick={() => onSelect(id)}><Icon size={16} aria-hidden="true" /><span>{tabLabel}</span></button>)}
   </nav>;

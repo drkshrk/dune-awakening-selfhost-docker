@@ -70,6 +70,8 @@ by nature, so it gets its own.
 
 ## Console (`console/api`, `console/web`)
 
+- [interface-design.md](console/interface-design.md) — Current. Layout, shared controls, accessibility and browser verification for the Console.
+
 - [API-REFERENCE.md](console/API-REFERENCE.md) — Current. Full HTTP API reference for every console endpoint.
 - [api-keys.md](console/api-keys.md) — Current. Named, revocable API keys for external callers: scopes that default to no access, given per namespace as Read/Read+write or as an explicit list of actions, the `settings`/`database`/`setup` namespaces no key can ever reach and the write-denied `updates` and `addons`, hash-only storage with a one-time reveal, and per-key expiry, disable and rate limits.
 - [GM-INGAME-CONSOLE.md](console/GM-INGAME-CONSOLE.md) — Current. Settings → GM Console: the FLS-gated server gate's status, the GM allow-list, and the Activity section that reads each GM command and switch from the gate's lines in the map logs.
