@@ -1,4 +1,6 @@
+import { readOutputLines } from "./redact.js";
 import { spawn } from "node:child_process";
+import { isIPv4 } from "node:net";
 import { existsSync } from "node:fs";
 import { redact } from "./redact.js";
 
@@ -129,6 +131,13 @@ export function buildDuneArgs(operation, payload = {}) {
         const args = ["config", "server-settings"];
         if (payload.title !== undefined) args.push("--title", validateServerTitle(payload.title));
         if (payload.mode !== undefined) args.push("--mode", validateServerMode(payload.mode));
+        if (payload.localIp !== undefined) {
+          if (validateServerMode(payload.mode) !== "local" ||
+              (payload.localIp !== "auto" && (typeof payload.localIp !== "string" || !isIPv4(payload.localIp)))) {
+            throw new Error("Select Automatic or a local IPv4 address in Local mode.");
+          }
+          args.push("--local-ip", payload.localIp);
+        }
         if (args.length === 2) throw new Error("No server configuration changes were provided");
         args.push("--yes");
         return args;
@@ -145,7 +154,8 @@ export function buildDuneArgs(operation, payload = {}) {
       return ["logs", validateServiceName(payload.service)];
     case "backupRestore":
       {
-        const args = ["db", "restore", validateBackupName(payload.backup), "--no-safety-backup"];
+        // Keep the CLI's pre-restore safety backup for populated worlds.
+        const args = ["db", "restore", validateBackupName(payload.backup)];
         if (payload.identityMode !== undefined) {
           if (payload.identityMode === "adopt-backup") args.push("--adopt-backup-battlegroup");
           else if (payload.identityMode === "keep-current") args.push("--keep-current-battlegroup");
@@ -367,6 +377,12 @@ export function buildDuneArgs(operation, payload = {}) {
     case "deepdesertAction":
       if (payload.instances !== undefined) {
         const instances = validateInteger(payload.instances, 1, 3);
+        if (payload.singleRole !== undefined) {
+          const role = String(payload.singleRole).toLowerCase();
+          if (instances !== 1 || !["pve", "pvp"].includes(role)) throw new Error("Single Deep Desert role requires one instance and pve or pvp");
+          const from = validateInteger(payload.fromInstances, 1, 3);
+          return ["deepdesert", "layout", "set", "1", "--single-role", role, "--from-count", String(from), "--yes", "--force"];
+        }
         const thirdRole = String(payload.thirdRole || "pve").toLowerCase();
         if (!["pve", "pvp"].includes(thirdRole)) throw new Error("Third Deep Desert role must be pve or pvp");
         return ["deepdesert", "layout", "set", String(instances), "--third-role", thirdRole, "--yes", "--force"];
@@ -505,23 +521,21 @@ export function runDune(config, args, options = {}) {
     const timeout = setTimeout(() => killProcessTree(child), options.timeoutMs || config.commandTimeoutMs);
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (chunk) => {
-      const text = options.redactOutput === false ? chunk.toString() : redact(chunk.toString());
+    readOutputLines(child.stdout, text => {
       stdout = appendBoundedOutput(stdout, text);
       options.onLine?.(text, "stdout");
-    });
-    child.stderr.on("data", (chunk) => {
-      const text = options.redactOutput === false ? chunk.toString() : redact(chunk.toString());
+    }, options.redactOutput === false ? text => text : redact);
+    readOutputLines(child.stderr, text => {
       stderr = appendBoundedOutput(stderr, text);
       options.onLine?.(text, "stderr");
-    });
+    }, options.redactOutput === false ? text => text : redact);
     child.on("error", reject);
     child.on("close", (code, signal) => {
       clearTimeout(timeout);
       const result = { code, signal, stdout, stderr, args: commandArgs };
       const allowedExitCodes = options.allowedExitCodes || [0];
       if (allowedExitCodes.includes(code)) resolve(result);
-      else reject(Object.assign(new Error(`dune ${args.join(" ")} failed with exit ${code}`), result));
+      else reject(Object.assign(new Error(`dune ${args[0]} failed with exit ${code}`), result));
     });
   });
 }
@@ -562,13 +576,11 @@ export function runDockerLogs(service, options = {}) {
     const captureOutput = options.captureOutput !== false;
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (chunk) => {
-      const text = redact(chunk.toString());
+    readOutputLines(child.stdout, text => {
       if (captureOutput) stdout = appendBoundedOutput(stdout, text);
       options.onLine?.(text, "stdout");
     });
-    child.stderr.on("data", (chunk) => {
-      const text = redact(chunk.toString());
+    readOutputLines(child.stderr, text => {
       if (captureOutput) stderr = appendBoundedOutput(stderr, text);
       options.onLine?.(text, "stderr");
     });
@@ -628,8 +640,8 @@ export function runDockerCurrentGameLog(service, options = {}) {
     const timeout = setTimeout(stop, options.timeoutMs || 5000);
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (chunk) => { stdout = appendBoundedOutput(stdout, redact(chunk.toString())); });
-    child.stderr.on("data", (chunk) => { stderr = appendBoundedOutput(stderr, redact(chunk.toString())); });
+    readOutputLines(child.stdout, text => { stdout = appendBoundedOutput(stdout, text); });
+    readOutputLines(child.stderr, text => { stderr = appendBoundedOutput(stderr, text); });
     child.on("error", reject);
     child.on("close", (code, signal) => {
       clearTimeout(timeout);
@@ -703,7 +715,7 @@ function validateServerTitle(value) {
   const raw = String(value || "").trim();
   if (!raw) throw new Error("Server title cannot be empty");
   if (raw.length > 80) throw new Error("Server title must be 80 characters or fewer");
-  if (/[\r\n]/.test(raw)) throw new Error("Server title cannot contain line breaks");
+  if (/[\x00-\x1f\x7f]/.test(raw)) throw new Error("Server title cannot contain line breaks");
   return raw;
 }
 
@@ -855,7 +867,7 @@ function validateDisplayName(value) {
 
 function validateSietchPassword(value) {
   const raw = String(value || "");
-  if (raw.length <= 80 && !/[\r\n\t]/.test(raw)) return raw;
+  if (raw.length <= 80 && !/[\x00-\x1f\x7f\x85\u2028\u2029]/.test(raw) && raw !== "<redacted>") return raw;
   throw new Error("Invalid sietch password");
 }
 

@@ -517,7 +517,7 @@ test("a stored players write level does not reach voice blocks", () => {
 test("the excluded actions can still be granted by naming them", () => {
   // The point is that the operator has to choose them, not that they are
   // unreachable -- an explicit action list is a deliberate act.
-  for (const action of ["backups:download-system", "backups:import-system", "backups:restore-system", "backups:set-system-passphrase"]) {
+  for (const action of ["backups:download-database", "backups:download-system", "backups:set-system-passphrase"]) {
     assert.equal(scopeAllowsAction("backups", [action], action), true, `an explicit grant of ${action} must work`);
   }
 });

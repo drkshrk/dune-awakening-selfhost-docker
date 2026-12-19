@@ -2,7 +2,7 @@ import { assertIdentifier, bigintParam, intParam, isReadOnlySql, quoteIdentifier
 import { getBridgeRequestSummary } from "./audit.js";
 import { resolvePorts } from "./config.js";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash, scrypt as deriveLinkCode } from "node:crypto";
 import { resolve } from "node:path";
 import { redact } from "./redact.js";
 import { canonicalCatalogItemId, itemImagePath, isDirectCustomizationUnlock, itemIsSchematic } from "./adminCatalog.js";
@@ -14,6 +14,8 @@ import { HAGGA_BASIN_REGIONS } from "./haggaBasinRegions.js";
 import { POLAR_SINK_REGIONS } from "./polarSinkRegions.js";
 import { renderPlayerMessageTemplate } from "./services/messageTemplate.js";
 import { containerAcceptsItem, isTypedContainerType, listedTemplateId, typedContainerAcceptedIds } from "./duneDb/typedContainerRules.js";
+import { MAX_STACK_ROWS_PER_OPERATION, decideBackpackGrant, effectiveBackpackLimits, planStackRows, quantityThatFitsByVolume } from "./duneDb/capacityDecision.js";
+export { quantityThatFitsByVolume };
 import { CARE_PACKAGE_SERVER_PERSONA, FUNCOM_GM_PERSONA, MESSAGE_OF_THE_DAY_PERSONA } from "./systemPersonas.js";
 import {
   craftingRecipeCatalogRows,
@@ -1277,26 +1279,10 @@ export async function runSql(db, query, allowDestructive = false, { enforceReadO
   const readOnly = isReadOnlySql(sql);
   if (!allowDestructive && !readOnly) throw new Error("Only read-only SQL is allowed without destructive confirmation");
 
-  // POSTGRES refuses the write; isReadOnlySql is not trusted to have spotted it.
-  //
-  // The classifier only asks "starts with a read keyword and avoids a
-  // blacklist". Every privileged mutation here is shaped `select dune.<fn>(...)`
-  // -- disband_guild, delete_actors, adjust_player_virtual_currency_balance --
-  // so the entire mutation surface passes, and the blacklist cannot be repaired
-  // to catch it (\bdelete\b does not match delete_actors, across hundreds of
-  // shipped functions). `SELECT ... INTO` and `select 1; select fn()` pass too.
-  //
-  // So every guard built on the classifier -- the database:execute permission,
-  // the pre-write backup, the mutation rate limiter -- is decorative for
-  // exactly the statements that matter most. Asking the database is the only
-  // check that cannot be talked around.
+  // The classifier chooses a permission. PostgreSQL enforces the boundary,
+  // including for exports and add-on reads. Never split SQL on punctuation.
   if (enforceReadOnly && !allowDestructive) {
-    const result = await db.transaction(async (tx) => {
-      // Must be first in the transaction. Covers every statement in `sql`,
-      // including later ones in a multi-statement string.
-      await tx.query("set transaction read only");
-      return tx.query(sql);
-    });
+    const result = await db.transaction((tx) => tx.query(sql), { reader: true });
     return rowsResult(result);
   }
 
@@ -7158,7 +7144,7 @@ export async function storageCapabilities(db) {
 }
 
 export async function exportRows(db, query) {
-  const result = await runSql(db, query, false);
+  const result = await runSql(db, query, false, { enforceReadOnly: true });
   return JSON.stringify(result, null, 2);
 }
 
@@ -12169,18 +12155,14 @@ export function requireKnownVolumeForCappedContainer(templateId, maxItemVolume) 
   throw new Error(`Item ${templateId} is missing catalogued volume data and cannot be given or filled into a volume-tracked container.`);
 }
 
-const ordinaryGrantGroups = new Set(["raw_resource", "refined_resource", "component"]);
-
-// Called only after the target has been resolved and locked and its own
-// allowed-item list checked. Never use a group or container type from the client.
+// The route resolves grantable catalog items before the transaction. Only a
+// matching specialized list can admit an ID missing from that catalog.
 function requireBaseGrant(buildingType, id, quantity) {
   if (isTypedContainerType(buildingType)) {
     requireSafeListedQuantity(buildingType, id, quantity);
     return;
   }
-  const item = adminItemMetadata().get(id);
-  if (!ordinaryGrantGroups.has(item?.group)) throw new Error("Item type not allowed for fill operation");
-  if (!(item.volume > 0)) throw new Error("Item " + id + " is missing catalogued volume data");
+  if (!adminItemMetadata().has(id)) throw new Error("No item found for: " + id);
 }
 
 // Older Add and Storage actions also accept custom IDs. Limit this exception
@@ -12268,43 +12250,6 @@ function notAcceptedOutcome(entry, requested, verb) {
     skippedNotAccepted: [entry],
     message: `${entry.name} was not ${verb}: ${entry.reason} Nothing was changed.`
   };
-}
-
-// Runaway backstop, NOT an operational limit (revised per explicit operator
-// direction, 2026-08-20): a give/fill computes full stacks plus one final
-// remainder stack and completes in ONE action, bounded only by the
-// container's real capacity (slots/volume) -- stopping partway and telling
-// the operator to rerun is bad UX. This backstop exists solely to protect
-// the database from a pathological transaction (e.g. 1,000,000 units of a
-// 1-per-stack item = a million-row insert); realistic operations never
-// reach it (1,000 rows = 500,000 units of a 500-per-stack item).
-const MAX_STACK_ROWS_PER_OPERATION = 1000;
-
-// Splits a total quantity into per-row stack sizes of at most maxStack each,
-// bounded by the container's remaining slots (Infinity when uncapped) and
-// MAX_STACK_ROWS_PER_OPERATION. maxStack <= 0 means "no catalogued stack
-// data": a single row carrying the full quantity, the pre-existing behavior.
-// clamped reports whether the plan's total fell short of the requested one.
-// clampReason distinguishes WHY a plan fell short (L2 audit, Architect/UI
-// hats): "slots" means the container's real remaining slot capacity bound
-// it (final -- retrying cannot help), "stack-rows" means only the
-// per-operation row cap did (the container has room -- repeating the action
-// adds more). Callers fold their own pre-plan volume clamp in as "volume".
-// rowCap exists so the batch path can pass its shared remaining budget.
-function planStackRows(totalQuantity, maxStack, slotsAvailable, rowCap = MAX_STACK_ROWS_PER_OPERATION) {
-  if (!(maxStack > 0)) return { stacks: [totalQuantity], total: totalQuantity, clamped: false, clampReason: null };
-  const slotBudget = Number.isFinite(slotsAvailable) ? Math.max(0, Math.trunc(slotsAvailable)) : Infinity;
-  const rowBudget = Math.min(slotBudget, rowCap);
-  const total = Math.min(totalQuantity, maxStack * rowBudget);
-  const stacks = [];
-  let remaining = total;
-  while (remaining > 0) {
-    const stack = Math.min(maxStack, remaining);
-    stacks.push(stack);
-    remaining -= stack;
-  }
-  const clamped = total < totalQuantity;
-  return { stacks, total, clamped, clampReason: clamped ? (slotBudget < rowCap ? "slots" : "stack-rows") : null };
 }
 
 // L2 audit H-1 fix (DBA hat), generalized: for a slot-capped inventory,
@@ -12404,16 +12349,24 @@ export function resolvedItemUnitVolume(templateId, volumeOverride) {
   return null;
 }
 
-export async function inventoryVolumeState(tx, inventoryId, hasOverride = true) {
+async function inventoryStacks(tx, inventoryId, hasOverride) {
   const result = await tx.query(
     hasOverride
       ? "select template_id, stack_size, volume_override from dune.items where inventory_id = $1"
       : "select template_id, stack_size from dune.items where inventory_id = $1",
     [inventoryId]
   );
+  return result.rows;
+}
+
+export async function inventoryVolumeState(tx, inventoryId, hasOverride = true) {
+  return stackVolumeState(await inventoryStacks(tx, inventoryId, hasOverride));
+}
+
+function stackVolumeState(rows) {
   let currentVolume = 0;
   const unknownTemplates = new Set();
-  for (const row of result.rows) {
+  for (const row of rows) {
     const templateId = String(row.template_id || "");
     const quantity = Math.max(0, Number(row.stack_size) || 0);
     if (!templateId || quantity === 0) continue;
@@ -12429,18 +12382,6 @@ function requireCompleteInventoryVolume(state) {
   const preview = state.unknownTemplates.slice(0, 3).join(", ");
   const more = state.unknownTemplates.length > 3 ? ` and ${state.unknownTemplates.length - 3} more` : "";
   throw new Error(`Storage volume cannot be calculated safely because ${preview}${more} has no known item volume. Remove the unknown item or update the item catalog before adding more.`);
-}
-
-// Volumes originate in PostgreSQL REAL columns, so a mathematically exact
-// final unit can arrive as 0.999999999999 of a unit. Compare fixed micro-units
-// to avoid rejecting that valid last item while still never exceeding capacity.
-export function quantityThatFitsByVolume(maxVolume, currentVolume, unitVolume) {
-  const scale = 1_000_000;
-  const max = Math.round(maxVolume * scale);
-  const current = Math.round(currentVolume * scale);
-  const unit = Math.round(unitVolume * scale);
-  if (unit <= 0) return Number.MAX_SAFE_INTEGER;
-  return Math.max(0, Math.floor(Math.max(0, max - current) / unit));
 }
 
 // FIX (found during upstream PR #182 post-merge review, 2026-08-20):
@@ -12882,6 +12823,10 @@ export async function fillItemToBaseContainer(db, repoRoot, baseId, placeableId,
     requireKnownVolumeForCappedContainer(resolvedTemplate, inventory.max_item_volume);
     if (toCapacity) {
       requireFillToCapacityBasis(resolvedTemplate, itemVolumeNum);
+      // The transaction row limit is a safeguard, never a measure of capacity.
+      if (!(inventory.max_item_count > 0 || (inventory.max_item_volume > 0 && itemVolumeNum > 0))) {
+        throw new Error("Storage has no measurable capacity for this item. Enter a quantity instead.");
+      }
       let volumeRemaining = 1000000;
       if (inventory.max_item_volume > 0 && itemVolumeNum > 0) {
         const volume = await inventoryVolumeState(tx, inventory.id);
@@ -16170,29 +16115,62 @@ async function playerBackpack(tx, actorId, lock) {
 
 // A grant creates new rows. It never tops up existing stacks. Reserve the
 // combined demand before dispatch, including any commands for online players.
-async function checkBackpackCapacity(tx, inv, items, itemColumns) {
-  const count = await tx.query("select count(*)::int as count from dune.items where inventory_id = $1", [inv.id]);
-  let slots = inv.max_item_count > 0 ? inv.max_item_count - Number(count.rows[0]?.count || 0) : Infinity;
-  const limit = Number(inv.max_item_volume);
-  let used = limit > 0 ? (await inventoryVolumeState(tx, inv.id, itemColumns.has("volume_override"))).currentVolume : 0;
-  return items.map(({ templateId, quantity }) => {
-    const amount = intParam(quantity, "quantity", 1, 1000000);
-    const plan = planStackRows(amount, maxStackSizeForTemplate(templateId), slots);
-    if (plan.clampReason === "stack-rows") throw new Error("This grant exceeds the " + MAX_STACK_ROWS_PER_OPERATION + " stack limit. Try a smaller quantity.");
-    if (slots < 1 || plan.clamped) throw new Error("Not enough free backpack slots for " + templateId + ".");
-    slots -= plan.stacks.length;
-    const unit = resolvedItemUnitVolume(templateId);
-    if (limit > 0 && unit > 0) {
-      if (amount > quantityThatFitsByVolume(limit, used, unit)) throw new Error("Not enough backpack volume for " + templateId + ".");
-      used += amount * unit;
-    }
-    return plan;
+async function checkBackpackCapacity(tx, inv, items, itemColumns, delivery) {
+  const limits = effectiveBackpackLimits(inv);
+  let usedSlots;
+  let usedVolume = 0;
+  if (delivery || limits.volumeEnforced) {
+    // Count slots, volume and already saved grants from the same set of rows.
+    const rows = await inventoryStacks(tx, inv.id, itemColumns.has("volume_override"));
+    usedSlots = rows.length;
+    if (limits.volumeEnforced) usedVolume = stackVolumeState(rows).currentVolume;
+    if (delivery) items = delivery(inv.id, rows, items);
+  } else {
+    const count = await tx.query("select count(*)::int as count from dune.items where inventory_id = $1", [inv.id]);
+    usedSlots = Number(count.rows[0]?.count || 0);
+  }
+  return decideBackpackGrant({
+    limits,
+    usedSlots,
+    usedVolume,
+    items: items.map(({ templateId, quantity }) => ({
+      templateId,
+      quantity: intParam(quantity, "quantity", 1, 1000000),
+      stackSize: maxStackSizeForTemplate(templateId),
+      unitVolume: resolvedItemUnitVolume(templateId)
+    }))
   });
 }
 
 export async function checkPlayerGrantCapacity(db, actorId, items, lock = false) {
   const inv = await playerBackpack(db, actorId, lock);
   await checkBackpackCapacity(db, inv, items, await columnsFor(db, "items"));
+}
+
+// One instance per package. Count only the part of each earlier command that
+// hasn't appeared in this backpack yet. Never discount the new item.
+export function createCarePackageCapacityCheck() {
+  let baseline;
+  function outstanding(id, rows, items) {
+    const quantities = new Map();
+    for (const { template_id, stack_size } of rows) {
+      quantities.set(template_id, (quantities.get(template_id) || 0) + Number(stack_size));
+    }
+    if (baseline?.id !== id) baseline = { id, quantities: new Map(quantities) };
+    const pending = [];
+    for (const { templateId, quantity } of items.slice(0, -1)) {
+      const current = quantities.get(templateId) || 0;
+      const gain = Math.max(0, current - (baseline.quantities.get(templateId) || 0));
+      const saved = Math.min(quantity, gain);
+      quantities.set(templateId, current - saved);
+      if (quantity > saved) pending.push({ templateId, quantity: quantity - saved });
+    }
+    return [...pending, items.at(-1)];
+  }
+  return async (db, actorId, items) => {
+    const inv = await playerBackpack(db, actorId, false);
+    await checkBackpackCapacity(db, inv, items, await columnsFor(db, "items"), outstanding);
+  };
 }
 
 export async function giveItemToPlayer(db, playerId, { itemName = "", itemId = "", templateId = "", quantity = 1, quality = 0, augments = [], augmentQuality = 1, allowOnlinePreAugmented = false }, transaction = null) {
@@ -18461,7 +18439,18 @@ export async function searchItemsInPlayerInventory(db, playerPawnId, query) {
   return { rows: result.rows };
 }
 
+// The same user must present the code before expiry. Never store the whisper.
+function pendingLinkDigest(discordUserId, code) {
+  return new Promise((resolve, reject) => {
+    deriveLinkCode(String(code), "dune-link-v1:" + discordUserId, 32, (error, key) => {
+      if (error) reject(error);
+      else resolve("v1:" + key.toString("hex"));
+    });
+  });
+}
+
 export async function createPendingLink(db, discordUserId, playerControllerId, characterName, code, expiresAt) {
+  const digest = await pendingLinkDigest(discordUserId, code);
   const create = async (tx) => {
     await tx.query(`
       delete from dune.discord_pending_links
@@ -18469,7 +18458,7 @@ export async function createPendingLink(db, discordUserId, playerControllerId, c
     const result = await tx.query(`
       insert into dune.discord_pending_links (code, discord_user_id, player_controller_id, character_name, expires_at)
       values ($1, $2, $3, $4, $5)
-      on conflict (code) do nothing`, [code, String(discordUserId), playerControllerId, characterName, expiresAt]);
+      on conflict (code) do nothing`, [digest, String(discordUserId), playerControllerId, characterName, expiresAt]);
     return result.rowCount === 1;
   };
   if (typeof db.transaction === "function") return db.transaction(create);
@@ -18477,6 +18466,7 @@ export async function createPendingLink(db, discordUserId, playerControllerId, c
 }
 
 export async function deletePendingLink(db, discordUserId, code) {
+  code = await pendingLinkDigest(discordUserId, code);
   const result = await db.query(`
     delete from dune.discord_pending_links
     where discord_user_id = $1 and code = $2`, [String(discordUserId), code]);
@@ -18484,6 +18474,8 @@ export async function deletePendingLink(db, discordUserId, code) {
 }
 
 export async function consumePendingLink(db, discordUserId, code) {
+  if (!/^ACP-[A-Z0-9]{6}$/.test(code)) return null;
+  code = await pendingLinkDigest(discordUserId, code);
   const result = await db.query(`
     delete from dune.discord_pending_links
     where code = $1

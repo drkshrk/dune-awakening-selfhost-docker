@@ -1,14 +1,17 @@
+import { writeTextAtomic } from "./jsonStore.js";
 import { createServer } from "node:http";
 import { handleGiveItems, planPlayerItemGrant } from "./giveItemsSet.js";
 import { loadRefiningRecipes } from "./refiningRecipes.js";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
-import { createServer as createNetServer } from "node:net";
+import { createServer as createNetServer, isIPv4 } from "node:net";
 import { totalmem } from "node:os";
 import { spawn } from "node:child_process";
 import { existsSync, writeFileSync, chmodSync, mkdirSync, createReadStream, createWriteStream, readFileSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { loadConfig, publicConfig, parseAllowedIps, resolvePorts } from "./config.js";
+import { createPrivateNetwork, privateNetworkAllowed } from "./privateNetwork.js";
+import { secureTokenOrigin } from "./tailscaleDevice.js";
 import { createAuth, setSessionCookie, clearSessionCookie, json, withSecurityHeaders } from "./auth.js";
 import { createLoginRateLimiter, createMutationRateLimiter, createApiKeyRateLimiter } from "./rateLimit.js";
 import { createApiKeyStore, GLOBAL_RATE_LIMIT_PER_MINUTE } from "./apiKeys.js";
@@ -31,8 +34,8 @@ import { buildDuneArgs, isDynamicServerService, parseVehicleList, runDockerLogs,
 import { createDb, hasExecutableStatement, isReadOnlySql, quoteIdentifier } from "./db.js";
 import * as duneDb from "./duneDb.js";
 import { audit, installAuditShutdownHooks, recordAdminHistory } from "./audit.js";
-import { redact } from "./redact.js";
-import { buildingUnlockStatus, buildingUnlockStatusOf, customizationGrantGroups, customizationGrantStatus, customizationsListAnswer, isBuildingUnlockItem, isCustomizationGrantItem, itemRequiresDatabaseGrant, listBuildingUnlockItems, listCatalogItems, listCustomizationGrantItems, planCustomizationGrant, resolveCatalogItem, resolveContainerCatalogItem, resolveItemVolume } from "./adminCatalog.js";
+import { redact, readOutputLines, maskSettingsSecrets } from "./redact.js";
+import { buildingUnlockStatus, buildingUnlockStatusOf, customizationGrantStatus, customizationsListAnswer, isBuildingUnlockItem, isCustomizationGrantItem, itemRequiresDatabaseGrant, listBuildingUnlockItems, listCatalogItems, listCustomizationGrantItems, planCustomizationGrant, resolveCatalogItem, resolveContainerCatalogItem, resolveItemVolume } from "./adminCatalog.js";
 import { buildBroadcastCommand, buildShutdownBroadcastCommand, publishCarePackageWhisper, publishServerCommand } from "./rmq.js";
 import { clearCarePackageHistory, enableCarePackage, ensureCarePackageServerPersona, grantEligibleCarePackages, grantCarePackage, retryCarePackageGrant, runCarePackageAutoScan, maintainCarePackageHistory, saveCarePackageConfig, carePackageCapabilities, carePackageConfig, carePackageEligiblePlayers, carePackageHistory } from "./carePackage.js";
 import { readJsonBody, readMultipartForm, readRawBody, streamRequestToFile } from "./httpSafety.js";
@@ -71,7 +74,7 @@ import { createChatHistory } from "./services/chatHistory.js";
 import { loadChatContextNames } from "./services/chatContextNames.js";
 import { mapChatRegionForServerMap } from "./services/mapChatRegions.js";
 import { createCombatAvailability } from "./services/combatAvailability.js";
-import { updateEnvFileValue as updateEnvValue } from "./services/envFile.js";
+import { unquoteEnv, updateEnvFileValue as updateEnvValue } from "./services/envFile.js";
 import { funcomAuthMismatchDetected, matchingFuncomAuthLines, saveFuncomTokenValue as writeFuncomToken, validDockerSince } from "./services/funcomAuth.js";
 import { readCharacterTransferSettingsStatus, saveAndApplyCharacterTransferSettings } from "./services/characterTransferSettings.js";
 import { analyzeServerTransfer, applyServerTransfer, databasesUnavailable, normalizePlan, normalizeSourceSettings, openSourceDb, probeSource as probeTransferSource, probeTarget as probeTransferTarget, sourceDefaults as transferSourceDefaults } from "./serverTransfer.js";
@@ -82,7 +85,7 @@ import { discordAdapterEnabled } from "./integrations/discord/adapter.js";
 import { initializeDiscordAdapterSchema } from "./integrations/discord/schema.js";
 import { actionForRoute, ROUTE_ACTIONS } from "./actions.js";
 import { AppearanceError, appearanceCacheMs, createAppearanceGate, createBaseAppearanceReader, isDatabaseUnavailable, isStatementTimeout, parseEntityId, playerAppearance, vehicleAppearance } from "./appearance.js";
-import { evaluate, loadPolicies, getAllPolicies, setPolicies, allKnownActions } from "./policy.js";
+import { evaluate, OWNER_BACKUP_ACTIONS, loadPolicies, getAllPolicies, setPolicies, allKnownActions } from "./policy.js";
 import { customizationGrantOutcome, liveItemGrantOk, liveItemGrantPublished, liveItemGrantWarning, summarizeCustomizationGrantResults } from "./grantResults.js";
 import { primeMessageOfTheDayOnlineState, readMessageOfTheDay, recordMessageOfTheDayScanFailure, restoreMessageOfTheDay, runMessageOfTheDayScan, saveMessageOfTheDay } from "./services/messageOfTheDay.js";
 import { primePlayerAnnouncementOnlineState, readPlayerAnnouncements, restorePlayerAnnouncements, runPlayerAnnouncementScan, savePlayerAnnouncements } from "./services/playerAnnouncements.js";
@@ -101,7 +104,7 @@ import { readSteamBuildId } from "./services/steamBuild.js";
 import { getCommunityBlueprint, getCommunityBlueprintPreview, listCommunityBlueprints } from "./services/blueprintCatalog.js";
 import { createZipArchive } from "./services/zipArchive.js";
 import { resolveMapCombatState } from "./services/mapCombatState.js";
-import { grantAddonItem } from "./addonItemGrants.js";
+import { addonGrantCapacityCheck, grantAddonItem } from "./addonItemGrants.js";
 import { deleteAddonData, listAddonData, readAddonData, writeAddonData } from "./addonDataStore.js";
 import { createAddonDeliveryService, deferAddonDelivery } from "./addonDeliveries.js";
 import { EDA_EXCHANGE_BOT_ADDON_ID, ADDON_SCHEDULER_PERMISSION, createAddonJobScheduler, probeBuybackEligibility, refreshBuybackLog, readBuybackLog, clearBuybackLog, readBuybackSchedule, saveBuybackSchedule, readSeedSchedule, saveSeedSchedule } from "./addonJobs.js";
@@ -140,6 +143,7 @@ import { playerListSettingsView, resolvePlayerInactiveWeeks, savePlayerListSetti
 import { resolveAutoStartBattlegroup, saveServerStartupSettings, serverStartupSettingsView } from "./services/serverStartupSettings.js";
 
 const config = loadConfig();
+const privateNetwork = createPrivateNetwork(config, serverLocalIps);
 const consoleAccess = createConsoleAccess({
   repoRoot: config.repoRoot,
   configured: process.env.DUNE_CONFIGURED_ADMIN_ALLOWED_IPS,
@@ -704,8 +708,8 @@ async function maybeAutoStartStackOnBoot() {
     detached: true,
     env: { ...process.env }
   });
-  child.stdout.on("data", (chunk) => process.stdout.write(`[boot-autostart] ${redact(chunk.toString())}`));
-  child.stderr.on("data", (chunk) => process.stderr.write(`[boot-autostart] ${redact(chunk.toString())}`));
+  readOutputLines(child.stdout, text => process.stdout.write(`[boot-autostart] ${text}`));
+  readOutputLines(child.stderr, text => process.stderr.write(`[boot-autostart] ${text}`));
   child.on("error", (error) => console.error(`Boot auto-start failed: ${redact(error?.message || "Unexpected error.")}`));
   child.on("close", (code) => {
     if (code === 0) console.log("Boot auto-start completed.");
@@ -812,24 +816,31 @@ async function handleApi(req, res) {
   if (path === "/api/health") return json(res, 200, { ok: true, app: config.appName });
   if (path === "/api/auth/state") {
     const session = auth.readSession(req);
-    return json(res, 200, { authenticated: Boolean(session), csrfToken: session?.csrf || null, serverActivity: serverActivityAccess(session), config: publicConfig(config) });
+    const info = publicConfig(config);
+    const visible = session ? info : { appName: info.appName, version: info.version, buildId: info.buildId };
+    return json(res, 200, { authenticated: Boolean(session), csrfToken: session?.csrf || null, serverActivity: serverActivityAccess(session), config: visible });
   }
   if (path === "/api/auth/login" && req.method === "POST") {
     const rateKey = loginRateLimitKey(req);
-    const rate = loginRateLimiter.check(rateKey);
-    if (!rate.allowed) {
-      return json(res, 429, { error: "Too many sign-in attempts. Please wait a few minutes, then try again." }, { "retry-after": String(rate.retryAfterSeconds) });
-    }
     const body = await readJson(req);
-    if (!config.authDisabled && !(await auth.passwordMatches(body.password))) {
-      loginRateLimiter.recordFailure(rateKey);
-      return json(res, 401, { error: "Incorrect password. Please try again!" });
+    const rate = loginRateLimiter.reserve(rateKey);
+    if (!rate.allowed) {
+      return json(res, 429, { error: "Too many sign-in attempts. Try again shortly." }, { "retry-after": String(rate.retryAfterSeconds) });
     }
-    loginRateLimiter.recordSuccess(rateKey);
+    try {
+      if (!config.authDisabled && !(await auth.passwordMatches(body.password))) {
+        loginRateLimiter.recordFailure(rateKey);
+        audit(config, req, "auth.login-failed", { ok: false });
+        return json(res, 401, { error: "Incorrect password. Please try again!" });
+      }
+      loginRateLimiter.recordSuccess(rateKey);
+    } finally {
+      rate.release();
+    }
     const session = auth.makeSession();
     setSessionCookie(res, session, config);
     audit(config, req, "auth.login");
-    return json(res, 200, { authenticated: true, csrfToken: session.csrf, serverActivity: serverActivityAccess(session) });
+    return json(res, 200, { authenticated: true, csrfToken: session.csrf, serverActivity: serverActivityAccess(session), config: publicConfig(config) });
   }
   if (path === "/api/auth/logout" && req.method === "POST") {
     const session = auth.requireAuth(req, res);
@@ -897,6 +908,8 @@ async function handleApi(req, res) {
   // A key gets its own answer for a route the console does not know: the
   // account message below sent key owners looking at the wrong thing.
   if (bearer && !action) return apiKeyDenials.refuse(req, res, json, bearer.key, null);
+  // Record an actionable denial for integrations that previously had these scopes.
+  if (bearer && OWNER_BACKUP_ACTIONS.has(action)) return apiKeyDenials.refuse(req, res, json, bearer.key, action);
   if (!action || !evaluate(session, action)) {
     return json(res, 403, { error: "Your account does not have permission to access this resource." });
   }
@@ -909,6 +922,10 @@ async function handleApi(req, res) {
       return apiKeyDenials.refuse(req, res, json, bearer.key, action);
     }
     apiKeys.recordUse(bearer.key.id, remoteIpOf(req));
+  }
+
+  if (req.method === "GET" && (path.endsWith("/stream") || path.endsWith("/download"))) {
+    guardStream(req, res, action);
   }
 
   if (path === "/api/setup/state") return json(res, 200, await setupState());
@@ -981,11 +998,37 @@ async function handleApi(req, res) {
     const body = await readJson(req);
     return task(req, res, "server", "serverTitle", { title: body.title });
   }
+  if (path === "/api/server/private-network" && ["GET", "POST"].includes(req.method)) {
+    const headers = { "cache-control": "private, no-store" };
+    if (!privateNetworkAllowed(config, session, bearer)) {
+      return json(res, 403, { error: "Sign in as the Console owner to manage the private network." }, headers);
+    }
+    const body = req.method === "POST" ? await readJsonBody(req, 4096) : undefined;
+    const action = req.method === "POST" ? body?.action ?? null : undefined;
+    if ((action === "remove-device" || body?.apiToken !== undefined) && !secureTokenOrigin(req.headers.origin)) {
+      return json(res, 400, { error: "Automatic account removal requires HTTPS. Remove locally and finish in Tailscale." }, headers);
+    }
+    const result = await privateNetwork(action, body ?? {});
+    return json(res, result.status, result.value ?? { error: result.error }, headers);
+  }
+  if (path === "/api/server/local-ips" && req.method === "GET") {
+    return json(res, 200, await serverLocalIps());
+  }
   if (path === "/api/server/config" && req.method === "POST") {
     const body = await readJson(req);
     const payload = {};
     if (body.title !== undefined) payload.title = body.title;
     if (body.mode !== undefined) payload.mode = body.mode;
+    if (body.localIp !== undefined) {
+      if (body.mode !== "local" || typeof body.localIp !== "string" ||
+          (body.localIp !== "auto" && !isIPv4(body.localIp))) {
+        return json(res, 400, { error: "Select Automatic or a local IPv4 address in Local mode." });
+      }
+      if (body.localIp !== "auto" && !(await serverLocalIps()).addresses.some(item => item.address === body.localIp)) {
+        return json(res, 400, { error: "Selected Local IP is unavailable. Refresh the list and choose an active address." });
+      }
+      payload.localIp = body.localIp;
+    }
     return task(req, res, "server", "serverConfig", payload);
   }
   if (path === "/api/server/restart-queue/cancel" && req.method === "POST") return restartQueueCancelRoute(req, res);
@@ -1129,6 +1172,9 @@ async function handleApi(req, res) {
   }
   if (path === "/api/backups/restore" && req.method === "POST") {
     const body = await readJson(req);
+    if (body?.confirmRestore !== true) {
+      return json(res, 400, { error: "Confirm the database replacement before restoring a backup." });
+    }
     return task(req, res, "backup", "backupRestore", { backup: body.backup, identityMode: body.identityMode });
   }
   if (path.match(/^\/api\/backups\/[^/]+\/download$/) && req.method === "GET") {
@@ -1719,12 +1765,15 @@ async function handleApi(req, res) {
   if (path === "/api/maps/user-settings/schema") return userSettingsSchemaRoute(res);
   if (path === "/api/maps/user-settings/restart-pending") return json(res, 200, { pending: existsSync(resolve(config.repoRoot, "runtime/generated/landsraad-restart-required")) });
   if (path === "/api/maps/user-settings/deferred-pending") return json(res, 200, readDeferredRestartPending(config));
-  if (path === "/api/maps/user-settings/values") return userSettingsValuesRoute(res, url);
+  if (path === "/api/maps/user-settings/values") return userSettingsValuesRoute(req, res, url);
   if (path === "/api/maps/user-settings/raw" && req.method === "POST") return userSettingsRawWriteRoute(req, res);
-  if (path === "/api/maps/user-settings/raw") return userSettingsRawRoute(res, url);
+  if (path === "/api/maps/user-settings/raw") return userSettingsRawRoute(req, res, url);
   if (path === "/api/maps/user-settings/save" && req.method === "POST") return userSettingsSaveRoute(req, res);
   if (path === "/api/maps/user-settings/reset" && req.method === "POST") return userSettingsResetRoute(req, res);
-  if (path === "/api/maps/userengine") return safeCommandJson(res, "userSettingsEngineValues");
+  if (path === "/api/maps/userengine") {
+    const data = config.mockMode ? mockCommand("userSettingsEngineValues") : await safeCommand("userSettingsEngineValues");
+    return json(res, 200, { ...data, stdout: settingsOutput(req, data.stdout), stderr: maskSettingsSecrets(data.stderr) });
+  }
   if (path === "/api/maps/usergame") {
     const map = url.searchParams.get("map") || "Survival_1";
     const operation = map === "__global__" ? "userSettingsGlobalValues" : url.searchParams.get("partitionId") ? "userSettingsPartitionValues" : "userSettingsMapValues";
@@ -2053,7 +2102,11 @@ async function dispatchAddonBridgeAction(req, res, id, body, action, testContext
     const addon = assertInstalledAddonPermission(config, id, "admin:grant-items");
     if (!applyMutationRateLimit(req, res, `addon:${id}:admin.items.grant`)) return;
     try {
-      const result = await grantAddonItem(config, addon.id, body);
+      const result = await grantAddonItem(config, addon.id, body, {
+        // The shared live capacity check: the backpack of the player the grant names. Lenient like the other live grants: only a
+        // real capacity refusal blocks; a player the list cannot resolve or a backpack that cannot be read does not.
+        checkCapacity: addonGrantCapacityCheck({ resolveTarget: resolvePlayerGrantTarget, check: duneDb.checkPlayerGrantCapacity, db, mockMode: config.mockMode })
+      });
       audit(config, req, "addons.bridge", {
         id: addon.id,
         action,
@@ -2316,6 +2369,23 @@ async function liveMapTeleportPlayerRoute(req, res) {
     const payload = apiErrorPayload(error, 400);
     return json(res, payload.status, payload.body);
   }
+}
+
+// Use the same live host inventory as the save path. A queued task checks
+// membership again at execution time in case a VPN has gone offline.
+async function serverLocalIps() {
+  if (config.mockMode) return { selected: "auto", addresses: [] };
+  const result = await runDune(config, ["config", "local-ips"]);
+  if (result.code !== 0) throw new Error("Could not read local network interfaces.");
+  const addresses = [];
+  let selected;
+  for (const line of result.stdout.split(/\r?\n/)) {
+    const [key, value] = line.split("\t");
+    if (key === "selected" && (value === "auto" || isIPv4(value))) selected = value;
+    else if (isIPv4(key) && value) addresses.push({ address: key, interface: value });
+  }
+  if (!selected) throw new Error("Could not read the saved Local IP.");
+  return { selected, addresses };
 }
 
 async function commandJson(res, operation, payload = {}) {
@@ -2813,6 +2883,7 @@ async function backupDownloadRoute(req, res, backupName) {
   if (!existsSync(backupPath)) return json(res, 404, { error: "Backup file was not found." });
   if (!existsSync(metadataPath)) return json(res, 404, { error: "Backup metadata .yaml file was not found." });
 
+  audit(config, req, "backup.download-database", { backup: backupName });
   const archiveName = `${backupName}.tar.gz`;
   const members = [
     { name: backupName, path: backupPath, size: statSync(backupPath).size },
@@ -3493,14 +3564,20 @@ async function adminPasswordRoute(req, res) {
   if (config.adminPasswordEnvManaged) return json(res, 400, { error: "The login password is managed by ADMIN_PASSWORD. Update the environment value instead." });
   if (!(await auth.passwordMatches(body.currentPassword))) return json(res, 400, { error: "Current password is incorrect." });
   const password = validateAdminPassword(body.newPassword);
-  writeFileSync(config.adminPasswordFile, `${password}\n`, { mode: 0o600 });
-  try {
-    chmodSync(config.adminPasswordFile, 0o600);
-  } catch {
-    // Best effort on non-POSIX development hosts.
-  }
+  writeTextAtomic(config.adminPasswordFile, password + "\n");
   config.adminPassword = password;
+  auth.endBrowserSessions();
+  clearSessionCookie(res, config);
   audit(config, req, "settings.change-admin-password", { password: "<redacted>" });
+  if (body.revokeAllKeys === true) {
+    try {
+      const count = await apiKeys.revokeAll();
+      audit(config, req, "settings.api-keys-revoke-all", { count });
+    } catch {
+      audit(config, req, "settings.api-keys-revoke-all", { ok: false });
+      return json(res, 500, { error: "Password changed. API keys could not be revoked. Sign in again and review API Keys." });
+    }
+  }
   return json(res, 200, { ok: true });
 }
 
@@ -3526,8 +3603,7 @@ async function encryptedApiRoute(res, action) {
 // session) is checked again every few seconds: disabling, expiring or revoking
 // the key, or removing its Realtime Data / Players scope, takes effect on the
 // open stream too.
-function realtimeStreamRoute(req, res) {
-  const principal = req.authApiKey ? `apikey:${req.authApiKey.id}` : `session:${req.authSession?.id || "unknown"}`;
+function streamAccess(req) {
   const current = () => {
     if (!req.authApiKey) {
       // peekSession does not renew the idle expiry: an open stream must not
@@ -3543,6 +3619,21 @@ function realtimeStreamRoute(req, res) {
     if (!now || !evaluate(now.session, action)) return false;
     return !now.key || apiKeys.allows(now.key, action);
   };
+  return may;
+}
+
+function guardStream(req, res, action) {
+  const allowed = streamAccess(req);
+  const timer = setInterval(() => {
+    if (!allowed(action)) res.destroy();
+  }, 5000);
+  timer.unref();
+  res.once("close", () => clearInterval(timer));
+}
+
+function realtimeStreamRoute(req, res) {
+  const principal = req.authApiKey ? `apikey:${req.authApiKey.id}` : `session:${req.authSession?.id || "unknown"}`;
+  const may = streamAccess(req);
   // The session id is half of the login cookie: never write it to the audit log.
   // audit() already records who the caller is; a key's id is not a secret.
   audit(config, req, "realtime.stream-open", req.authApiKey ? { apiKey: req.authApiKey.id } : {});
@@ -4557,7 +4648,11 @@ async function userSettingsSchemaRoute(res) {
   }
 }
 
-async function userSettingsRawRoute(res, url) {
+function settingsOutput(req, text) {
+  return principalMay(req, "maps:write-config") ? text || "" : maskSettingsSecrets(text);
+}
+
+async function userSettingsRawRoute(req, res, url) {
   const kind = String(url.searchParams.get("kind") || "engine");
   const map = (kind === "client-game" || kind === "client-engine") ? (url.searchParams.get("map") || "") : (url.searchParams.get("map") || "Survival_1");
   const partitionId = url.searchParams.get("partitionId") || "";
@@ -4572,13 +4667,13 @@ async function userSettingsRawRoute(res, url) {
           : "userSettingsRawGame";
   try {
     const result = await runDune(config, buildDuneArgs(operation, { map, partitionId }), { timeoutMs: 8000, redactOutput: false });
-    return json(res, 200, { content: result.stdout || "" });
+    return json(res, 200, { content: settingsOutput(req, result.stdout) });
   } catch (error) {
     return json(res, 500, { error: redact(error?.message || "Unexpected error.") });
   }
 }
 
-async function userSettingsValuesRoute(res, url) {
+async function userSettingsValuesRoute(req, res, url) {
   const scope = String(url.searchParams.get("scope") || "global");
   const map = url.searchParams.get("map") || "Survival_1";
   const partitionId = url.searchParams.get("partitionId") || "";
@@ -4596,8 +4691,8 @@ async function userSettingsValuesRoute(res, url) {
         ? "userSettingsMapValues"
         : "userSettingsGlobalValues";
   try {
-    const result = await runDune(config, buildDuneArgs(operation, { scope, map, partitionId }), { timeoutMs: 8000 });
-    return json(res, 200, { stdout: result.stdout || "" });
+    const result = await runDune(config, buildDuneArgs(operation, { scope, map, partitionId }), { timeoutMs: 8000, redactOutput: false });
+    return json(res, 200, { stdout: settingsOutput(req, result.stdout) });
   } catch (error) {
     return json(res, 500, { error: redact(error?.message || "Unexpected error.") });
   }
@@ -4636,6 +4731,11 @@ function userSettingsTaskPayload(body) {
   const map = String(body.map || "Survival_1");
   const partitionId = String(body.partitionId || "").trim();
   const values = body.values && typeof body.values === "object" && !Array.isArray(body.values) ? body.values : {};
+  if (Object.values(values).some(value => typeof value === "string" && /[\0\r\n\v\f\x1c-\x1e\x85\u2028\u2029]/.test(value))
+      || String(values.server_login_password ?? "").trim() === "<redacted>"
+      || /(?:server_login_password|bgd\.serverloginpassword)[^\r\n]*<redacted>/i.test(String(body.content ?? ""))) {
+    throw Object.assign(new Error("Reload the settings and enter a valid value before saving."), { statusCode: 400 });
+  }
   // "Restart later": the admin chose to save (and fully materialize to disk)
   // without restarting yet -- distinct from restart:false, which means the
   // change never needed a restart at all. Both end up restartMode:"none" for
@@ -6610,7 +6710,7 @@ async function baseContainerGiveItemRoute(req, res, path) {
   if (baseDeletePending(baseId)) return json(res, 409, { error: BASE_DELETE_PENDING_MESSAGE });
   if (await baseBackedUp(baseId)) return json(res, 409, { error: BASE_BACKED_UP_MESSAGE });
   return directDbMutation(req, res, "bases.container-give-item", "GIVE ITEM TO STORAGE", async (body) => {
-    // The locked destination determines which catalog groups or explicit IDs are allowed.
+    // The locked destination determines the allowed item list and capacity limits.
     const resolved = resolveContainerCatalogItem(config.repoRoot, body);
     const itemVolume = resolved.volume || resolveItemVolume(config.repoRoot, resolved.itemId);
     return duneDb.giveItemToBaseContainer(db, baseId, placeableId, { ...body, templateId: resolved.itemId, itemVolume });
@@ -7352,18 +7452,18 @@ async function customizationGrantRoute(req, res, path) {
 
   try {
     const catalog = listCustomizationGrantItems(config.repoRoot);
-    const groups = new Set(customizationGrantGroups(config.repoRoot).map((group) => group.id));
     let selected;
     if (body.itemId) {
-      const resolved = resolveCatalogItem(config.repoRoot, { itemId: body.itemId });
-      if (!isCustomizationGrantItem(resolved) || !catalog.some((item) => item.itemId === resolved.itemId)) {
-        throw new Error("Select a verified entry from the Customizations catalog.");
-      }
-      selected = catalog.filter((item) => item.itemId === resolved.itemId);
+      // Resolve only against this build's grantable cosmetics, including
+      // tokens that intentionally have no general Give Item entry.
+      const item = catalog.find((entry) => entry.itemId === body.itemId);
+      if (!item || !isCustomizationGrantItem(item)) throw new Error("Select a verified entry from the Customizations catalog.");
+      selected = [item];
     } else if (body.groupId === "all") {
       selected = catalog;
-    } else if (groups.has(String(body.groupId || ""))) {
+    } else if (body.groupId) {
       selected = catalog.filter((item) => item.groupId === body.groupId);
+      if (!selected.length) throw new Error("Select a verified customization group.");
     } else {
       throw new Error("Select a verified customization group.");
     }
@@ -7896,10 +7996,7 @@ function parseEnvLine(line) {
   const index = text.indexOf("=");
   if (index <= 0) return null;
   const key = text.slice(0, index).trim();
-  let value = text.slice(index + 1).trim();
-  if ((value.startsWith("\"") && value.endsWith("\"")) || (value.startsWith("'") && value.endsWith("'"))) {
-    value = value.slice(1, -1);
-  }
+  const value = unquoteEnv(text.slice(index + 1).trim());
   return { key, value };
 }
 
@@ -8055,6 +8152,9 @@ async function writeConfig(req, res) {
   if (body.HOST_DATACENTER_ID !== undefined && !validHostDatacenterId(body.HOST_DATACENTER_ID)) {
     return json(res, 400, { error: "Datacenter ID must be a valid hostname or short ID using only letters, numbers, dots, and hyphens." });
   }
+  if (allowed.some(key => body[key] !== undefined && /[\x00-\x1f\x7f]/.test(String(body[key])))) {
+    return json(res, 400, { error: "Settings must fit on one line." });
+  }
   for (const key of allowed) {
     if (body[key] !== undefined) updateEnvFileValue(key, key === "HOST_DATACENTER_ID" ? String(body[key]).trim() : String(body[key]));
   }
@@ -8175,7 +8275,7 @@ function remoteIpOf(req) {
 }
 
 function loginRateLimitKey(req) {
-  return req.socket?.remoteAddress || "unknown";
+  return req.trustedClientAddress || req.socket?.remoteAddress || "unknown";
 }
 
 function applyMutationRateLimit(req, res, scope) {

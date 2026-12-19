@@ -85,6 +85,9 @@ export const ROUTE_ACTIONS = {
   "DELETE /api/server/restart-history":        "admin:restart-history:clear",
   "GET /api/server/readiness":                 "server:read",
   "GET /api/server/ports":                     "server:read",
+  "GET /api/server/local-ips":                 "server:write-config",
+  "GET /api/server/private-network":           "server:write-config",
+  "POST /api/server/private-network":          "server:write-config",
   "GET /api/server/services":                  "server:read",
   "GET /api/server/doctor":                    "server:read",
   "GET /api/server/storage/cleanup-schedule":  "server:read",
@@ -624,6 +627,7 @@ export const REGEX_ACTIONS_BY_METHOD_PATTERN = [
   // delete — all cancellations) still falls through to the
   // "DELETE /api/bases/" prefix rule above, unaffected.
   { method: "DELETE", pattern: /^\/api\/bases\/[^/]+$/, action: "bases:delete" },
+  { method: "GET", pattern: /^\/api\/backups\/[^/]+\/download$/, action: "backups:download-database" },
   // GET /api/backups/system/{name}/download -- hands over an archive containing
   // every credential on the host, gated only by the operator's passphrase. Its
   // own write-shaped action, NOT the "/api/backups/" prefix bucket's
